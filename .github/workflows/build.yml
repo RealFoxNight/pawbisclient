@@ -1,4 +1,4 @@
-# Builds the Polar Client mod for every Minecraft version and the launcher installers on every push, to check that
+# Builds the Pawbis Client mod for every Minecraft version and the launcher installers on every push, to check that
 # everything still builds. Download them from the run's "Artifacts" section. Releases come from release.yml.
 name: build
 on:
@@ -53,7 +53,7 @@ jobs:
           java -cp "$cp" ../../tools/mixin-audit/MixinAudit.java build/classes/java/main src/main/resources/polarclient.mixins.json "${jars[@]}"
       - uses: actions/upload-artifact@v7
         with:
-          name: polarclient-mod-${{ matrix.minecraft }}
+          name: pawbisclient-mod-${{ matrix.minecraft }}
           path: mod/${{ matrix.minecraft }}/build/libs/
 
   launcher:
@@ -72,13 +72,13 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
-          pattern: polarclient-mod-*
+          pattern: pawbisclient-mod-*
       - name: Put each version's jar back where bundle-mod looks for it
         shell: bash
         run: |
           for v in 26.3 26.2 1.21.11 1.21.10 1.21.8 1.16.5 1.8.9; do
             mkdir -p ../mod/$v/build/libs
-            cp ../polarclient-mod-$v/*.jar ../mod/$v/build/libs/
+            cp ../pawbisclient-mod-$v/*.jar ../mod/$v/build/libs/
           done
       - uses: actions/setup-node@v7
         with:
@@ -89,7 +89,7 @@ jobs:
       - run: npx electron-builder --publish never
       - uses: actions/upload-artifact@v7
         with:
-          name: polar-launcher-${{ matrix.os }}
+          name: pawbis-launcher-${{ matrix.os }}
           path: |
             launcher/dist/*.exe
             launcher/dist/*.dmg
