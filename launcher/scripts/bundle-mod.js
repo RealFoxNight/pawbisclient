@@ -24,7 +24,7 @@ fs.mkdirSync(outDir, { recursive: true });
 fs.rmSync(path.join(outDir, 'pawbisclient.jar'), { force: true });
 
 const missing = [];
-for (const v of VERSIONS.filter((x) => x.pawbis)) {
+for (const v of VERSIONS.filter((x) => x.polar)) {
   const jar = builtJar(v.id);
   const dest = path.join(outDir, modJarName(v.id));
   if (!jar) {
