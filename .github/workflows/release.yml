@@ -156,7 +156,7 @@ jobs:
         shell: bash
         run: |
           for v in 26.3 26.2 1.21.11 1.21.10 1.21.8 1.16.5 1.8.9; do
-            jar=$(ls -t mods/pawbisclient-mod-$v/polarclient-*.jar | grep -v -E -- '-(sources|dev)\.jar$' | head -1)
+            jar=$(ls -t mods/pawbisclient-mod-$v/pawbisclient-*.jar | grep -v -E -- '-(sources|dev)\.jar$' | head -1)
             [ -n "$jar" ] || { echo "::error::No mod jar for $v"; exit 1; }
             cp "$jar" "dist/pawbisclient-mod-$v.jar"
           done
