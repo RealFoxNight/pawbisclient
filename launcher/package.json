@@ -84,9 +84,9 @@
   },
   "pawbis": {
     "updateRepo": "RealFoxNight/pawbisclient",
-    "newsUrl": "https://raw.githubusercontent.com/RealFoxNight/pawbisclient/rebrand/pawbis-client/news.json",
-    "partnersUrl": "https://raw.githubusercontent.com/RealFoxNight/pawbisclient/rebrand/pawbis-client/partners.json",
+    "newsUrl": "https://raw.githubusercontent.com/RealFoxNight/pawbisclient/main/news.json",
+    "partnersUrl": "https://raw.githubusercontent.com/RealFoxNight/pawbisclient/main/partners.json",
     "discordClientId": "1573618772089110638",
-    "serverUrl": ""
+    "serverUrl": "https://polar-client.polarclientminecraft.workers.dev"
   }
 }
