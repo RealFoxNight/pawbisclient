@@ -7,7 +7,7 @@ version = project.version
 group = project.group
 
 base {
-	archivesName = 'polarclient'
+	archivesName = 'pawbisclient'
 }
 
 repositories {
