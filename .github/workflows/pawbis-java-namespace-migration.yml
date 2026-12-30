@@ -1,0 +1,71 @@
+name: One-time Pawbis Java Namespace Migration
+
+on:
+  push:
+    branches:
+      - rebrand/pawbis-client
+
+permissions:
+  contents: write
+
+jobs:
+  migrate:
+    if: ${{ !contains(github.event.head_commit.message, 'Migrate Java namespace to Pawbis') }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Migrate Java namespace
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          roots=(
+            "mod/common/src/main/java"
+            "mod/1.16.5/src/main/java"
+            "mod/1.8.9/src/main/java"
+            "mod/1.21.8/src/main/java"
+            "mod/1.21.10/src/main/java"
+            "mod/1.21.11/src/main/java"
+            "mod/26.2/src/main/java"
+            "mod/26.3/src/main/java"
+            "client-mod/src/main/java"
+            "plugin/src/main/java"
+          )
+
+          for root in "${roots[@]}"; do
+            src="${root}/dev/polarclient"
+            dst="${root}/ir/pawbis/client"
+            if [ -d "$src" ]; then
+              mkdir -p "$(dirname "$dst")"
+              git mv "$src" "$dst"
+            fi
+          done
+
+          find mod client-mod plugin -type f \( -name '*.java' -o -name '*.json' -o -name '*.gradle' -o -name '*.properties' -o -name '*.md' -o -name '*.txt' \) -print0 |
+            xargs -0 grep -Il 'dev\.polarclient' |
+            xargs -r sed -i 's/dev\.polarclient/ir.pawbis.client/g'
+
+          find mod client-mod plugin -type f -print0 |
+            xargs -0 grep -Il 'dev/polarclient' |
+            xargs -r sed -i 's#dev/polarclient#ir/pawbis/client#g'
+
+          grep -RIl 'dev\.polarclient\|dev/polarclient' mod client-mod plugin --exclude-dir=.git || true
+
+      - name: Commit namespace migration
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "Pawbis Bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -f .github/workflows/pawbis-java-namespace-migration.yml
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No namespace changes detected."
+            exit 0
+          fi
+          git commit -m "Migrate Java namespace to Pawbis"
+          git push origin HEAD:rebrand/pawbis-client
