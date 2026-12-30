@@ -1,9 +1,9 @@
 {
-  "name": "polar-client-launcher",
-  "productName": "Polar Client",
+  "name": "pawbis-client-launcher",
+  "productName": "Pawbis Client",
   "version": "1.0.40",
-  "description": "Launcher for Polar Client — the Polar Client mod on Minecraft 26.3, 26.2, 1.21.11, 1.21.10, 1.21.8, 1.16.5 (Fabric) and 1.8.9 (Legacy Fabric), with a performance pack, plus more versions with the performance pack only.",
-  "author": "Polar Client",
+  "description": "Pawbis Client launcher for Minecraft — a purple-and-black Minecraft client with performance, PvP HUD and quality-of-life features.",
+  "author": "Pawbis",
   "license": "MIT",
   "main": "src/main.js",
   "private": true,
@@ -20,17 +20,10 @@
     "electron": "^44.9.3",
     "electron-builder": "^26.18.0"
   },
-  "polar": {
-    "updateRepo": "PolarClientMC/polar-client",
-    "newsUrl": "https://raw.githubusercontent.com/PolarClientMC/polar-client/main/news.json",
-    "partnersUrl": "https://raw.githubusercontent.com/PolarClientMC/polar-client/main/partners.json",
-    "discordClientId": "1573618772089110638",
-    "serverUrl": "https://polar-client.polarclientminecraft.workers.dev"
-  },
   "build": {
-    "appId": "dev.polarclient.launcher",
-    "productName": "Polar Client",
-    "copyright": "Copyright © 2026 Polar Client. Not affiliated with Mojang or Microsoft.",
+    "appId": "ir.pawbis.client",
+    "productName": "Pawbis Client",
+    "copyright": "Copyright © 2026 Pawbis. Not affiliated with Mojang or Microsoft.",
     "directories": {
       "buildResources": "build",
       "output": "dist"
@@ -62,8 +55,8 @@
       "perMachine": false,
       "createDesktopShortcut": "always",
       "createStartMenuShortcut": true,
-      "shortcutName": "Polar Client",
-      "uninstallDisplayName": "Polar Client",
+      "shortcutName": "Pawbis Client",
+      "uninstallDisplayName": "Pawbis Client",
       "installerIcon": "build/icon.ico",
       "uninstallerIcon": "build/icon.ico",
       "installerHeaderIcon": "build/icon.ico",
@@ -88,5 +81,12 @@
       "icon": "build/icon.png",
       "category": "Game"
     }
+  },
+  "pawbis": {
+    "updateRepo": "RealFoxNight/pawbisclient",
+    "newsUrl": "https://raw.githubusercontent.com/RealFoxNight/pawbisclient/rebrand/pawbis-client/news.json",
+    "partnersUrl": "https://raw.githubusercontent.com/RealFoxNight/pawbisclient/rebrand/pawbis-client/partners.json",
+    "discordClientId": "1573618772089110638",
+    "serverUrl": ""
   }
 }
