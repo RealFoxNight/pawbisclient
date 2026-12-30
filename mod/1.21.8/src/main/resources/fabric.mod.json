@@ -20,7 +20,7 @@
     ]
   },
   "mixins": [
-    "polarclient.mixins.json"
+    "pawbisclient.mixins.json"
   ],
   "custom": {
     "badoptimizations:cache_hooks": {
