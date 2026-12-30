@@ -12,19 +12,19 @@
     "sources": "https://github.com/RealFoxNight/pawbisclient"
   },
   "license": "MIT",
-  "icon": "assets/pawbisclient/icon.png",
+  "icon": "assets/polarclient/icon.png",
   "environment": "client",
   "entrypoints": {
     "client": [
-      "ir.pawbis.client.impl.PolarMod"
+      "dev.polarclient.impl.PolarMod"
     ]
   },
   "mixins": [
-    "pawbisclient.mixins.json"
+    "polarclient.mixins.json"
   ],
   "custom": {
     "badoptimizations:cache_hooks": {
-      "lightmap": "ir.pawbis.client.compat.BadOptimizationsHook"
+      "lightmap": "dev.polarclient.compat.BadOptimizationsHook"
     }
   },
   "depends": {
