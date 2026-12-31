@@ -31,17 +31,17 @@ const GAME_API = [
   ['GET', /^\/v1\/social\/[a-z]+$/], ['POST', /^\/v1\/social\/[a-z]+(\/[a-z]+)?$/],
 ];
 
-const POLAR_CONFIG = require('../package.json').polar || {};
-/** GitHub repository the launcher updates itself from ("owner/name" in package.json > polar.updateRepo). */
-const UPDATE_REPO = POLAR_CONFIG.updateRepo || '';
-/** Where the News on the home page comes from (package.json > polar.newsUrl). */
-const NEWS_URL = POLAR_CONFIG.newsUrl || '';
-/** The partner servers on Home and the Partners page (package.json > polar.partnersUrl). */
-const PARTNERS_URL = POLAR_CONFIG.partnersUrl || '';
-/** The Discord application whose name and "logo" image the status shows (package.json > polar.discordClientId). */
-const discord = new DiscordPresence(POLAR_CONFIG.discordClientId);
-/** The Polar server: cosmetics, the badge, friends and settings sync (package.json > polar.serverUrl, set by deploy-server.bat). */
-const SERVER_URL = POLAR_CONFIG.serverUrl || '';
+const PAWBIS_CONFIG = require('../package.json').pawbis || {};
+/** GitHub repository the launcher updates itself from ("owner/name" in package.json > pawbis.updateRepo). */
+const UPDATE_REPO = PAWBIS_CONFIG.updateRepo || '';
+/** Where the News on the home page comes from (package.json > pawbis.newsUrl). */
+const NEWS_URL = PAWBIS_CONFIG.newsUrl || '';
+/** The partner servers on Home and the Partners page (package.json > pawbis.partnersUrl). */
+const PARTNERS_URL = PAWBIS_CONFIG.partnersUrl || '';
+/** The Discord application whose name and "logo" image the status shows (package.json > pawbis.discordClientId). */
+const discord = new DiscordPresence(PAWBIS_CONFIG.discordClientId);
+/** The Polar server: cosmetics, the badge, friends and settings sync (package.json > pawbis.serverUrl, set by deploy-server.bat). */
+const SERVER_URL = PAWBIS_CONFIG.serverUrl || '';
 
 // cosmetics files reach the wardrobe page through this scheme, from the launcher's disk cache
 protocol.registerSchemesAsPrivileged([{ scheme: 'polar-cos', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } }]);
