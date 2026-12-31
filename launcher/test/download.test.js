@@ -28,7 +28,7 @@ async function serve(handler) {
   });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   return {
-    url: `http://127.0.0.1:${server.address().port}/Polar.Client.Setup.9.9.9.exe`,
+    url: `http://127.0.0.1:${server.address().port}/Pawbis.Client.Setup.9.9.9.exe`,
     requests,
     close: () => {
       for (const s of sockets) s.destroy();
@@ -184,11 +184,11 @@ test('updater: the installer download reports progress up to the full size', asy
   let file;
   try {
     file = await updater.fetchInstaller(
-      { url: srv.url, name: 'Polar.Client.Setup.9.9.9-test.exe', size: FILE.length },
+      { url: srv.url, name: 'Pawbis.Client.Setup.9.9.9-test.exe', size: FILE.length },
       { onProgress: (got, total) => seen.push([got, total]) },
     );
     assert.ok(fs.readFileSync(file).equals(FILE));
-    assert.equal(path.basename(file), 'Polar.Client.Setup.9.9.9-test.exe');
+    assert.equal(path.basename(file), 'Pawbis.Client.Setup.9.9.9-test.exe');
     assert.deepEqual(seen.at(-1), [FILE.length, FILE.length]);
   } finally {
     await srv.close();
