@@ -9,6 +9,22 @@ const MAX_BODY = 16 * 1024;
 const FILE_TYPES = { json: 'application/json', png: 'image/png' };
 const PRESENCE_STATES = ['menu', 'singleplayer', 'server', 'hidden'];
 
+ // The game process may only reach the small Pawbis API surface intended for in-game features.
+const GAME_API = [
+  ['GET', /^\/v1\/me$/],
+  ['GET', /^\/v1\/me\/coins$/],
+  ['PUT', /^\/v1\/me\/loadout$/],
+  ['POST', /^\/v1\/cosmetics\/buy$/],
+  ['GET', /^\/v1\/friends$/],
+  ['POST', /^\/v1\/friends\/(add|accept|remove|invite)$/],
+  ['GET', /^\/v1\/social\/[a-z]+$/],
+  ['POST', /^\/v1\/social\/[a-z]+(\/[a-z]+)?$/],
+];
+
+function gameApiAllowed(method, apiPath) {
+  return GAME_API.some(([m, re]) => m === method && re.test(apiPath));
+}
+
 function readBody(req) {
   return new Promise((resolve, reject) => {
     let data = '';
@@ -75,7 +91,10 @@ async function startBridge(handlers) {
         if (req.method === 'GET' && url.pathname === '/pawbis/nowplaying' && handlers.pawbis.nowPlaying) return reply(200, handlers.pawbis.nowPlaying());
         if (req.method === 'POST' && url.pathname === '/pawbis/api' && handlers.pawbis.api) {
           const { method, path: apiPath, body } = JSON.parse((await readBody(req)) || '{}');
-          return reply(200, await handlers.pawbis.api(String(method || ''), String(apiPath || ''), body));
+          const m = String(method || '').toUpperCase();
+          const p = String(apiPath || '');
+          if (!gameApiAllowed(m, p)) return reply(403, { error: 'Not allowed' });
+          return reply(200, await handlers.pawbis.api(m, p, body));
         }
         if (req.method === 'GET' && url.pathname === '/pawbis/file') {
           const rel = String(url.searchParams.get('path') || '');
