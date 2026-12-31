@@ -46,7 +46,7 @@ test('crash helper: wrong Minecraft build, memory, Java and suspected mods', () 
 });
 
 test('screenshots: lists every version newest first and refuses paths outside the folders', async () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'polar-shots-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'pawbis-shots-'));
   const a = screenshots.dirFor(root, '26.3');
   const b = screenshots.dirFor(root, '1.8.9');
   fs.mkdirSync(a, { recursive: true });
@@ -72,11 +72,11 @@ test('updater: compares versions and only offers a newer release with an install
   assert.equal(updater.compareVersions('1.0.0', '1.0.1'), -1);
 
   let release = { tag_name: 'v1.4.0', body: 'New stuff', html_url: 'https://github.com/x/y/releases/v1.4.0',
-    assets: [{ name: 'Polar.Client.Setup.1.4.0.exe', browser_download_url: 'https://github.com/x/y/releases/download/v1.4.0/setup.exe', size: 10 }] };
+    assets: [{ name: 'Pawbis.Client.Setup.1.4.0.exe', browser_download_url: 'https://github.com/x/y/releases/download/v1.4.0/setup.exe', size: 10 }] };
   global.fetch = async () => new Response(JSON.stringify(release), { status: 200 });
   const u = await updater.check({ repo: 'x/y', currentVersion: '1.3.2', platform: 'win32' });
   assert.equal(u.version, '1.4.0');
-  assert.equal(u.name, 'Polar.Client.Setup.1.4.0.exe');
+  assert.equal(u.name, 'Pawbis.Client.Setup.1.4.0.exe');
   assert.equal(await updater.check({ repo: 'x/y', currentVersion: '1.4.0', platform: 'win32' }), null, 'same version');
   assert.equal(await updater.check({ repo: 'x/y', currentVersion: '1.3.2', platform: 'darwin' }), null, 'no dmg in the release');
   assert.equal(await updater.check({ repo: 'not a repo', currentVersion: '1.0.0' }), null);
@@ -105,7 +105,7 @@ function fakeModrinth(projects) {
 }
 
 test('Browse mods: newer builds are found and Update replaces the old file', async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'polar-upd-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pawbis-upd-'));
   const projects = { AAA: { slug: 'zoomify', title: 'Zoomify', version: '1.0' }, BBB: { slug: 'skinshuffle', title: 'SkinShuffle', version: '2.0' } };
   fakeModrinth(projects);
   for (const id of ['AAA', 'BBB']) await modrinth.install({ gameDir: dir, gameVersion: '26.3', project: { id, slug: projects[id].slug, title: projects[id].title } });
@@ -123,7 +123,7 @@ test('Browse mods: newer builds are found and Update replaces the old file', asy
 });
 
 test('mod profiles: switching installs what the profile lists and removes the rest', async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'polar-prof-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pawbis-prof-'));
   const projects = { AAA: { slug: 'zoomify', title: 'Zoomify', version: '1.0' }, BBB: { slug: 'skinshuffle', title: 'SkinShuffle', version: '2.0' },
     CCC: { slug: 'gone', title: 'Gone Mod', version: null } };
   fakeModrinth(projects);
