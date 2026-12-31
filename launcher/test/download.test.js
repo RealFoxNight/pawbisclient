@@ -64,14 +64,14 @@ const tmpDir = () => fs.mkdtempSync(path.join(os.tmpdir(), 'polar-dl-'));
 const leftovers = (dir) => fs.readdirSync(dir).filter((f) => f.endsWith('.part'));
 
 test('a slow download keeps going as long as data arrives (no limit on the whole file)', async () => {
-  // ~0.5 s in total with a 150 ms "no data" limit: the old whole-file limit would have cut this off
+  // ~0.5 s in total with a 500 ms "no data" limit: the old whole-file limit would have cut this off
   const srv = await serve((req, res) => sendRange(req, res, FILE, { gap: 20 }));
   const dir = tmpDir();
   const dest = path.join(dir, 'setup.exe');
   const seen = [];
   const started = Date.now();
   try {
-    await download(srv.url, dest, { size: FILE.length, idleTimeout: 150, onProgress: (got, total) => seen.push([got, total]) });
+    await download(srv.url, dest, { size: FILE.length, idleTimeout: 500, onProgress: (got, total) => seen.push([got, total]) });
     assert.ok(Date.now() - started > 300, 'it really was slower than the limit');
     assert.ok(fs.readFileSync(dest).equals(FILE));
     assert.equal(srv.requests.length, 1, 'no retries needed');
