@@ -15,7 +15,7 @@ const readline = require('node:readline');
 const ROOT = path.resolve(__dirname, '..');
 const SERVER = path.join(ROOT, 'server');
 const PKG = path.join(ROOT, 'launcher', 'package.json');
-const DIRECT = path.join(ROOT, 'client-mod', 'src', 'main', 'java', 'ir', 'pawbis', 'client', 'PawbisKeys.java');
+const DIRECT = null;
 const PASSWORD_FILE = path.join(SERVER, 'admin-password.txt');
 const WRANGLER = ['--yes', 'wrangler@4'];
 const WIN = process.platform === 'win32';
@@ -176,13 +176,9 @@ function rememberUrl(url) {
 }
 
 /** The mod's own copy of the address, for when it runs without the Polar launcher (Pawbis Client, other launchers). */
-function rememberDirectUrl(url) {
-  if (!fs.existsSync(DIRECT)) return false;
-  const src = fs.readFileSync(DIRECT, 'utf8');
-  const next = src.replace(/(DEFAULT_SERVER = ")[^"]*(")/, `$1${url}$2`);
-  if (next === src) return false;
-  fs.writeFileSync(DIRECT, next);
-  return true;
+function rememberDirectUrl() {
+  // The client now receives its backend session through LauncherBridge; there is no separate hard-coded client URL.
+  return false;
 }
 
 async function healthy(url) {
