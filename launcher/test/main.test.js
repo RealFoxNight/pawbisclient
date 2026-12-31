@@ -9,7 +9,7 @@ const path = require('node:path');
 const Module = require('node:module');
 
 function loadMain() {
-  const appData = fs.mkdtempSync(path.join(os.tmpdir(), 'polar-main-'));
+  const appData = fs.mkdtempSync(path.join(os.tmpdir(), 'pawbis-main-'));
   const handlers = {};
   const noop = () => {};
   const electron = {
@@ -66,14 +66,14 @@ test('the launcher window can load everything it shows at startup', async () => 
     global.fetch = fetch;
   }
   assert.equal(typeof info.discord, 'boolean');
-  // Polar online features: registered, and off (with a clear reason) until the server is set up
-  for (const channel of ['polar:state', 'polar:signIn', 'polar:me', 'polar:catalog', 'polar:saveLoadout', 'polar:redeem', 'polar:friends',
-    'polar:addFriend', 'polar:acceptFriend', 'polar:removeFriend', 'polar:invite', 'polar:playing']) assert.ok(handlers[channel], `${channel} is registered`);
-  const polarState = await call('polar:state');
-  assert.equal(polarState.ok, true, polarState.error);
-  assert.equal(polarState.data.configured, Boolean(require('../package.json').pawbis.serverUrl));
-  assert.equal(polarState.data.signedIn, false);
-  assert.equal(polarState.data.sync, true, 'settings sync is on by default');
+  // Pawbis online features: registered, and off (with a clear reason) until the server is set up
+  for (const channel of ['pawbis:state', 'pawbis:signIn', 'pawbis:me', 'pawbis:catalog', 'pawbis:saveLoadout', 'pawbis:redeem', 'pawbis:friends',
+    'pawbis:addFriend', 'pawbis:acceptFriend', 'pawbis:removeFriend', 'pawbis:invite', 'pawbis:playing']) assert.ok(handlers[channel], `${channel} is registered`);
+  const pawbisState = await call('pawbis:state');
+  assert.equal(pawbisState.ok, true, pawbisState.error);
+  assert.equal(pawbisState.data.configured, Boolean(require('../package.json').pawbis.serverUrl));
+  assert.equal(pawbisState.data.signedIn, false);
+  assert.equal(pawbisState.data.sync, true, 'settings sync is on by default');
   assert.equal((await call('settings:get')).data.discordStatus, true, 'Discord status is on by default');
 
   // nothing saved yet: no mod profiles and no screenshots, and a dev build never offers a launcher update
