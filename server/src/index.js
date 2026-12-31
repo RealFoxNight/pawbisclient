@@ -15,7 +15,8 @@ const STATIC_ALLOWED = /^(?:\/(?:cosmetics|admin)(?:\/|$)|\/$)/;
 async function staticAsset(request, env, url) {
   if (env.ASSETS) return env.ASSETS.fetch(request);
   if (!STATIC_ALLOWED.test(url.pathname)) return new Response('Not found', { status: 404 });
-  const upstream = await fetch(STATIC_REPO + url.pathname);
+  const assetPath = url.pathname === '/' ? '/index.html' : url.pathname;
+  const upstream = await fetch(STATIC_REPO + assetPath);
   if (upstream.status === 404) return new Response('Not found', { status: 404 });
   const headers = new Headers(upstream.headers);
   headers.set('Cache-Control', 'public, max-age=300');
