@@ -47,6 +47,17 @@ jobs:
             return out.data;
           }
 
+          const catalog = await expect('/cosmetics/catalog.json', { headers: { Accept: 'application/json' } }, 200);
+          assert(catalog && Array.isArray(catalog.items), 'cosmetics catalog is missing or invalid');
+
+          const badge = await request('/cosmetics/badge.png', { headers: { Accept: 'image/png' } });
+          assert(badge.res.status === 200, `GET /cosmetics/badge.png: expected 200, got ${badge.res.status} — ${badge.text.slice(0, 120)}`);
+          assert((badge.res.headers.get('content-type') || '').includes('image/png'), 'cosmetics badge is not served as PNG');
+
+          const admin = await request('/admin/index.html', { headers: { Accept: 'text/html' } });
+          assert(admin.res.status === 200, `GET /admin/index.html: expected 200, got ${admin.res.status} — ${admin.text.slice(0, 200)}`);
+          assert(/Pawbis/i.test(admin.text), 'admin page does not contain Pawbis branding');
+
           const health = await expect('/v1/health', {}, 200);
           assert(health?.ok === true, 'health.ok is not true');
           assert(health?.configured === true, 'Worker is missing TOKEN_SECRET configuration');
