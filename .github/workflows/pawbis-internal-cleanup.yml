@@ -87,7 +87,7 @@ jobs:
 
           subprocess.run(["git","config","user.name","github-actions[bot]"], check=True)
           subprocess.run(["git","config","user.email","41898282+github-actions[bot]@users.noreply.github.com"], check=True)
-          subprocess.run(["git","add","-A"], check=True)
+          # Never include this workflow in the cleanup commit; the Actions token cannot update workflow files.\n          subprocess.run(["git","restore","--", ".github/workflows/pawbis-internal-cleanup.yml"], check=True)\n          subprocess.run(["git","add","-A"], check=True)
           if subprocess.run(["git","diff","--cached","--quiet"]).returncode == 0:
               print("No changes needed.")
               raise SystemExit(0)
