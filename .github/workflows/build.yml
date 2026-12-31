@@ -50,7 +50,7 @@ jobs:
           lib=$(dirname "$(find ~/.gradle/wrapper/dists -name 'asm-tree-9*.jar' | head -1)")
           cp="$(ls $lib/asm-9*.jar | head -1):$(ls $lib/asm-tree-9*.jar | head -1)"
           mapfile -t jars < <(find ~/.gradle/caches .gradle -name 'minecraft-*.jar' ! -name '*-sources.jar' 2>/dev/null)
-          java -cp "$cp" ../../tools/mixin-audit/MixinAudit.java build/classes/java/main src/main/resources/polarclient.mixins.json "${jars[@]}"
+          java -cp "$cp" ../../tools/mixin-audit/MixinAudit.java build/classes/java/main src/main/resources/pawbisclient.mixins.json "${jars[@]}"
       - uses: actions/upload-artifact@v7
         with:
           name: pawbisclient-mod-${{ matrix.minecraft }}
