@@ -1,6 +1,6 @@
 @echo off
 setlocal
-title Polar Client - build the Windows installer
+title Pawbis Client - build the Windows installer
 cd /d "%~dp0"
 
 echo.
@@ -9,7 +9,7 @@ where java >nul 2>&1 || (echo Java 25 is not installed: https://www.oracle.com/j
 where npm >nul 2>&1 || (echo Node.js is not installed: https://nodejs.org & goto fail)
 
 echo.
-echo [2/4] Building the Polar Client mod for every Minecraft version (the first time downloads each version, so it takes a while)...
+echo [2/4] Building the Pawbis Client mod for every Minecraft version (the first time downloads each version, so it takes a while)...
 for %%V in (26.3 1.21.11 1.21.10 1.16.5 1.8.9) do (
   echo.
   echo --- Minecraft %%V
@@ -49,13 +49,13 @@ if exist "dist\win-unpacked" rmdir /s /q "dist\win-unpacked" >nul 2>&1
 if exist "dist\win-unpacked" set "OUT=dist-%RANDOM%"
 if not "%OUT%"=="dist" echo Note: the last build's folder is still in use, so this one goes to launcher\%OUT%.
 set "EXTRA="
-mklink "%TEMP%\polar-link-test" "%~f0" >nul 2>&1
+mklink "%TEMP%\pawbis-link-test" "%~f0" >nul 2>&1
 if errorlevel 1 (
   echo Note: Windows Developer Mode is off, so the app keeps the default Electron icon.
-  echo       For the polar bear icon, turn on Settings ^> System ^> For developers ^> Developer Mode and run this again.
+  echo       For the Pawbis icon, turn on Settings ^> System ^> For developers ^> Developer Mode and run this again.
   set "EXTRA=-c.win.signAndEditExecutable=false"
 ) else (
-  del "%TEMP%\polar-link-test" >nul 2>&1
+  del "%TEMP%\pawbis-link-test" >nul 2>&1
 )
 call npx electron-builder --win nsis --publish never -c.electronDist=node_modules/electron/dist -c.directories.output=%OUT% %EXTRA%
 if errorlevel 1 (popd & goto fail)
