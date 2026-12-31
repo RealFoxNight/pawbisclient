@@ -1,0 +1,110 @@
+name: Backend Production E2E
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - rebrand/pawbis-client
+    paths:
+      - "server/**"
+      - ".github/workflows/backend-e2e.yml"
+
+jobs:
+  production-e2e:
+    name: Test deployed Pawbis Worker
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PAWBIS_BASE_URL: https://pawbis.gnostalgic41.workers.dev
+    steps:
+      - name: Test production API
+        run: |
+          node <<'NODE'
+          const base = process.env.PAWBIS_BASE_URL.replace(/\\/$/, '');
+          const assert = (condition, message) => {
+            if (!condition) throw new Error(message);
+          };
+
+          async function request(path, options = {}) {
+            const url = base + path;
+            const res = await fetch(url, {
+              ...options,
+              headers: {
+                Accept: 'application/json',
+                ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+                ...(options.headers || {}),
+              },
+            });
+            const text = await res.text();
+            let data = null;
+            try { data = JSON.parse(text); } catch {}
+            return { res, text, data };
+          }
+
+          async function expect(path, options, status) {
+            const out = await request(path, options);
+            assert(out.res.status === status, `${options?.method || 'GET'} ${path}: expected ${status}, got ${out.res.status} — ${out.text.slice(0, 500)}`);
+            return out.data;
+          }
+
+          const health = await expect('/v1/health', {}, 200);
+          assert(health?.ok === true, 'health.ok is not true');
+          assert(health?.configured === true, 'Worker is missing TOKEN_SECRET configuration');
+
+          const online = await expect('/v1/online', {}, 200);
+          assert(Number.isInteger(online?.online) || Number.isInteger(online?.count), 'online response has no integer count');
+
+          const partners = await expect('/v1/partners', {}, 200);
+          assert(Array.isArray(partners?.partners), 'partners is not an array');
+
+          const challenge = await expect('/v1/auth/challenge', {
+            method: 'POST',
+            body: JSON.stringify({ name: 'PawbisE2E' }),
+          }, 200);
+          assert(typeof challenge?.challenge === 'string' && challenge.challenge.length >= 16, 'invalid auth challenge');
+          assert(Number.isFinite(challenge?.expires), 'challenge expiry missing');
+
+          const suffix = Math.random().toString(36).slice(2, 8);
+          const name = ('E2E' + suffix).slice(0, 16);
+          const offline = await expect('/v1/auth/offline', {
+            method: 'POST',
+            body: JSON.stringify({ name }),
+          }, 200);
+          assert(offline?.offline === true, 'offline auth did not report offline=true');
+          assert(offline?.name === name, 'offline auth returned the wrong name');
+          assert(typeof offline?.token === 'string' && offline.token.length > 20, 'offline token missing');
+          assert(typeof offline?.uuid === 'string' && offline.uuid.length === 36, 'offline uuid invalid');
+          assert(Number.isFinite(offline?.expires) && offline.expires > Date.now(), 'offline token expiry invalid');
+
+          const auth = { Authorization: `Bearer ${offline.token}` };
+
+          const me = await expect('/v1/me', { headers: auth }, 200);
+          assert(me?.uuid === offline.uuid && me?.name === name, '/v1/me does not match offline profile');
+
+          const coins = await expect('/v1/me/coins', { headers: auth }, 200);
+          assert(coins && typeof coins === 'object', '/v1/me/coins returned an invalid response');
+
+          const loadout = await expect('/v1/me/loadout', {
+            method: 'PUT',
+            headers: auth,
+            body: JSON.stringify({ slots: {}, hideBadge: false, activeTag: '' }),
+          }, 200);
+          assert(loadout?.loadout && typeof loadout.loadout === 'object', 'loadout update failed');
+
+          const players = await expect('/v1/players', {
+            method: 'POST',
+            headers: auth,
+            body: JSON.stringify({ uuids: [offline.uuid] }),
+          }, 200);
+          assert(players && typeof players === 'object' && typeof players.players === 'object', 'player lookup failed');
+
+          const friends = await expect('/v1/friends', { headers: auth }, 200);
+          assert(Array.isArray(friends?.friends) && Array.isArray(friends?.incoming) && Array.isArray(friends?.outgoing), 'friends response is invalid');
+
+          console.log('Production E2E passed:', {
+            base,
+            offlineName: name,
+            offlineUuid: offline.uuid,
+            partners: partners.partners.length,
+          });
+          NODE
