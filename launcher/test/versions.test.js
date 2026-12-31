@@ -281,7 +281,7 @@ function fakeModrinth(byLoader) {
 test('mods: Legacy Fabric API on 1.8.9, no Pawbis jar on other versions, missing builds skipped', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pawbis-mods-'));
   const bundled = path.join(dir, 'pawbisclient.jar');
-  fs.writeFileSync(bundled, 'polar');
+  fs.writeFileSync(bundled, 'pawbis');
 
   const asked = fakeModrinth({ 'legacy-fabric': { 'legacy-fabric-api': '1.13.5' } });
   let res = await syncMods({ gameDir: dir, gameVersion: '1.8.9', loader: 'legacy-fabric', enabledOptional: ['sodium'], bundledJar: null, pawbis: false });
