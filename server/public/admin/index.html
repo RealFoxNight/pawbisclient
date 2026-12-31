@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Polar Admin</title>
+<title>Pawbis Admin</title>
 <link rel="icon" href="/cosmetics/badge.png">
 <style>
   :root {
@@ -68,7 +68,7 @@
 <body>
 <header>
   <img src="/cosmetics/badge.png" alt="">
-  <h1>Polar Admin</h1>
+  <h1>Pawbis Admin</h1>
   <div class="sp"></div>
   <button class="ghost hidden" id="logout" type="button">Sign out</button>
 </header>
@@ -169,7 +169,7 @@
 'use strict';
 const $ = (id) => document.getElementById(id);
 let password = '';
-try { password = sessionStorage.getItem('polarAdmin') || ''; } catch { password = ''; }
+try { password = sessionStorage.getItem('pawbisAdmin') || ''; } catch { password = ''; }
 let catalog = { items: [] };
 
 /** Builds elements without innerHTML: h('td', { class: 'x' }, 'text', child). */
@@ -259,7 +259,7 @@ function itemOptions(select) {
 
 async function loadStats() {
   const s = await api('GET', 'stats');
-  const cards = [['players', 'players'], ['offline', 'of them offline profiles'], ['online', 'on Polar now'], ['today', 'active today'], ['grants', 'cosmetics given'],
+  const cards = [['players', 'players'], ['offline', 'of them offline profiles'], ['online', 'on Pawbis now'], ['today', 'active today'], ['grants', 'cosmetics given'],
     ['codes', 'codes with uses left'], ['items', 'cosmetics'], ['special', 'special cosmetics'], ['coinUsers', 'coin users'], ['partners', 'partnered servers']];
   $('stats').replaceChildren(...cards.map(([k, label]) => h('div', { class: 'stat' }, h('b', {}, s[k] ?? 0), h('span', {}, label))));
 }
@@ -377,8 +377,8 @@ function renderPlayer(p) {
       h('div', { style: 'font-size:20px;font-weight:700' }, p.name),
       h('div', { class: 'muted code', style: 'font-size:12px' }, p.uuid),
       h('div', { class: 'tags' },
-        h('span', { class: `tag ${p.online ? 'on' : ''}` }, p.online ? 'on Polar now' : `last seen ${when(p.lastSeen)}`),
-        p.signedIn ? h('span', { class: 'tag' }, 'has used Polar') : h('span', { class: 'tag' }, 'never signed in to Polar'),
+        h('span', { class: `tag ${p.online ? 'on' : ''}` }, p.online ? 'on Pawbis now' : `last seen ${when(p.lastSeen)}`),
+        p.signedIn ? h('span', { class: 'tag' }, 'has used Pawbis') : h('span', { class: 'tag' }, 'never signed in to Pawbis'),
         p.offline ? h('span', { class: 'tag' }, 'offline profile') : null,
         p.banned ? h('span', { class: 'tag bad' }, 'blocked') : null),
       h('div', { class: 'muted', style: 'margin-top:6px' }, slots.length ? `Wearing: ${slots.map(([s, v]) => itemName(v.id)).join(', ')}` : 'Wearing nothing yet'),
@@ -389,13 +389,13 @@ function renderPlayer(p) {
         h('td', { class: 'muted' }, when(g.created)),
         h('td', { style: 'text-align:right' }, h('button', { class: 'ghost', type: 'button', onclick: () => act('revoke', { player: p.uuid, item: g.item }, `Took ${itemName(g.item)} back.`) }, 'Take back'))))))
         : h('div', { class: 'muted' }, 'None yet.'),
-      h('h3', { style: 'font-size:13px;margin:14px 0 6px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em' }, 'Polar skin'),
+      h('h3', { style: 'font-size:13px;margin:14px 0 6px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em' }, 'Pawbis skin'),
       p.skin ? h('div', { class: 'row', style: 'align-items:center;gap:12px' },
         h('img', { src: `/v1/skins/${p.skin.hash}.png`, alt: 'Skin', style: 'width:64px;height:64px;image-rendering:pixelated;background:var(--panel2, #222);border-radius:6px' }),
-        h('span', { class: 'muted' }, `${p.skin.slim ? 'Slim' : 'Classic'} arms. Polar players see it in game.`),
+        h('span', { class: 'muted' }, `${p.skin.slim ? 'Slim' : 'Classic'} arms. Pawbis players see it in game.`),
         h('button', { class: 'danger', type: 'button', onclick: () => {
-          if (!confirm(`Remove ${p.name}'s Polar skin? They go back to the default skin in Polar.`)) return;
-          act('skin/remove', { player: p.uuid }, `Removed ${p.name}'s Polar skin.`);
+          if (!confirm(`Remove ${p.name}'s Pawbis skin? They go back to the default skin in Pawbis.`)) return;
+          act('skin/remove', { player: p.uuid }, `Removed ${p.name}'s Pawbis skin.`);
         } }, 'Remove skin'))
         : h('div', { class: 'muted' }, 'None. Offline profiles upload one on the Skin page of the launcher.'),
       h('h3', { style: 'font-size:13px;margin:14px 0 6px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em' }, 'Name tags'),
@@ -414,7 +414,7 @@ function renderPlayer(p) {
           act('grant', { player: p.uuid, item: grantSel.value }, `Gave ${itemName(grantSel.value)} to ${p.name}.`);
         } }, 'Give'),
         h('button', { class: p.banned ? 'ghost' : 'danger', type: 'button', onclick: () => {
-          if (!p.banned && !confirm(`Block ${p.name} from Polar features (cosmetics, friends, badge)?`)) return;
+          if (!p.banned && !confirm(`Block ${p.name} from Pawbis features (cosmetics, friends, badge)?`)) return;
           act('ban', { player: p.uuid, banned: !p.banned }, p.banned ? `${p.name} is unblocked.` : `${p.name} is blocked.`);
         } }, p.banned ? 'Unblock' : 'Block'))));
   $('player').replaceChildren(card);
@@ -432,7 +432,7 @@ async function act(path, body, okText) {
 
 function renderCodes(list) {
   const rows = list.codes.map((c) => {
-    const pretty = /^POLAR[A-Z2-9]{8}$/.test(c.code) ? `${c.code.slice(0, 5)}-${c.code.slice(5, 9)}-${c.code.slice(9)}` : c.code;
+    const pretty = /^PAWBIS[A-Z2-9]{8}$/.test(c.code) ? `${c.code.slice(0, 5)}-${c.code.slice(5, 9)}-${c.code.slice(9)}` : c.code;
     return h('tr', {},
       h('td', {}, h('code', {}, pretty)),
       h('td', {}, codeName(c.item)),
@@ -461,7 +461,7 @@ async function copy(text) {
 
 function signOut() {
   password = '';
-  try { sessionStorage.removeItem('polarAdmin'); } catch { /* private mode */ }
+  try { sessionStorage.removeItem('pawbisAdmin'); } catch { /* private mode */ }
   $('app').classList.add('hidden');
   $('logout').classList.add('hidden');
   $('login').classList.remove('hidden');
@@ -489,7 +489,7 @@ $('loginForm').addEventListener('submit', async (e) => {
   password = $('pw').value.trim();
   try {
     await start();
-    try { sessionStorage.setItem('polarAdmin', password); } catch { /* private mode */ }
+    try { sessionStorage.setItem('pawbisAdmin', password); } catch { /* private mode */ }
     say('loginMsg', '');
   } catch (err) {
     say('loginMsg', err.message, false);
