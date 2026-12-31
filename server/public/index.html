@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Polar Client</title>
+<title>Pawbis</title>
 <link rel="icon" href="/cosmetics/badge.png">
 <style>
   :root { --bg: #070d1c; --text: #e6f0ff; --dim: #8fa6cc; --ice: #5ce1ff; --ice2: #2f8cff; --line: #1f3566; }
@@ -22,19 +22,19 @@
 </head>
 <body>
 <main>
-  <img src="/cosmetics/badge.png" alt="Polar">
-  <h1>Polar Client</h1>
+  <img src="/cosmetics/badge.png" alt="Pawbis">
+  <h1>Pawbis</h1>
   <p>A fast, good-looking Minecraft client with cosmetics, friends and settings that follow you between PCs.</p>
-  <a class="btn" href="https://polar-website.polarclientminecraft.workers.dev/">Download Polar</a>
-  <div class="status"><span class="dot" id="dot"></span><span id="status">Checking the Polar server…</span></div>
+  <a class="btn" href="/admin/">Download Pawbis</a>
+  <div class="status"><span class="dot" id="dot"></span><span id="status">Checking the Pawbis server…</span></div>
 </main>
 <script>
 fetch('/v1/health').then((r) => r.json()).then((h) => {
   document.getElementById('dot').style.background = h.ok && h.configured ? '#3ddc97' : '#f4c542';
-  document.getElementById('status').textContent = h.ok && h.configured ? `Polar server online · ${h.items} cosmetics` : 'Polar server is up but not set up yet (run deploy-server.bat).';
+  document.getElementById('status').textContent = h.ok && h.configured ? `Pawbis server online · ${h.items} cosmetics` : 'Pawbis server is up but not set up yet (run deploy-server.bat).';
 }).catch(() => {
   document.getElementById('dot').style.background = '#ff5c7a';
-  document.getElementById('status').textContent = "Can't reach the Polar server.";
+  document.getElementById('status').textContent = "Can't reach the Pawbis server.";
 });
 </script>
 </body>
