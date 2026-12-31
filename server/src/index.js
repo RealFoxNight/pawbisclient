@@ -30,7 +30,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname.startsWith('/v1/')) {
-      const hub = env.HUB.get(env.HUB.idFromName('pawbis'));
+      const hub = env.HUB.get(env.HUB.idFromName('polar'));
       return hub.fetch(request);
     }
     if (url.pathname === '/discord/interactions') return discord(request, env, url);
