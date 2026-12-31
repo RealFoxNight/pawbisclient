@@ -1,6 +1,6 @@
 # Pawbis Client plugin config
 
-# The Polar server that confirms who really plays with Pawbis Client. Leave as it is.
+# The Pawbis server that confirms who really plays with Pawbis Client. Leave as it is.
 polar-api: "https://polar-client.polarclientminecraft.workers.dev"
 
 # Your server's address as players type it to join (for example "play.hazesmp.net").
