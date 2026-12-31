@@ -10,7 +10,7 @@ import { verifyDiscord } from './discord/verify.js';
 export { Hub, Bot };
 
 const STATIC_REPO = 'https://raw.githubusercontent.com/RealFoxNight/pawbisclient/rebrand/pawbis-client/server/public';
-const STATIC_ALLOWED = /^\/(?:cosmetics|admin)(?:\/|$)/;
+const STATIC_ALLOWED = /^(?:\/(?:cosmetics|admin)(?:\/|$)|\/$)/;
 
 async function staticAsset(request, env, url) {
   if (env.ASSETS) return env.ASSETS.fetch(request);
