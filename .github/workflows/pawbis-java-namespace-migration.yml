@@ -44,7 +44,7 @@ jobs:
                   dst.parent.mkdir(parents=True, exist_ok=True)
                   src.rename(dst)
 
-          allowed = {".java", ".json", ".gradle", ".properties", ".md", ".txt"}
+          allowed = {".java", ".json", ".gradle", ".properties", ".md", ".txt", ".yml", ".yaml"}
           for base in (Path("mod"), Path("client-mod"), Path("plugin")):
               if not base.exists():
                   continue
@@ -62,7 +62,7 @@ jobs:
           for base in (Path("mod"), Path("client-mod"), Path("plugin")):
               if base.exists():
                   for path in base.rglob("*"):
-                      if path.is_file():
+                      if path.is_file() and path.suffix in allowed:
                           try:
                               text = path.read_text(encoding="utf-8")
                           except (UnicodeDecodeError, OSError):
