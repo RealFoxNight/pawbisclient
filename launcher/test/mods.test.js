@@ -35,7 +35,7 @@ test('installs, updates and cleans up only launcher-managed mods', async () => {
   fs.mkdirSync(modsDir);
   fs.writeFileSync(path.join(modsDir, 'my-own-mod.jar'), 'mine');
   const bundled = path.join(dir, 'pawbisclient.jar');
-  fs.writeFileSync(bundled, 'polar');
+  fs.writeFileSync(bundled, 'pawbis');
 
   fakeModrinth({ 'fabric-api': '0.165.0', sodium: '0.8.0', lithium: '0.17.0' });
   let res = await syncMods({ gameDir: dir, gameVersion: '26.3', enabledOptional: ['sodium', 'lithium', 'modmenu'], bundledJar: bundled });
