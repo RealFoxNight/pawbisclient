@@ -1,6 +1,6 @@
 'use strict';
 // Prepares everything (Java, libraries, assets, mods) and starts the selected Minecraft version with Fabric
-// (Legacy Fabric on 1.8.9). Polar Client itself is added on the versions it is built for.
+// (Legacy Fabric on 1.8.9). Pawbis Client itself is added on the versions it is built for.
 const fs = require('node:fs');
 const fsp = require('node:fs/promises');
 const path = require('node:path');
@@ -17,7 +17,7 @@ const { resolveAddress } = require('./servers');
 const { DEFAULT_VERSION, versionInfo, prepareGameDir } = require('./catalog');
 const { CLIENT_ID } = require('./auth');
 
-/** The version Polar Client's own mod is built for (kept for older imports). */
+/** The version Pawbis Client's own mod is built for (kept for older imports). */
 const GAME_VERSION = DEFAULT_VERSION;
 
 /** Fallback Java when a version JSON doesn't say (all current ones do). */
@@ -44,7 +44,7 @@ class GameManager {
     this.logStream = null;
   }
 
-  /** The Polar Client jar for a version: bundledJar is either one path or a function of the version id. */
+  /** The Pawbis Client jar for a version: bundledJar is either one path or a function of the version id. */
   modJar(id) {
     return typeof this.bundledJar === 'function' ? this.bundledJar(id) : this.bundledJar;
   }
@@ -86,7 +86,7 @@ class GameManager {
   async extractNatives(libraries, nativesDir, librariesDir) {
     const jars = libraries.filter((l) => l.native);
     if (!jars.length) return;
-    const marker = path.join(nativesDir, '.polar-natives.json');
+    const marker = path.join(nativesDir, '.pawbis-natives.json');
     const signature = JSON.stringify(jars.map((l) => [l.path, l.sha1 || l.size || '']));
     try {
       if ((await fsp.readFile(marker, 'utf8')) === signature) return;
@@ -149,8 +149,8 @@ class GameManager {
       gameVersion: version.id,
       loader: version.loader,
       enabledOptional: settings.optionalMods || [],
-      bundledJar: version.polar ? this.modJar(version.id) : null,
-      polar: version.polar,
+      bundledJar: version.pawbis ? this.modJar(version.id) : null,
+      pawbis: version.pawbis,
       log: (m) => this.log(`[launcher] ${m}`),
     });
     this.log(`[launcher] Mods: ${mods.installed.join(', ') || 'none'}`);
@@ -211,7 +211,7 @@ class GameManager {
       this.emit('exit', { code });
     });
     this.progress('launch', 1);
-    this.emit('started', { pid: child.pid, version: prepared.version.id, polar: prepared.version.polar });
+    this.emit('started', { pid: child.pid, version: prepared.version.id, pawbis: prepared.version.pawbis });
     return { pid: child.pid, version: prepared.version.id };
   }
 
