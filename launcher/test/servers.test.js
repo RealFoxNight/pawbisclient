@@ -8,7 +8,7 @@ const path = require('node:path');
 const nbt = require('../src/core/nbt');
 const servers = require('../src/core/servers');
 
-const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'polar-servers-'));
+const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'pawbis-servers-'));
 
 test('NBT round trip keeps every tag', () => {
   const { T } = nbt;
@@ -29,7 +29,7 @@ test('NBT round trip keeps every tag', () => {
 test('servers.dat: add, edit, remove, keeps unknown fields, hides hidden entries', async () => {
   const dir = tmp();
   assert.deepEqual(servers.listServers(dir), []);
-  await servers.addServer(dir, { name: 'Polar SMP', ip: 'smp.example.net' });
+  await servers.addServer(dir, { name: 'Pawbis SMP', ip: 'smp.example.net' });
   await servers.addServer(dir, { name: '', ip: 'pvp.example.net:25570' });
   await assert.rejects(servers.addServer(dir, { name: 'dupe', ip: 'smp.example.net' }), /already/);
   await assert.rejects(servers.addServer(dir, { name: 'bad', ip: 'has space' }), /valid/);
@@ -42,11 +42,11 @@ test('servers.dat: add, edit, remove, keeps unknown fields, hides hidden entries
   fs.writeFileSync(file, nbt.write(root));
 
   let list = servers.listServers(dir);
-  assert.deepEqual(list.map((s) => [s.name, s.ip]), [['Polar SMP', 'smp.example.net'], ['pvp.example.net:25570', 'pvp.example.net:25570']]);
+  assert.deepEqual(list.map((s) => [s.name, s.ip]), [['Pawbis SMP', 'smp.example.net'], ['pvp.example.net:25570', 'pvp.example.net:25570']]);
   assert.equal(list[0].icon, 'data:image/png;base64,iVBORw0KGgo=');
 
-  list = await servers.editServer(dir, 'smp.example.net', { name: 'Polar SMP 2', ip: 'smp.example.net' });
-  assert.equal(list[0].name, 'Polar SMP 2');
+  list = await servers.editServer(dir, 'smp.example.net', { name: 'Pawbis SMP 2', ip: 'smp.example.net' });
+  assert.equal(list[0].name, 'Pawbis SMP 2');
   assert.equal(nbt.read(fs.readFileSync(file)).value.servers.value.items[0].acceptTextures.value, 1, 'unknown fields survive');
   list = await servers.addServer(dir, { name: 'Now visible', ip: 'hidden.example.net' });
   assert.equal(list.length, 3, 'adding a hidden server un-hides it');
@@ -66,7 +66,7 @@ test('servers.dat: adding to the empty list the game writes after you delete eve
 
 test('MOTD parsing: legacy codes and chat components', () => {
   assert.deepEqual(servers.motdSegments('§aHello §lworld'), [{ text: 'Hello ', color: '#55FF55' }, { text: 'world', color: '#55FF55', bold: true }]);
-  assert.deepEqual(servers.motdSegments({ text: '', extra: [{ text: 'Polar', color: 'aqua' }, ' SMP'] }), [{ text: 'Polar', color: '#55FFFF' }, { text: ' SMP' }]);
+  assert.deepEqual(servers.motdSegments({ text: '', extra: [{ text: 'Pawbis', color: 'aqua' }, ' SMP'] }), [{ text: 'Pawbis', color: '#55FFFF' }, { text: ' SMP' }]);
 });
 
 test('Server List Ping against a fake server', async () => {
