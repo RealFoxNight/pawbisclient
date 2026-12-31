@@ -54,7 +54,7 @@ function fakeNet() {
       const b = JSON.parse(init.body);
       if (!/^[0-9a-f]{64}$/.test(b.key)) return json({ error: 'Bad sign-in request' }, 400);
       const owner = net.claims.get(b.name.toLowerCase());
-      if (owner && owner !== b.key) return json({ error: `${b.name} is already used on Polar from another PC.`, code: 'name-taken' }, 409);
+      if (owner && owner !== b.key) return json({ error: `${b.name} is already used on Pawbis from another PC.`, code: 'name-taken' }, 409);
       net.claims.set(b.name.toLowerCase(), b.key);
       return json({ token: net.token, uuid: OFF_UUID, name: b.name, expires: Date.now() + 30 * 864e5, offline: true });
     }
@@ -122,9 +122,9 @@ function service(net, extra = {}) {
   const saved = new Map();
   const keys = extra.keys || new Map();
   const events = [];
-  const cacheDir = fs.mkdtempSync(path.join(os.tmpdir(), 'polar-cache-'));
+  const cacheDir = fs.mkdtempSync(path.join(os.tmpdir(), 'pawbis-cache-'));
   const svc = new PawbisService({
-    serverUrl: 'https://polar.example.workers.dev/', cacheDir,
+    serverUrl: 'https://pawbis.example.workers.dev/', cacheDir,
     account: async () => extra.account || ACC,
     tokens: { get: (u) => saved.get(u) || null, set: (u, v) => (v ? saved.set(u, v) : saved.delete(u)) },
     keys: { get: (u) => keys.get(u) || null, set: (u, v) => (v ? keys.set(u, v) : keys.delete(u)) },
@@ -140,16 +140,16 @@ test('signs in through Mojang once and keeps the token', async () => {
   const { svc, saved } = service(net);
   const me = await svc.me();
   assert.equal(me.name, 'Frosty');
-  assert.deepEqual(net.calls.slice(0, 3), ['POST polar.example.workers.dev/v1/auth/challenge', 'POST sessionserver.mojang.com/session/minecraft/join', 'POST polar.example.workers.dev/v1/auth/verify']);
+  assert.deepEqual(net.calls.slice(0, 3), ['POST pawbis.example.workers.dev/v1/auth/challenge', 'POST sessionserver.mojang.com/session/minecraft/join', 'POST pawbis.example.workers.dev/v1/auth/verify']);
   assert.equal(saved.get(UUID).token, 'tok-1');
   net.calls.length = 0;
   await svc.me();
-  assert.deepEqual(net.calls, ['GET polar.example.workers.dev/v1/me'], 'no second sign-in');
+  assert.deepEqual(net.calls, ['GET pawbis.example.workers.dev/v1/me'], 'no second sign-in');
   // a token the server stopped accepting is replaced once
   net.token = 'tok-2';
   net.calls.length = 0;
   await svc.me();
-  assert.ok(net.calls.includes('POST polar.example.workers.dev/v1/auth/verify'));
+  assert.ok(net.calls.includes('POST pawbis.example.workers.dev/v1/auth/verify'));
   assert.equal(saved.get(UUID).token, 'tok-2');
 });
 
@@ -170,7 +170,7 @@ test('offline profiles sign in with a key kept on this PC; the name stays theirs
   const net = fakeNet();
   const pc1 = service(net, { account: OFF });
   assert.equal((await pc1.svc.me()).name, 'Frosty');
-  assert.deepEqual(net.calls.slice(0, 1), ['POST polar.example.workers.dev/v1/auth/offline'], 'no Mojang for offline profiles');
+  assert.deepEqual(net.calls.slice(0, 1), ['POST pawbis.example.workers.dev/v1/auth/offline'], 'no Mojang for offline profiles');
   const key = pc1.keys.get(OFF_UUID);
   assert.match(key, /^[0-9a-f]{64}$/);
   assert.equal(pc1.saved.get(OFF_UUID).token, 'tok-1');
@@ -180,7 +180,7 @@ test('offline profiles sign in with a key kept on this PC; the name stays theirs
   await pc1.svc.me();
   assert.equal(pc1.keys.get(OFF_UUID), key);
 
-  // another PC with the same name gets its own key, which Polar turns down
+  // another PC with the same name gets its own key, which Pawbis turns down
   const pc2 = service(net, { account: OFF });
   const e = await pc2.svc.signIn(OFF).catch((x) => x);
   assert.equal(e.code, 'name-taken');
@@ -192,7 +192,7 @@ test('offline profiles sign in with a key kept on this PC; the name stays theirs
   const pc2key = pc2.keys.get(OFF_UUID);
   await assert.rejects(pc2.svc.useOfflineKey(OFF, wrong), (x) => x.code === 'wrong-key');
   assert.equal(pc2.keys.get(OFF_UUID), pc2key, 'a wrong key leaves the old one');
-  await assert.rejects(pc2.svc.useOfflineKey(OFF, 'not a key'), /isn't a Polar key/);
+  await assert.rejects(pc2.svc.useOfflineKey(OFF, 'not a key'), /isn't a Pawbis key/);
   // pasting PC 1's key (with stray spaces and capitals) works
   const s = await pc2.svc.useOfflineKey(OFF, `  ${key.toUpperCase()}\n`);
   assert.equal(s.uuid, OFF_UUID);
@@ -222,7 +222,7 @@ test('cosmetics files are cached, revalidated once per session and still work of
   // a new session asks with the ETag and gets 304
   const again = new PawbisService({ ...svc, serverUrl: svc.url, cacheDir, account: svc.account, tokens: svc.tokens, fetch: net.fetch });
   await again.file('textures/cape_aurora.png');
-  assert.deepEqual(net.calls, ['GET polar.example.workers.dev/cosmetics/textures/cape_aurora.png']);
+  assert.deepEqual(net.calls, ['GET pawbis.example.workers.dev/cosmetics/textures/cape_aurora.png']);
   assert.equal((await svc.catalog()).items[0].id, 'cape_aurora');
   // offline: the cached copy
   net.down = true;
@@ -265,7 +265,7 @@ test('player lookups for the game are batched and cached for a minute', async ()
   net.calls.length = 0;
   r = await svc.lookup([other, UUID]);
   assert.deepEqual(Object.keys(r), [other]);
-  assert.deepEqual(net.calls, [], 'cached, including who is not on Polar');
+  assert.deepEqual(net.calls, [], 'cached, including who is not on Pawbis');
 });
 
 test('the live connection reports where you are and passes on invites', async () => {
@@ -275,7 +275,7 @@ test('the live connection reports where you are and passes on invites', async ()
   await svc.connect();
   await tick();
   const ws = FakeWS.all[0];
-  assert.match(ws.url, /^wss:\/\/polar\.example\.workers\.dev\/v1\/live\?token=tok-1$/);
+  assert.match(ws.url, /^wss:\/\/pawbis\.example\.workers\.dev\/v1\/live\?token=tok-1$/);
   assert.deepEqual(JSON.parse(ws.sent[0]), { type: 'where', state: 'launcher', server: null });
   assert.equal(svc.online, true);
   svc.setWhere({ state: 'server', server: 'play.example.net' });
@@ -301,27 +301,27 @@ test('settings sync: newer copies come down before playing, changes go up after'
   const pcA = fs.mkdtempSync(path.join(os.tmpdir(), 'pc-a-'));
   const pcB = fs.mkdtempSync(path.join(os.tmpdir(), 'pc-b-'));
   fs.mkdirSync(path.join(pcA, 'config'));
-  fs.writeFileSync(path.join(pcA, 'config', 'polarclient.json'), '{"zoom":true}');
+  fs.writeFileSync(path.join(pcA, 'config', 'pawbisclient.json'), '{"zoom":true}');
   assert.equal(await svc.pushSettings('1.21.11', pcA), true);
   assert.equal(await svc.pushSettings('1.21.11', pcA), false, 'nothing changed');
   assert.deepEqual(Object.keys(net.sync.data.versions), ['1.21.11']);
   // another PC picks it up
-  assert.deepEqual(await svc.pullSettings('1.21.11', pcB), ['polarclient.json']);
-  assert.equal(fs.readFileSync(path.join(pcB, 'config', 'polarclient.json'), 'utf8'), '{"zoom":true}');
+  assert.deepEqual(await svc.pullSettings('1.21.11', pcB), ['pawbisclient.json']);
+  assert.equal(fs.readFileSync(path.join(pcB, 'config', 'pawbisclient.json'), 'utf8'), '{"zoom":true}');
   assert.deepEqual(await svc.pullSettings('1.21.11', pcB), [], 'already up to date');
   assert.deepEqual(await svc.pullSettings('1.8.9', pcB), [], 'nothing saved for that version');
   // a file edited here after the upload wins over the server copy
-  fs.writeFileSync(path.join(pcB, 'config', 'polarclient.json'), '{"zoom":false}');
+  fs.writeFileSync(path.join(pcB, 'config', 'pawbisclient.json'), '{"zoom":false}');
   assert.deepEqual(await svc.pullSettings('1.21.11', pcB), []);
   assert.equal(await svc.pushSettings('1.21.11', pcB), true);
-  assert.match(net.sync.data.versions['1.21.11'].files['polarclient.json'], /false/);
+  assert.match(net.sync.data.versions['1.21.11'].files['pawbisclient.json'], /false/);
 });
 
-test('the bridge gives the game the Polar state, files, lookups and events', async () => {
+test('the bridge gives the game the Pawbis state, files, lookups and events', async () => {
   const bridge = await startBridge({
     listAccounts: () => ({ selected: null, accounts: [] }),
     session: async () => ({}),
-    polar: {
+    pawbis: {
       state: async () => ({ configured: true, signedIn: true, uuid: UUID, name: 'Frosty', online: true }),
       file: async (rel) => {
         if (rel !== 'textures/a.png') throw Object.assign(new Error('No such file'), { status: 404 });
@@ -332,17 +332,17 @@ test('the bridge gives the game the Polar state, files, lookups and events', asy
     },
   });
   const base = `http://127.0.0.1:${bridge.port}`;
-  const h = { 'x-polar-token': bridge.token };
+  const h = { 'x-pawbis-token': bridge.token };
   try {
-    assert.equal((await fetch(`${base}/polar/state`)).status, 403, 'needs the secret');
-    assert.equal((await (await fetch(`${base}/polar/state`, { headers: h })).json()).signedIn, true);
-    const f = await fetch(`${base}/polar/file?path=textures/a.png`, { headers: h });
+    assert.equal((await fetch(`${base}/pawbis/state`)).status, 403, 'needs the secret');
+    assert.equal((await (await fetch(`${base}/pawbis/state`, { headers: h })).json()).signedIn, true);
+    const f = await fetch(`${base}/pawbis/file?path=textures/a.png`, { headers: h });
     assert.equal(f.headers.get('content-type'), 'image/png');
     assert.deepEqual([...new Uint8Array(await f.arrayBuffer())], [1, 2, 3]);
-    assert.equal((await fetch(`${base}/polar/file?path=nope.png`, { headers: h })).status, 404);
-    const p = await (await fetch(`${base}/polar/players`, { method: 'POST', headers: h, body: JSON.stringify({ uuids: [UUID] }) })).json();
+    assert.equal((await fetch(`${base}/pawbis/file?path=nope.png`, { headers: h })).status, 404);
+    const p = await (await fetch(`${base}/pawbis/players`, { method: 'POST', headers: h, body: JSON.stringify({ uuids: [UUID] }) })).json();
     assert.deepEqual(p.players[UUID], { badge: true, slots: {} });
-    assert.deepEqual((await (await fetch(`${base}/polar/events`, { headers: h })).json()).events, [{ type: 'invite' }]);
+    assert.deepEqual((await (await fetch(`${base}/pawbis/events`, { headers: h })).json()).events, [{ type: 'invite' }]);
   } finally {
     await bridge.close();
   }
