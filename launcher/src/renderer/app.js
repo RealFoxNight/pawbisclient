@@ -502,11 +502,11 @@ function renderModsNotice() {
   }
   const p = currentProfile();
   const whose = p && !p.builtIn ? `The mods of your ${p.name} profile. ` : '';
-  if (v.polar) $('modsSub').replaceChildren(`${whose}Polar Client's own features are always installed. Press `, h('kbd', { text: 'Right Shift' }), ' in game to turn them on or off.');
+  if (v.polar) $('modsSub').replaceChildren(`${whose}Pawbis Client's own features are always installed. Press `, h('kbd', { text: 'Right Shift' }), ' in game to turn them on or off.');
   else $('modsSub').textContent = `${whose || `Mods for Minecraft ${v.id}. `}The Game folder button opens its own folder.`;
   $('modsNoticeText').textContent = legacy
-    ? `Minecraft ${v.id} runs on Legacy Fabric with Legacy Fabric API. Polar Client's mods are all here; the performance pack and the other Modrinth mods are made for newer versions, so they aren't installed on ${v.id}. You can add Legacy Fabric mods to its mods folder (the Game folder button).`
-    : `Polar Client isn't built for Minecraft ${v.id}. The launcher installs Fabric API and the performance mods below that have a ${v.id} build, and you can add your own Fabric mods to its mods folder (the Game folder button).`;
+    ? `Minecraft ${v.id} runs on Legacy Fabric with Legacy Fabric API. Pawbis Client's mods are all here; the performance pack and the other Modrinth mods are made for newer versions, so they aren't installed on ${v.id}. You can add Legacy Fabric mods to its mods folder (the Game folder button).`
+    : `Pawbis Client isn't built for Minecraft ${v.id}. The launcher installs Fabric API and the performance mods below that have a ${v.id} build, and you can add your own Fabric mods to its mods folder (the Game folder button).`;
 }
 function placeVersionMenu() {
   const menu = $('versionMenu');
@@ -576,8 +576,8 @@ async function selectProfile(id) {
     await profileSwitched();
     const p = currentProfile();
     const v = currentVersion();
-    if (p && !p.builtIn) toast(`${p.name}: Minecraft ${v.id}${v.polar ? ' with Polar Client' : ''}.`);
-    else toast(v.polar ? `Minecraft ${v.id} with Polar Client.` : `Minecraft ${v.id} with ${v.loaderName}.`);
+    if (p && !p.builtIn) toast(`${p.name}: Minecraft ${v.id}${v.polar ? ' with Pawbis Client' : ''}.`);
+    else toast(v.polar ? `Minecraft ${v.id} with Pawbis Client.` : `Minecraft ${v.id} with ${v.loaderName}.`);
     if (state.running) toast('The new profile is used the next time you press Play.');
   } catch (e) {
     toast(e.message, 'error', 7000);
@@ -1470,12 +1470,12 @@ async function loadSkinLibrary() {
   renderSkinLibrary();
 }
 function canUseSkins() {
-  // Microsoft accounts wear skins on Minecraft; offline profiles wear Polar skins
+  // Microsoft accounts wear skins on Minecraft; offline profiles wear Pawbis skins
   return Boolean(state.accounts.accounts.find((a) => a.uuid === state.accounts.selected));
 }
 function skinSavedText() {
   return state.profile && state.profile.offline
-    ? 'Saved to your Polar profile. You and other Polar players see it in game, on any PC.'
+    ? 'Saved to your Pawbis profile. You and other Pawbis players see it in game, on any PC.'
     : 'It shows in game the next time you join a world.';
 }
 function renderSkinLibrary() {
@@ -1768,7 +1768,7 @@ async function checkLauncherUpdate() {
     const u = await polar.update.check();
     if (!u) return;
     launcherUpdate = u;
-    $('updateText').textContent = `Polar Client ${u.version} is available (you have ${state.info.version}).`;
+    $('updateText').textContent = `Pawbis Client ${u.version} is available (you have ${state.info.version}).`;
     $('updateBanner').hidden = false;
     notify('Launcher update', `Version ${u.version} is ready to install`, 'info');
   } catch {
@@ -1781,7 +1781,7 @@ polar.on('update:progress', ({ received, total } = {}) => {
   if (!btn.disabled || !launcherUpdate) return;
   if (total) {
     btn.textContent = `Downloading… ${Math.min(100, Math.floor((received / total) * 100))}%`;
-    $('updateText').textContent = `Downloading Polar Client ${launcherUpdate.version}: ${megabytes(received)} of ${megabytes(total)} MB. Keep the launcher open.`;
+    $('updateText').textContent = `Downloading Pawbis Client ${launcherUpdate.version}: ${megabytes(received)} of ${megabytes(total)} MB. Keep the launcher open.`;
   } else {
     btn.textContent = `Downloading… ${megabytes(received)} MB`;
   }
@@ -1795,7 +1795,7 @@ $('updateBtn').addEventListener('click', async () => {
   try {
     await polar.update.install();
     btn.textContent = 'Installing…';
-    $('updateText').textContent = 'Starting the installer… Polar Client will close.';
+    $('updateText').textContent = 'Starting the installer… Pawbis Client will close.';
   } catch (e) {
     // the reason stays in the banner: a toast was gone long before players came back to check on a slow download
     $('updateText').textContent = `The update didn't finish downloading: ${e.message}`;
@@ -1873,7 +1873,7 @@ function renderProfile() {
   $('skinName').textContent = p.name;
   $('capeCard').hidden = Boolean(p.offline);
   $('skinHint').textContent = p.offline
-    ? 'A 64×64 PNG skin file. Offline profiles wear a Polar skin: it is saved to your Polar profile, so it stays when you switch PC, and you and other Polar players see it in game.'
+    ? 'A 64×64 PNG skin file. Offline profiles wear a Pawbis skin: it is saved to your Pawbis profile, so it stays when you switch PC, and you and other Pawbis players see it in game.'
     : 'A 64×64 PNG skin file. The arm style applies to the skin you upload.';
   const slim = p.skin && p.skin.variant === 'SLIM';
   drawSkin($('skinCanvas'), p.skin && p.skin.data, slim, state.skinSide).catch(() => {});
@@ -2080,7 +2080,7 @@ function renderAccounts() {
     h('button', { class: 'remove', 'data-remove': a.uuid, text: 'Remove', onclick: () => removeAccount(a) }))) : [h('div', { class: 'empty', text: 'No accounts yet.' })]));
   $('offlineName').disabled = false;
   $('addOffline').disabled = false;
-  $('offlineHint').textContent = 'Plays under any name with the default skin: LAN worlds, singleplayer and offline-mode servers. Polar cosmetics and friends work too.';
+  $('offlineHint').textContent = 'Plays under any name with the default skin: LAN worlds, singleplayer and offline-mode servers. Pawbis cosmetics and friends work too.';
 }
 async function selectAccount(a) {
   closeMenus();
@@ -2138,7 +2138,7 @@ polar.on('accounts:changed', (accounts) => {
   if (acc) notify('Account switched in game', acc.name, 'ok');
 });
 // ---------------------------------------------------------------- coins
-// The balance lives on the Polar server (10 an hour while the game is open); the launcher only shows it.
+// The balance lives on the Pawbis server (10 an hour while the game is open); the launcher only shows it.
 let coinsFor = null;
 function renderCoins() {
   const el = $('accountCoins');
@@ -2168,12 +2168,12 @@ function loadCoins(force) {
 setInterval(() => { if (state.running) loadCoins(true); }, 120000);
 polar.on('game:exit', () => setTimeout(() => loadCoins(true), 1500));
 
-// ---------------------------------------------------------------- Polar: shared sign-in gate
+// ---------------------------------------------------------------- Pawbis: shared sign-in gate
 const RARITY = { common: 'Common', rare: 'Rare', epic: 'Epic', legendary: 'Legendary', mythic: 'Mythic' };
 const SLOT_NAMES = { cape: 'cape', wings: 'wings', head: 'hat', back: 'back item', aura: 'aura', companion: 'companion', tags: 'name tag' };
 const TINTS = ['#ffffff', '#1f1f24', '#ff4f5e', '#ff9a2e', '#ffd23f', '#3fbf74', '#2fd3c1', '#4fa3ff', '#2f4fe6', '#9b5cff', '#ff6fb5', '#8a5a35'];
 
-/** Signs in to the Polar server when needed. Returns the state, or shows why it can't in the gate element. */
+/** Signs in to the Pawbis server when needed. Returns the state, or shows why it can't in the gate element. */
 async function polarReady(gateId, bodyId) {
   const gate = $(gateId);
   const body = $(bodyId);
@@ -2187,17 +2187,17 @@ async function polarReady(gateId, bodyId) {
   try {
     st = await polar.online.state();
   } catch (e) {
-    return show("Couldn't load Polar", e.message);
+    return show("Couldn't load Pawbis", e.message);
   }
-  if (!st.configured) return show("The Polar server isn't set up yet", 'Cosmetics, the Polar badge and friends turn on once the Polar server is running (deploy-server.bat).');
-  if (!st.account) return show('Add an account first', 'Polar cosmetics and friends work with a Microsoft account or an offline profile.', h('button', { class: 'btn primary', onclick: () => openModal('accountsModal') }, 'Add an account'));
+  if (!st.configured) return show("The Pawbis server isn't set up yet", 'Cosmetics, the Pawbis badge and friends turn on once the Pawbis server is running (deploy-server.bat).');
+  if (!st.account) return show('Add an account first', 'Pawbis cosmetics and friends work with a Microsoft account or an offline profile.', h('button', { class: 'btn primary', onclick: () => openModal('accountsModal') }, 'Add an account'));
   const reopen = () => (gateId === 'wardrobeGate' ? openWardrobe(true) : openFriends());
   if (!st.signedIn) {
-    show('Signing in to Polar…', `Using ${st.account.name}.`);
+    show('Signing in to Pawbis…', `Using ${st.account.name}.`);
     try {
       st = await polar.online.signIn();
     } catch (e) {
-      return show("Couldn't sign in to Polar", e.message, h('button', { class: 'btn primary', onclick: reopen }, 'Try again'));
+      return show("Couldn't sign in to Pawbis", e.message, h('button', { class: 'btn primary', onclick: reopen }, 'Try again'));
     }
   }
   gate.hidden = true;
@@ -2205,7 +2205,7 @@ async function polarReady(gateId, bodyId) {
   return st;
 }
 
-// ---------------------------------------------------------------- Polar wardrobe (Cosmetics page, first tab)
+// ---------------------------------------------------------------- Pawbis wardrobe (Cosmetics page, first tab)
 const wr = { tab: 'wardrobe', loaded: false, catalog: null, me: null, slot: 'cape', collection: 'all', draft: null, saved: null, viewer: null, skinFor: null };
 const COS_BASE = window.POLAR_COS_BASE || 'polar-cos://cosmetics/'; // the launcher's cosmetics cache (tests point it elsewhere)
 const cosmeticUrl = (rel) => `${COS_BASE}${rel}`;
@@ -2217,7 +2217,7 @@ function openCosmetics() {
   $('wardrobeTab').hidden = wr.tab !== 'wardrobe';
   $('skinTab').hidden = wr.tab !== 'skin';
   $('reloadProfile').hidden = wr.tab !== 'skin';
-  $('cosSubtitle').textContent = wr.tab === 'wardrobe' ? 'Polar cosmetics that every Polar player can see.' : 'Your skin and capes, saved to your Minecraft account so everyone sees them.';
+  $('cosSubtitle').textContent = wr.tab === 'wardrobe' ? 'Pawbis cosmetics that every Pawbis player can see.' : 'Your skin and capes, saved to your Minecraft account so everyone sees them.';
   if (wr.tab === 'wardrobe') {
     openWardrobe();
   } else {
@@ -2365,16 +2365,16 @@ function renderWardrobeTagTab() {
     const on = active === t.id;
     return h('button', {
       class: `wr-item${on ? ' on' : ''}${has ? '' : ' locked'}`,
-      title: has ? `Use the ${t.label} tag` : `The ${t.label} tag is given by Polar's team.`,
+      title: has ? `Use the ${t.label} tag` : `The ${t.label} tag is given by Pawbis's team.`,
       onclick: () => {
-        if (!has) { toast(`The ${t.label} tag is given by Polar's team.`, 'info'); return; }
+        if (!has) { toast(`The ${t.label} tag is given by Pawbis's team.`, 'info'); return; }
         wr.draft.activeTag = on ? '' : t.id;
         renderWardrobe();
       }
     },
       h('div', { class: 'wr-thumb wr-tag-thumb' }, tagPicture(t)),
       h('div', { class: 'wr-name', text: t.means || t.label || t.id }),
-      h('div', { class: 'wr-rarity' }, has ? (on ? 'Selected' : 'Granted') : 'Given by Polar'));
+      h('div', { class: 'wr-rarity' }, has ? (on ? 'Selected' : 'Granted') : 'Given by Pawbis'));
   }));
 }
 
@@ -2413,7 +2413,7 @@ async function equip(it) {
   const price = codeOnly ? 0 : Math.max(0, Number(cfg.price || 0));
 
   if (!owned.has(it.id) && codeOnly) {
-    toast(`${it.name} is a code-only cosmetic. You can get it from the Polar team or with a code. Here's a preview.`, 'info', 6000);
+    toast(`${it.name} is a code-only cosmetic. You can get it from the Pawbis team or with a code. Here's a preview.`, 'info', 6000);
     wr.viewer.setLoadout({ ...viewerLoadout(), [wr.slot]: it });
     return;
   }
@@ -2473,7 +2473,7 @@ $('wrSave').addEventListener('click', async () => {
     const r = await polar.online.saveLoadout(wr.draft);
     wr.saved = { slots: r.loadout.slots || {}, hideBadge: Boolean(r.loadout.hideBadge), activeTag: String(r.loadout.activeTag || '') };
     wr.draft = structuredClone(wr.saved);
-    toast('Outfit saved. Polar players see it next time they spot you.', 'ok');
+    toast('Outfit saved. Pawbis players see it next time they spot you.', 'ok');
   } catch (e) {
     toast(e.message, 'error', 7000);
   }
@@ -2665,7 +2665,7 @@ async function loadSrvStats() {
     const s = await srvCall('stats');
     srvAdmin.stats = s || {};
     const grid = $('srvStatsGrid');
-    const cards = [['players','players'],['offline','offline profiles'],['online','on Polar now'],['today','active today'],['grants','cosmetics given'],['codes','codes with uses left'],['items','cosmetics'],['special','special cosmetics'],['coinUsers','coin users'],['partners','partnered servers']];
+    const cards = [['players','players'],['offline','offline profiles'],['online','on Pawbis now'],['today','active today'],['grants','cosmetics given'],['codes','codes with uses left'],['items','cosmetics'],['special','special cosmetics'],['coinUsers','coin users'],['partners','partnered servers']];
     grid.replaceChildren(...cards.map(([k, label]) => h('div', { class: 'setting-card' }, h('div', { style: 'font-size:22px;font-weight:700', text: String((s && s[k] != null) ? s[k] : 0) }), h('div', { class: 'muted', text: label }))));
   } catch (e) { toast(e.message, 'error'); }
 }
@@ -2925,7 +2925,7 @@ function renderFriends(playing) {
       h('button', { class: 'btn ghost small danger-text', onclick: () => {
         if (confirm(`Remove ${f.name} from your friends?`)) act(() => polar.online.removeFriend(f.uuid), `Removed ${f.name}.`)();
       } }, 'Remove'));
-  }) : [h('div', { class: 'empty-state small' }, h('b', { text: 'No friends yet' }), h('div', { text: 'Add friends by their Minecraft name. They need to have signed in to Polar once.' }))]));
+  }) : [h('div', { class: 'empty-state small' }, h('b', { text: 'No friends yet' }), h('div', { text: 'Add friends by their Minecraft name. They need to have signed in to Pawbis once.' }))]));
 }
 
 $('friendAdd').addEventListener('submit', async (e) => {
@@ -3000,7 +3000,7 @@ async function checkServices() {
     state.versions.selected = info.gameVersion;
     $('brandVersion').textContent = `v${info.version}`;
     $('footVersion').textContent = info.version;
-    $('aboutLine').textContent = `Polar Client Launcher ${info.version}${info.bundledMod ? '' : ' · mod jar not bundled (dev build)'}`;
+    $('aboutLine').textContent = `Pawbis Client Launcher ${info.version}${info.bundledMod ? '' : ' · mod jar not bundled (dev build)'}`;
     bindSettings();
     renderAccounts();
     await loadVersions();
