@@ -23,7 +23,7 @@ const { PawbisService } = require('./core/pawbis');
 const { Profiles, COLORS: PROFILE_COLORS } = require('./core/profiles');
 const { request } = require('./core/http');
 
-/** Polar server routes the game may call through the launcher bridge. */
+/** Pawbis server routes the game may call through the launcher bridge. */
 const nowPlaying = require('./core/nowplaying').createNowPlaying();
 const GAME_API = [
   ['GET', /^\/v1\/me$/], ['GET', /^\/v1\/me\/coins$/], ['PUT', /^\/v1\/me\/loadout$/], ['POST', /^\/v1\/cosmetics\/buy$/],
@@ -40,19 +40,19 @@ const NEWS_URL = PAWBIS_CONFIG.newsUrl || '';
 const PARTNERS_URL = PAWBIS_CONFIG.partnersUrl || '';
 /** The Discord application whose name and "logo" image the status shows (package.json > pawbis.discordClientId). */
 const discord = new DiscordPresence(PAWBIS_CONFIG.discordClientId);
-/** The Polar server: cosmetics, the badge, friends and settings sync (package.json > pawbis.serverUrl, set by deploy-server.bat). */
+/** The Pawbis server: cosmetics, the badge, friends and settings sync (package.json > pawbis.serverUrl, set by deploy-server.bat). */
 const SERVER_URL = PAWBIS_CONFIG.serverUrl || '';
 
 // cosmetics files reach the wardrobe page through this scheme, from the launcher's disk cache
-protocol.registerSchemesAsPrivileged([{ scheme: 'polar-cos', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } }]);
+protocol.registerSchemesAsPrivileged([{ scheme: 'pawbis-cos', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } }]);
 
 if (!app.requestSingleInstanceLock()) {
   app.quit();
   process.exit(0);
 }
 
-const ROOT = path.join(app.getPath('appData'), '.polarclient');
-// one Polar Client jar per Minecraft version (scripts/bundle-mod.js copies them here)
+const ROOT = path.join(app.getPath('appData'), '.pawbisclient');
+// one Pawbis Client jar per Minecraft version (scripts/bundle-mod.js copies them here)
 const MOD_DIR = app.isPackaged ? path.join(process.resourcesPath, 'mod') : path.join(__dirname, '..', 'resources', 'mod');
 const bundledJar = (versionId) => path.join(MOD_DIR, catalog.modJarName(versionId));
 
@@ -61,22 +61,22 @@ const store = new Store(ROOT, {
   decrypt: (s) => (s.startsWith('enc:') ? safeStorage.decryptString(Buffer.from(s.slice(4), 'base64')) : s.replace(/^raw:/, '')),
 });
 
-const polar = new PawbisService({
+const pawbis = new PawbisService({
   serverUrl: SERVER_URL,
   cacheDir: path.join(ROOT, 'cache', 'cosmetics'),
   account: async () => {
     const { selected } = store.listAccounts();
     return selected ? freshAccount(selected) : null;
   },
-  tokens: { get: (uuid) => store.getPolarSession(uuid), set: (uuid, v) => store.setPolarSession(uuid, v) },
-  // offline profiles' Polar keys; kept when the profile is removed, so adding it again gets the same name back
+  tokens: { get: (uuid) => store.getPawbisSession(uuid), set: (uuid, v) => store.setPawbisSession(uuid, v) },
+  // offline profiles' Pawbis keys; kept when the profile is removed, so adding it again gets the same name back
   keys: {
-    get: (uuid) => (store.getPolarSession(`key:${uuid}`) || {}).key || null,
-    set: (uuid, key) => store.setPolarSession(`key:${uuid}`, key ? { key } : null),
+    get: (uuid) => (store.getPawbisSession(`key:${uuid}`) || {}).key || null,
+    set: (uuid, key) => store.setPawbisSession(`key:${uuid}`, key ? { key } : null),
   },
-  onEvent: (msg) => send('polar:event', msg),
+  onEvent: (msg) => send('pawbis:event', msg),
 });
-const polarSync = () => store.getSettings().polarSync !== false;
+const pawbisSync = () => store.getSettings().pawbisSync !== false;
 /** Profiles: what Play starts (a version, its game folder, mods and memory). */
 const launchProfiles = new Profiles(ROOT, { settings: () => store.getSettings() });
 
@@ -170,13 +170,13 @@ const game = new GameManager({
     }
     if (type === 'exit' && run) {
       const finished = run;
-      if (polarSync() && polar.configured) polar.pushSettings(finished.version, finished.dir).catch(() => {});
-      polar.setWhere({ state: 'launcher' });
+      if (pawbisSync() && pawbis.configured) pawbis.pushSettings(finished.version, finished.dir).catch(() => {});
+      pawbis.setWhere({ state: 'launcher' });
       reportCrash(finished, data).catch(() => {});
     }
     send(`game:${type}`, data);
-    // the game is open: the Polar server counts play time from here (the Polar mod then says where you are)
-    if (type === 'started') polar.setWhere({ state: 'menu' });
+    // the game is open: the Pawbis server counts play time from here (the Pawbis mod then says where you are)
+    if (type === 'started') pawbis.setWhere({ state: 'menu' });
     if (type === 'exit') {
       closeBridge();
       updatePresence();
@@ -198,7 +198,7 @@ function createWindow() {
     frame: false,
     show: false,
     backgroundColor: '#060E1E',
-    title: 'Polar Client',
+    title: 'Pawbis Client',
     icon: path.join(__dirname, '..', 'build', 'icon.png'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -259,7 +259,7 @@ function microsoftSignIn() {
       title: 'Sign in with Microsoft',
       autoHideMenuBar: true,
       backgroundColor: '#FFFFFF',
-      webPreferences: { partition: 'polar-msa', contextIsolation: true, nodeIntegration: false, sandbox: true },
+      webPreferences: { partition: 'pawbis-msa', contextIsolation: true, nodeIntegration: false, sandbox: true },
     });
     let finished = false;
     const check = (url) => {
@@ -334,7 +334,7 @@ function profilesState() {
     versions,
     profiles: launchProfiles.all(data).map((p) => {
       const v = versions.find((x) => x.id === p.version) || catalog.versionInfo(p.version);
-      return { ...p, optionalMods: undefined, mods: launchProfiles.modsOf(p).length, loaderName: v.loaderName, polar: v.polar,
+      return { ...p, optionalMods: undefined, mods: launchProfiles.modsOf(p).length, loaderName: v.loaderName, pawbis: v.pawbis,
         installed: v.installed, folderMade: fs.existsSync(launchProfiles.dirOf(p)), worlds: !p.builtIn && p.folder === 'own' && launchProfiles.hasWorlds(p) };
     }),
   };
@@ -412,7 +412,7 @@ handle('accounts:login', async () => {
   const code = await microsoftSignIn();
   const acc = await auth.loginWithCode(code);
   await store.saveAccount(acc, true);
-  polar.connect();
+  pawbis.connect();
   return store.listAccounts();
 });
 handle('accounts:addOffline', async (name) => {
@@ -421,25 +421,25 @@ handle('accounts:addOffline', async (name) => {
 });
 handle('accounts:select', async (uuid) => {
   await store.selectAccount(uuid);
-  polar.connect();
+  pawbis.connect();
   return store.listAccounts();
 });
 handle('accounts:remove', async (uuid) => {
-  polar.signOut(uuid);
+  pawbis.signOut(uuid);
   await store.removeAccount(uuid);
-  polar.connect();
+  pawbis.connect();
   return store.listAccounts();
 });
-// coins live on the Polar server (earned there while you play); cache locally so they still show offline/unavailable
+// coins live on the Pawbis server (earned there while you play); cache locally so they still show offline/unavailable
 handle('coins:get', async () => {
   const { selected } = store.listAccounts();
   const cached = Number((store.getSettings().coinCache || {})[selected] ?? NaN);
   const fallback = Number.isFinite(cached) ? { coins: cached, cached: true } : { coins: null };
-  if (!polar.configured || !selected) return fallback;
-  const s = await polar.session({ signIn: false }).catch(() => null);
+  if (!pawbis.configured || !selected) return fallback;
+  const s = await pawbis.session({ signIn: false }).catch(() => null);
   if (!s) return fallback;
   try {
-    const res = await polar.coins();
+    const res = await pawbis.coins();
     const coins = Number(res?.coins);
     if (Number.isFinite(coins)) {
       const settings = store.getSettings();
@@ -632,45 +632,45 @@ handle('game:launch', async (opts = {}) => {
     send('servers:changed');
   }
   closeBridge();
-  // lets the game's account menu switch between the launcher's accounts while it runs (Polar Client versions only)
-  if (selectedVersion().polar) {
+  // lets the game's account menu switch between the launcher's accounts while it runs (Pawbis Client versions only)
+  if (selectedVersion().pawbis) {
     bridge = await startBridge({
       listAccounts: () => store.listAccounts(),
       session: async (uuid) => {
         const acc = await freshAccount(uuid);
         await store.selectAccount(uuid);
         send('accounts:changed', store.listAccounts());
-        polar.connect(); // be on Polar as the account you switched to
+        pawbis.connect(); // be on Pawbis as the account you switched to
         return { uuid: acc.uuid, name: acc.name, type: acc.type, accessToken: acc.mcToken, xuid: acc.xuid || '0' };
       },
       presence: (where) => {
         if (!run) return;
         run.where = where;
-        polar.setWhere(where);
+        pawbis.setWhere(where);
         updatePresence();
       },
-      polar: {
+      pawbis: {
         state: async () => {
-          const s = await polar.session({ signIn: false }).catch(() => null);
-          return { configured: polar.configured, signedIn: Boolean(s), uuid: s ? s.uuid : null, name: s ? s.name : null, online: polar.online };
+          const s = await pawbis.session({ signIn: false }).catch(() => null);
+          return { configured: pawbis.configured, signedIn: Boolean(s), uuid: s ? s.uuid : null, name: s ? s.name : null, online: pawbis.online };
         },
-        file: (rel) => polar.file(rel),
-        lookup: (uuids) => polar.lookup(uuids),
-        events: () => polar.drainGameEvents(),
+        file: (rel) => pawbis.file(rel),
+        lookup: (uuids) => pawbis.lookup(uuids),
+        events: () => pawbis.drainGameEvents(),
         nowPlaying: () => nowPlaying.current(),
-        // the game's own calls to the Polar server (coins, friends, wardrobe), limited to these routes
+        // the game's own calls to the Pawbis server (coins, friends, wardrobe), limited to these routes
         api: (method, apiPath, body) => {
           const allowed = GAME_API.find(([m, re]) => m === method && re.test(apiPath));
           if (!allowed) throw Object.assign(new Error('Not allowed'), { status: 403 });
-          return polar.api(method, apiPath, method === 'GET' ? undefined : body || {});
+          return pawbis.api(method, apiPath, method === 'GET' ? undefined : body || {});
         },
       },
     });
   }
-  // settings sync: if this version's Polar settings were changed on another PC since, use those
-  if (polarSync() && selectedVersion().polar && (await polar.session({ signIn: false }).catch(() => null))) {
+  // settings sync: if this version's Pawbis settings were changed on another PC since, use those
+  if (pawbisSync() && selectedVersion().pawbis && (await pawbis.session({ signIn: false }).catch(() => null))) {
     const dir = await gameDir();
-    await Promise.race([polar.pullSettings(selectedVersion().id, dir), new Promise((r) => setTimeout(r, 6000))]).catch(() => {});
+    await Promise.race([pawbis.pullSettings(selectedVersion().id, dir), new Promise((r) => setTimeout(r, 6000))]).catch(() => {});
   }
   let result;
   run = { dir: settings.gameDir, version: selectedVersion().id, profile: p.id, startedAt: Date.now(), log: [], killed: false };
@@ -809,9 +809,9 @@ handle('servers:ping', async (address) => {
 handle('services:status', () => profile.servicesOnline());
 
 // ---------------------------------------------------------------- cosmetics: skin and capes of the selected account
-// A Microsoft account's skin and capes live with Minecraft (its profile API). An offline profile's skin is its Polar
-// skin: kept on the Polar server, so it follows the player to any PC, and drawn by Polar in game. Microsoft accounts
-// get a Polar copy of their skin too, which Polar shows when the game can't load the real one.
+// A Microsoft account's skin and capes live with Minecraft (its profile API). An offline profile's skin is its Pawbis
+// skin: kept on the Pawbis server, so it follows the player to any PC, and drawn by Pawbis in game. Microsoft accounts
+// get a Pawbis copy of their skin too, which Pawbis shows when the game can't load the real one.
 async function selectedAccount() {
   const { selected } = store.listAccounts();
   return freshAccount(selected);
@@ -822,11 +822,11 @@ async function profileToken() {
   return acc.mcToken;
 }
 const skinHashOf = (png) => require('node:crypto').createHash('sha256').update(png).digest('hex').slice(0, 16);
-const polarVariant = (variant) => (variant === 'slim' || variant === 'SLIM' ? 'slim' : 'classic');
+const pawbisVariant = (variant) => (variant === 'slim' || variant === 'SLIM' ? 'slim' : 'classic');
 
-/** The Skin page for an offline profile: its Polar skin, no Minecraft capes. */
+/** The Skin page for an offline profile: its Pawbis skin, no Minecraft capes. */
 async function offlineProfile(acc) {
-  const skin = await polar.mySkin();
+  const skin = await pawbis.mySkin();
   return {
     id: acc.uuid,
     name: acc.name,
@@ -836,24 +836,24 @@ async function offlineProfile(acc) {
   };
 }
 
-/** Keeps a Microsoft account's Polar copy of its skin up to date. Never fails or slows down the caller. */
+/** Keeps a Microsoft account's Pawbis copy of its skin up to date. Never fails or slows down the caller. */
 function mirrorSkin(p) {
   (async () => {
-    if (!polar.configured || !p || !p.skin || !p.skin.data) return;
+    if (!pawbis.configured || !p || !p.skin || !p.skin.data) return;
     const png = pngFromDataUrl(p.skin.data);
-    const me = await polar.me();
+    const me = await pawbis.me();
     if (me && me.skin && me.skin.hash === skinHashOf(png) && me.skin.slim === (p.skin.variant === 'SLIM')) return;
-    await polar.setSkin(png, polarVariant(p.skin.variant));
+    await pawbis.setSkin(png, pawbisVariant(p.skin.variant));
   })().catch(() => {});
   return p;
 }
 
-/** Wears these PNG bytes: on Minecraft for a Microsoft account (and its Polar copy), on Polar for an offline profile. */
+/** Wears these PNG bytes: on Minecraft for a Microsoft account (and its Pawbis copy), on Pawbis for an offline profile. */
 async function wearSkin(acc, filePath, variant) {
   const png = await fs.promises.readFile(filePath);
   checkSkin(png);
   if (acc.type === 'offline') {
-    await polar.setSkin(png, polarVariant(variant));
+    await pawbis.setSkin(png, pawbisVariant(variant));
     return offlineProfile(acc);
   }
   return mirrorSkin(await profile.uploadSkin(acc.mcToken, filePath, variant));
@@ -873,11 +873,11 @@ handle('skin:upload', async (variant) => {
 handle('skin:reset', async () => {
   const acc = await selectedAccount();
   if (acc.type === 'offline') {
-    await polar.clearSkin();
+    await pawbis.clearSkin();
     return offlineProfile(acc);
   }
   const p = await profile.resetSkin(acc.mcToken);
-  await polar.clearSkin().catch(() => {});
+  await pawbis.clearSkin().catch(() => {});
   return p;
 });
 
@@ -919,37 +919,37 @@ handle('skins:remove', async (id) => {
   return skinLibrary.list();
 });
 
-// ---------------------------------------------------------------- Polar: wardrobe, codes, friends (the Polar server)
-async function polarState() {
+// ---------------------------------------------------------------- Pawbis: wardrobe, codes, friends (the Pawbis server)
+async function pawbisState() {
   const { selected, accounts } = store.listAccounts();
   const acc = accounts.find((a) => a.uuid === selected);
-  const s = await polar.session({ signIn: false }).catch(() => null);
-  return { configured: polar.configured, account: acc ? { name: acc.name, type: acc.type } : null, signedIn: Boolean(s), uuid: s ? s.uuid : null, name: s ? s.name : null, online: polar.online, sync: polarSync() };
+  const s = await pawbis.session({ signIn: false }).catch(() => null);
+  return { configured: pawbis.configured, account: acc ? { name: acc.name, type: acc.type } : null, signedIn: Boolean(s), uuid: s ? s.uuid : null, name: s ? s.name : null, online: pawbis.online, sync: pawbisSync() };
 }
-handle('polar:state', () => polarState());
-handle('polar:signIn', async () => {
+handle('pawbis:state', () => pawbisState());
+handle('pawbis:signIn', async () => {
   const { selected } = store.listAccounts();
   if (!selected) throw new Error('Add an account first.');
-  await polar.signIn(await freshAccount(selected));
-  polar.connect();
-  return polarState();
+  await pawbis.signIn(await freshAccount(selected));
+  pawbis.connect();
+  return pawbisState();
 });
-handle('polar:me', () => polar.me());
-handle('polar:catalog', () => polar.catalog());
-handle('polar:saveLoadout', (loadout) => polar.saveLoadout(loadout));
-handle('polar:redeem', (code) => polar.redeem(code));
-handle('polar:buyCosmetic', (item) => polar.buyCosmetic(item));
-handle('polar:friends', () => polar.friends());
-handle('polar:addFriend', (name) => polar.addFriend(name));
-handle('polar:acceptFriend', (uuid) => polar.acceptFriend(uuid));
-handle('polar:removeFriend', (uuid) => polar.removeFriend(uuid));
-handle('polar:invite', (uuid) => polar.invite(uuid, run && run.where && run.where.state === 'server' ? run.where.server : ''));
-handle('polar:playing', () => (run && run.where && run.where.state === 'server' ? run.where.server : null));
+handle('pawbis:me', () => pawbis.me());
+handle('pawbis:catalog', () => pawbis.catalog());
+handle('pawbis:saveLoadout', (loadout) => pawbis.saveLoadout(loadout));
+handle('pawbis:redeem', (code) => pawbis.redeem(code));
+handle('pawbis:buyCosmetic', (item) => pawbis.buyCosmetic(item));
+handle('pawbis:friends', () => pawbis.friends());
+handle('pawbis:addFriend', (name) => pawbis.addFriend(name));
+handle('pawbis:acceptFriend', (uuid) => pawbis.acceptFriend(uuid));
+handle('pawbis:removeFriend', (uuid) => pawbis.removeFriend(uuid));
+handle('pawbis:invite', (uuid) => pawbis.invite(uuid, run && run.where && run.where.state === 'server' ? run.where.server : ''));
+handle('pawbis:playing', () => (run && run.where && run.where.state === 'server' ? run.where.server : null));
 
 // ---------------------------------------------------------------- news
 handle('news:get', () => news.load({ url: NEWS_URL, cacheFile: path.join(ROOT, 'news-cache.json'), bundledFile: path.join(__dirname, 'news.json') }));
 const PARTNERS_SERVER_CACHE = path.join(ROOT, 'partners-server-cache.json');
-/** Partners added in the admin panel (the Polar server's list), with the last copy kept for offline use. */
+/** Partners added in the admin panel (the Pawbis server's list), with the last copy kept for offline use. */
 async function serverPartners() {
   if (!SERVER_URL) return [];
   try {
@@ -978,12 +978,12 @@ handle('partners:get', async () => {
 });
 
 function getAdminServerToken() {
-  const s = store.getPolarSession('admin-server');
+  const s = store.getPawbisSession('admin-server');
   return s && s.token ? String(s.token) : '';
 }
 
 async function adminServerApi(path, { method = 'GET', body, query, root = false, auth = true } = {}) {
-  if (!SERVER_URL) throw new Error("The Polar server isn't configured (polar.serverUrl).");
+  if (!SERVER_URL) throw new Error("The Pawbis server isn't configured (pawbis.serverUrl).");
   const token = getAdminServerToken();
   if (auth && !token) throw new Error('Enter the server admin password first.');
   const clean = String(path).replace(/^\/+/, '');
@@ -1001,11 +1001,11 @@ async function adminServerApi(path, { method = 'GET', body, query, root = false,
 handle('adminServer:status', () => ({ configured: Boolean(SERVER_URL), hasToken: Boolean(getAdminServerToken()) }));
 handle('adminServer:setToken', async (token) => {
   const t = String(token || '').trim();
-  store.setPolarSession('admin-server', t ? { token: t } : null);
+  store.setPawbisSession('admin-server', t ? { token: t } : null);
   return { configured: Boolean(SERVER_URL), hasToken: Boolean(t) };
 });
 handle('adminServer:clearToken', async () => {
-  store.setPolarSession('admin-server', null);
+  store.setPawbisSession('admin-server', null);
   return { configured: Boolean(SERVER_URL), hasToken: false };
 });
 handle('adminServer:call', async ({ path, method = 'GET', body, query, root = false } = {}) => {
@@ -1042,16 +1042,16 @@ ipcMain.on('win:maximize', () => {
 });
 ipcMain.on('win:close', () => liveWin() && liveWin().close());
 
-// opening Polar Client again while it runs (for example while the game is open) brings the window back
+// opening Pawbis Client again while it runs (for example while the game is open) brings the window back
 app.on('second-instance', () => {
   if (app.isReady()) showWindow();
 });
 app.whenReady().then(() => {
-  protocol.handle('polar-cos', async (req) => {
+  protocol.handle('pawbis-cos', async (req) => {
     const cors = { 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' };
     try {
       const rel = decodeURIComponent(new URL(req.url).pathname.replace(/^\/+/, ''));
-      const buf = await polar.file(rel);
+      const buf = await pawbis.file(rel);
       return new Response(buf, { headers: { ...cors, 'Content-Type': rel.endsWith('.png') ? 'image/png' : 'application/json' } });
     } catch (e) {
       return new Response(String((e && e.message) || e), { status: (e && e.status) || 404, headers: cors });
@@ -1060,11 +1060,11 @@ app.whenReady().then(() => {
   createWindow();
   updatePresence();
   refreshRpcPartners().catch(() => {});
-  polar.connect();
+  pawbis.connect();
 });
 app.on('before-quit', () => {
   discord.stop();
-  polar.disconnect();
+  pawbis.disconnect();
 });
 app.on('window-all-closed', () => {
   if (!game.running) app.quit();
@@ -1073,7 +1073,7 @@ app.on('activate', () => {
   if (BrowserWindow.getAllWindows().length === 0) createWindow();
 });
 
-// a main-process error shouldn't become an error box for the player: it goes to .polarclient/logs/launcher.log
+// a main-process error shouldn't become an error box for the player: it goes to .pawbisclient/logs/launcher.log
 function logError(kind, e) {
   const line = `[${new Date().toISOString()}] ${kind}: ${(e && e.stack) || e}\n`;
   console.error(line);
