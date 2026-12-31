@@ -110,7 +110,7 @@ test('prepare() installs and lays out Minecraft 1.8.9 with Legacy Fabric', async
   const logs = [];
   // the launcher ships one Pawbis jar per version; 1.8.9 must get its own
   const jars = fs.mkdtempSync(path.join(os.tmpdir(), 'pawbis-jars-'));
-  for (const v of ['26.3', '1.8.9']) fs.writeFileSync(path.join(jars, `pawbisclient-${v}.jar`), `polar for ${v}`);
+  for (const v of ['26.3', '1.8.9']) fs.writeFileSync(path.join(jars, `pawbisclient-${v}.jar`), `pawbis for ${v}`);
   const gm = new GameManager({ rootDir: root, bundledJar: (id) => path.join(jars, `pawbisclient-${id}.jar`), launcherVersion: '1.0.0', onEvent: (t, d) => { if (t === 'log') logs.push(d); } });
   const settings = { gameVersion: '1.8.9', memoryGb: 3, width: 1280, height: 720, javaPath: '', jvmArgs: '', optionalMods: ['sodium'], quickJoin: '' };
   const p = await gm.prepare(settings);
@@ -128,7 +128,7 @@ test('prepare() installs and lays out Minecraft 1.8.9 with Legacy Fabric', async
   assert.ok(!natives.includes('META-INF'));
   // mods: Legacy Fabric API (asked for with the legacy-fabric loader) and the 1.8.9 Pawbis jar
   assert.deepEqual(fs.readdirSync(path.join(p.dirs.game, 'mods')).sort(), ['.pawbis-managed.json', 'legacy-fabric-api-1.13.5.jar', 'pawbisclient.jar']);
-  assert.equal(fs.readFileSync(path.join(p.dirs.game, 'mods', 'pawbisclient.jar'), 'utf8'), 'polar for 1.8.9');
+  assert.equal(fs.readFileSync(path.join(p.dirs.game, 'mods', 'pawbisclient.jar'), 'utf8'), 'pawbis for 1.8.9');
   assert.equal(asked.length, 1);
   assert.ok(logs.some((l) => l.includes('Minecraft 1.8.9 with Legacy Fabric Loader 0.20.1')));
 
