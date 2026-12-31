@@ -173,7 +173,7 @@ function activityFor({ version, game, partner }) {
         assets: { large_image: partner.logo || 'logo', large_text: partner.name || 'Pawbis Client', small_image: 'logo', small_text: 'Pawbis Client' },
       };
     }
-    // any other server stays private: no name or address, the Polar logo
+    // any other server stays private: no name or address, the Pawbis logo
     return {
       details: 'Playing on a server',
       state: `Minecraft ${game.version}`,
