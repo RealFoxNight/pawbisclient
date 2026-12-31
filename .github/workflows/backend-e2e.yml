@@ -20,7 +20,7 @@ jobs:
       - name: Test production API
         run: |
           node <<'NODE'
-          const base = process.env.PAWBIS_BASE_URL.replace(/\\/$/, '');
+          const base = process.env.PAWBIS_BASE_URL.replace(/\/$/, '');
           const assert = (condition, message) => {
             if (!condition) throw new Error(message);
           };
