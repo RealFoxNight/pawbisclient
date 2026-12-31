@@ -1,12 +1,12 @@
 'use strict';
-// Polar online features, from the launcher's side: signing in to the Pawbis server with the player's Minecraft account,
-// the live connection (while it's open you count as "on Polar": your badge and cosmetics show to other Polar players),
+// Pawbis online features, from the launcher's side: signing in to the Pawbis server with the player's Minecraft account,
+// the live connection (while it's open you count as "on Pawbis": your badge and cosmetics show to other Pawbis players),
 // the cosmetics files (cached on disk, shared with the game through the bridge), friends, codes and settings sync.
 //
 // Signing in never sends the Minecraft login to the Pawbis server: the launcher tells Mojang "this player joins server
 // <challenge>" (what every Minecraft server does), and the Pawbis server asks Mojang whether that happened.
 // Offline profiles have no Minecraft login: each gets a random key, kept on this PC, and the first PC to use a name on
-// Polar keeps it. The key can be copied to another PC to use the same offline profile there.
+// Pawbis keeps it. The key can be copied to another PC to use the same offline profile there.
 const fs = require('node:fs');
 const crypto = require('node:crypto');
 const path = require('node:path');
@@ -16,7 +16,7 @@ const FILE = /^(catalog\.json|badge\.png|(models|textures|thumbs|tags)\/[a-z0-9_
 const SKIN_FILE = /^skins\/[a-f0-9]{16}\.png$/;
 const LOOKUP_TTL = 60 * 1000;
 const PING_EVERY = 25 * 1000;
-const SYNC_FILES = ['polarclient.json', 'polarclient-waypoints.json'];
+const SYNC_FILES = ['pawbisclient.json', 'pawbisclient-waypoints.json'];
 const MAX_SYNC = 190 * 1024;
 const KEY = /^[0-9a-f]{64}$/;
 
@@ -35,11 +35,11 @@ class PawbisError extends Error {
 
 /**
  * options:
- *   serverUrl        the Pawbis server (package.json > polar.serverUrl); empty: online features are off
+ *   serverUrl        the Pawbis server (package.json > pawbis.serverUrl); empty: online features are off
  *   cacheDir         where cosmetics files are kept
  *   account()        async: the selected account, with a fresh Minecraft token ({ uuid, name, type, mcToken })
  *   tokens           { get(uuid) -> {token, expires} | null, set(uuid, value|null) } (kept encrypted by the store)
- *   keys             { get(uuid) -> key | null, set(uuid, key|null) }: offline profiles' Polar keys (encrypted too)
+ *   keys             { get(uuid) -> key | null, set(uuid, key|null) }: offline profiles' Pawbis keys (encrypted too)
  *   fetch, WebSocket the network (injected for tests)
  *   onEvent(msg)     live messages from the server (friend requests, invites) and connection changes
  */
@@ -99,7 +99,7 @@ class PawbisService {
 
   // ---------------------------------------------------------------- signing in
 
-  /** The Polar session of the selected account: signs in when there's no valid token. null without an account. */
+  /** The Pawbis session of the selected account: signs in when there's no valid token. null without an account. */
   async session({ signIn = true } = {}) {
     if (!this.configured) return null;
     const acc = await this.account();
@@ -112,7 +112,7 @@ class PawbisService {
   }
 
   async signIn(acc) {
-    if (!acc) throw new PawbisError('Add an account to use Polar cosmetics and friends.', 400);
+    if (!acc) throw new PawbisError('Add an account to use Pawbis cosmetics and friends.', 400);
     if (acc.type === 'offline') return this.signInOffline(acc);
     if (!acc.mcToken) throw new PawbisError('Your Minecraft session is missing. Sign in to your account again in the launcher.', 401);
     const { challenge } = await this.request('POST', '/v1/auth/challenge');
@@ -156,7 +156,7 @@ class PawbisService {
     return { token: v.token, uuid, name: v.name };
   }
 
-  /** An offline profile's Polar key: made the first time it's needed, then kept on this PC. */
+  /** An offline profile's Pawbis key: made the first time it's needed, then kept on this PC. */
   offlineKey(acc) {
     const uuid = dashed(acc.uuid);
     let key = this.keys.get(uuid);
@@ -174,11 +174,11 @@ class PawbisService {
     return { token: v.token, uuid, name: v.name };
   }
 
-  /** Uses the Polar key copied from another PC for this offline profile; keeps the old key if the new one doesn't work. */
+  /** Uses the Pawbis key copied from another PC for this offline profile; keeps the old key if the new one doesn't work. */
   async useOfflineKey(acc, pasted) {
-    if (!acc || acc.type !== 'offline') throw new PawbisError('Polar keys are for offline profiles. Select the offline profile first.', 400);
+    if (!acc || acc.type !== 'offline') throw new PawbisError('Pawbis keys are for offline profiles. Select the offline profile first.', 400);
     const key = String(pasted || '').toLowerCase().replace(/[^0-9a-f]/g, '');
-    if (!KEY.test(key)) throw new PawbisError("That isn't a Polar key. Copy it from Accounts in the launcher on your other PC (the key next to the profile).", 400);
+    if (!KEY.test(key)) throw new PawbisError("That isn't a Pawbis key. Copy it from Accounts in the launcher on your other PC (the key next to the profile).", 400);
     const uuid = dashed(acc.uuid);
     const old = this.keys.get(uuid);
     this.keys.set(uuid, key);
@@ -187,7 +187,7 @@ class PawbisService {
       return await this.signInOffline(acc);
     } catch (e) {
       this.keys.set(uuid, old || null);
-      if (e.code === 'name-taken') throw new PawbisError(`That key isn't the one ${acc.name} uses on Polar. Copy it again on the PC where ${acc.name} works.`, 409, 'wrong-key');
+      if (e.code === 'name-taken') throw new PawbisError(`That key isn't the one ${acc.name} uses on Pawbis. Copy it again on the PC where ${acc.name} works.`, 409, 'wrong-key');
       throw e;
     }
   }
@@ -201,7 +201,7 @@ class PawbisService {
   async api(method, p, body) {
     this.need();
     let s = await this.session();
-    if (!s) throw new PawbisError('Add an account to use Polar cosmetics and friends.', 400);
+    if (!s) throw new PawbisError('Add an account to use Pawbis cosmetics and friends.', 400);
     try {
       return await this.request(method, p, { body, token: s.token });
     } catch (e) {
@@ -368,7 +368,7 @@ class PawbisService {
     return JSON.parse((await this.file('catalog.json')).toString('utf8'));
   }
 
-  /** Which of these players are on Polar now and what they wear (for the game), cached for a minute. */
+  /** Which of these players are on Pawbis now and what they wear (for the game), cached for a minute. */
   async lookup(uuids) {
     const ids = [...new Set((Array.isArray(uuids) ? uuids : []).map(dashed).filter(Boolean))].slice(0, 200);
     const t = this.now();
@@ -413,7 +413,7 @@ class PawbisService {
 
   // ---------------------------------------------------------------- Pawbis skins
 
-  /** Saves a skin (PNG bytes) to your Polar profile: Polar shows it in game on any PC. variant: 'classic' | 'slim'. */
+  /** Saves a skin (PNG bytes) to your Pawbis profile: Pawbis shows it in game on any PC. variant: 'classic' | 'slim'. */
   async setSkin(png, variant) {
     const r = await this.api('PUT', '/v1/me/skin', { png: Buffer.from(png).toString('base64'), variant: variant === 'slim' ? 'slim' : 'classic' });
     await this.forgetMe();
@@ -426,7 +426,7 @@ class PawbisService {
     return null;
   }
 
-  /** Your Polar skin: { hash, slim, png } or null. */
+  /** Your Pawbis skin: { hash, slim, png } or null. */
   async mySkin() {
     const me = await this.me();
     if (!me || !me.skin) return null;
@@ -468,7 +468,7 @@ class PawbisService {
     return this.api('POST', '/v1/friends/invite', { uuid, server });
   }
 
-  // ---------------------------------------------------------------- settings sync (the Polar mod's settings per version)
+  // ---------------------------------------------------------------- settings sync (the Pawbis mod's settings per version)
 
   /**
    * Before the game starts: if the copy on the server is newer than this PC's files, use it.
@@ -513,7 +513,7 @@ class PawbisService {
     let text = JSON.stringify(data);
     if (text.length > MAX_SYNC) {
       // waypoints can get big: keep the main settings everywhere, drop waypoints from other versions first
-      for (const v of Object.keys(data.versions)) if (v !== versionId) delete data.versions[v].files['polarclient-waypoints.json'];
+      for (const v of Object.keys(data.versions)) if (v !== versionId) delete data.versions[v].files['pawbisclient-waypoints.json'];
       text = JSON.stringify(data);
       if (text.length > MAX_SYNC) throw new PawbisError('Your Pawbis settings are too big to sync.', 413);
     }
