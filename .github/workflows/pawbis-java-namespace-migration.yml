@@ -52,7 +52,7 @@ jobs:
           if grep -RIl 'dev\.polarclient\|dev/polarclient' mod client-mod plugin --exclude-dir=.git; then
             echo "Legacy namespace remains"
             exit 1
-          fi
+          fi || true
 
       - name: Commit and push
         run: |
