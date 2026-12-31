@@ -8,7 +8,7 @@ const os = require('node:os');
 const path = require('node:path');
 const partners = require('../src/core/partners');
 
-const RAW = 'https://raw.githubusercontent.com/PolarClientMC/polar-client/main/partners';
+const RAW = 'https://raw.githubusercontent.com/RealFoxNight/pawbisclient/rebrand/pawbis-client/partners';
 
 test('partners keeps well-formed servers in order and drops what the launcher must not show', () => {
   const list = partners.clean({ partners: [
