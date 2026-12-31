@@ -9,7 +9,7 @@ import { verifyDiscord } from './discord/verify.js';
 
 export { Hub, Bot };
 
-const bot = (env) => env.BOT.get(env.BOT.idFromName('pawbis-bot'));
+const bot = (env) => env.BOT.get(env.BOT.idFromName('polar-bot'));
 
 async function discord(request, env, url) {
   if (request.method !== 'POST') return new Response('Pawbis Bot listens here for Discord.', { status: 405 });
