@@ -3,9 +3,9 @@ package ir.pawbis.client;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-/** Polar's log, through the log4j that every Minecraft version ships (messages are pre-formatted for old log4j). */
+/** Pawbis's log, through the log4j that every Minecraft version ships (messages are pre-formatted for old log4j). */
 public final class Log {
-	private static final Logger LOGGER = LogManager.getLogger("Polar Client");
+	private static final Logger LOGGER = LogManager.getLogger("Pawbis Client");
 
 	private Log() {
 	}

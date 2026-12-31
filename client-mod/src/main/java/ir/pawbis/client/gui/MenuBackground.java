@@ -1,6 +1,6 @@
 package ir.pawbis.client.gui;
 
-import ir.pawbis.client.PolarClient;
+import ir.pawbis.client.PawbisClient;
 import ir.pawbis.client.gui.ui.Theme;
 import ir.pawbis.client.gui.ui.Ui;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -10,7 +10,7 @@ import net.minecraft.resources.Identifier;
 import java.util.Random;
 
 /**
- * The animated Polar main-menu backdrop: a pre-rendered voxel night scene in two parallax layers
+ * The animated Pawbis main-menu backdrop: a pre-rendered voxel night scene in two parallax layers
  * (sky and landscape) with live aurora, aurora reflection on the ice, twinkling stars, a glowing moon,
  * flickering village lights, glints on the ice, drifting mist, snowfall and the odd shooting star.
  * Coordinates inside the layers are texture pixels of the 1920x1080 renders.
@@ -26,7 +26,7 @@ public final class MenuBackground {
 	private static final int TW = 1920, TH = 1080, AW = 2048, AH = 512;
 
 	private static Identifier tex(String name) {
-		return Identifier.fromNamespaceAndPath("polarclient", "textures/gui/menu/" + name + ".png");
+		return Identifier.fromNamespaceAndPath("pawbisclient", "textures/gui/menu/" + name + ".png");
 	}
 
 	private final long start = System.nanoTime();
@@ -84,7 +84,7 @@ public final class MenuBackground {
 		drawMoon(g, moonPulse);
 		g.pose().popMatrix();
 		drawShootingStar(g, w, h, t);
-		if (PolarClient.modules() == null || PolarClient.modules().client.snow.on()) drawSnow(g, w, h, dt, t);
+		if (PawbisClient.modules() == null || PawbisClient.modules().client.snow.on()) drawSnow(g, w, h, dt, t);
 	}
 
 	private void begin(GuiGraphicsExtractor g, int w, int h, float k, float ox, float oy) {

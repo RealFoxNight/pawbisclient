@@ -1,6 +1,6 @@
 package ir.pawbis.client.render;
 
-import ir.pawbis.client.Polar;
+import ir.pawbis.client.Pawbis;
 import ir.pawbis.client.modules.visual.MotionBlurModule;
 
 import java.lang.reflect.Method;
@@ -50,7 +50,7 @@ public final class CameraBlur {
 	 * draw the world (and the hand) their own way and usually have their own motion blur.
 	 */
 	public static MotionBlurModule active() {
-		MotionBlurModule m = Polar.modules() == null ? null : Polar.modules().motionBlur;
+		MotionBlurModule m = Pawbis.modules() == null ? null : Pawbis.modules().motionBlur;
 		if (m == null || !m.active() || shaderPackInUse()) {
 			started = false;
 			return null;

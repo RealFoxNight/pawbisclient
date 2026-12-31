@@ -2,7 +2,7 @@ package ir.pawbis.client.impl;
 
 import ir.pawbis.client.gui.KeyInput;
 import ir.pawbis.client.gui.View;
-import ir.pawbis.client.platform.PolarKey;
+import ir.pawbis.client.platform.PawbisKey;
 import net.minecraft.client.gui.screen.Screen;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
@@ -10,7 +10,7 @@ import org.lwjgl.input.Mouse;
 import java.util.function.Consumer;
 
 /**
- * Shows a Polar {@link View} as a 1.8.9 screen, forwarding drawing and input. Vanilla dialogs opened from it (Add
+ * Shows a Pawbis {@link View} as a 1.8.9 screen, forwarding drawing and input. Vanilla dialogs opened from it (Add
  * Server, Delete, ...) report back through {@link #confirmResult}, which hands the answer to {@link #onConfirm}.
  */
 public final class ViewScreen extends Screen {
@@ -37,7 +37,7 @@ public final class ViewScreen extends Screen {
 		g.end();
 	}
 
-	/** LWJGL buttons (0 left, 1 right, 2 middle) are Polar's numbers already. */
+	/** LWJGL buttons (0 left, 1 right, 2 middle) are Pawbis's numbers already. */
 	@Override
 	protected void mouseClicked(int x, int y, int button) {
 		lastX = x;
@@ -94,7 +94,7 @@ public final class ViewScreen extends Screen {
 			case Keyboard.KEY_F: k = KeyInput.Key.F; break;
 			default: k = KeyInput.Key.OTHER;
 		}
-		return new KeyInput(k, hasShiftDown(), hasControlDown(), code != 0 && code == Keys.get(PolarKey.MENU).getCode());
+		return new KeyInput(k, hasShiftDown(), hasControlDown(), code != 0 && code == Keys.get(PawbisKey.MENU).getCode());
 	}
 
 	@Override

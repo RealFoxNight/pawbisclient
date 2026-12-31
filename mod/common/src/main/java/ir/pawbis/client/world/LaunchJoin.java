@@ -9,13 +9,13 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 /**
- * "Join this server when the game starts", left by a launcher's Join button (Polar PE's partner servers):
- * polarclient-join.txt in the game folder, the server address on its first line. Read once, a moment after the title
+ * "Join this server when the game starts", left by a launcher's Join button (Pawbis PE's partner servers):
+ * pawbisclient-join.txt in the game folder, the server address on its first line. Read once, a moment after the title
  * screen is up, then deleted; ignored when it's more than five minutes old, so a launch that never happened doesn't
  * join later.
  */
 public final class LaunchJoin {
-	private static final String FILE = "polarclient-join.txt";
+	private static final String FILE = "pawbisclient-join.txt";
 	private static final long MAX_AGE = 5 * 60 * 1000L;
 	/** Ticks to wait after the first screen shows, so loading has finished. */
 	private static final int SETTLE = 40;

@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Polar auras: drawn where the player stands, before the player's own turning is applied. */
+/** Pawbis auras: drawn where the player stands, before the player's own turning is applied. */
 @Mixin(LivingEntityRenderer.class)
 public abstract class LivingEntityRendererMixin {
 	@Inject(method = "render(Lnet/minecraft/world/entity/LivingEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V", at = @At("HEAD"))

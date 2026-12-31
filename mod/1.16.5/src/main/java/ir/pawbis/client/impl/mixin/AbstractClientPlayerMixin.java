@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Polar capes in place of the game's cape (the elytra uses it too), and Polar skins in place of the skin. */
+/** Pawbis capes in place of the game's cape (the elytra uses it too), and Pawbis skins in place of the skin. */
 @Mixin(AbstractClientPlayer.class)
 public abstract class AbstractClientPlayerMixin {
 	@Inject(method = "getCloakTextureLocation", at = @At("RETURN"), cancellable = true)
@@ -24,11 +24,11 @@ public abstract class AbstractClientPlayerMixin {
 		if (tex instanceof ResourceLocation) cir.setReturnValue((ResourceLocation) tex);
 	}
 
-	/** The arm style goes with the Polar skin ("slim" or "default", the game's names for its two player models). */
+	/** The arm style goes with the Pawbis skin ("slim" or "default", the game's names for its two player models). */
 	@Inject(method = "getModelName", at = @At("RETURN"), cancellable = true, require = 0)
 	private void polar$model(CallbackInfoReturnable<String> cir) {
 		AbstractClientPlayer self = (AbstractClientPlayer) (Object) this;
 		ResourceLocation now = self.getSkinTextureLocation();
-		if (now != null && now.toString().startsWith(ir.pawbis.client.Polar.MOD_ID + ":")) cir.setReturnValue(Cosmetics.skinSlim(self.getUUID()) ? "slim" : "default");
+		if (now != null && now.toString().startsWith(ir.pawbis.client.Pawbis.MOD_ID + ":")) cir.setReturnValue(Cosmetics.skinSlim(self.getUUID()) ? "slim" : "default");
 	}
 }

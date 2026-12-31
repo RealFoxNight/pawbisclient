@@ -1,6 +1,6 @@
 package ir.pawbis.client.impl.mixin;
 
-import ir.pawbis.client.Polar;
+import ir.pawbis.client.Pawbis;
 import ir.pawbis.client.modules.FreelookModule;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
@@ -14,8 +14,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class EntityMixin {
 	@Inject(method = "turn", at = @At("HEAD"), cancellable = true)
 	private void polar$freelookTurn(double xo, double yo, CallbackInfo ci) {
-		if (Polar.modules() == null) return;
-		FreelookModule f = Polar.modules().freelook;
+		if (Pawbis.modules() == null) return;
+		FreelookModule f = Pawbis.modules().freelook;
 		if (f.isActive() && (Object) this == Minecraft.getInstance().player) {
 			f.turn(xo, yo);
 			ci.cancel();

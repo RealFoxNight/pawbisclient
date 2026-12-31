@@ -3,7 +3,7 @@ package ir.pawbis.client.gui.ui;
 import ir.pawbis.client.gfx.UiFont;
 import ir.pawbis.client.platform.Platform;
 
-/** Smooth TTF fonts shipped in assets/polarclient/font (Poppins for text, Material Symbols for icons). */
+/** Smooth TTF fonts shipped in assets/pawbisclient/font (Poppins for text, Material Symbols for icons). */
 public final class Fonts {
 	private Fonts() {
 	}

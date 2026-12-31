@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Polar's Tab List draws instead of the game's player list; the Polar badge goes in front of Polar players' names. */
+/** Pawbis's Tab List draws instead of the game's player list; the Pawbis badge goes in front of Pawbis players' names. */
 @Mixin(PlayerTabOverlay.class)
 public abstract class PlayerTabOverlayMixin {
 	@Inject(method = "render", at = @At("HEAD"), cancellable = true)

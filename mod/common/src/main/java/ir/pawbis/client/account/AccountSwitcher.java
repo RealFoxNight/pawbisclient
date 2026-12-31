@@ -75,7 +75,7 @@ public final class AccountSwitcher {
 		final Platform p = Platform.get();
 		LauncherBridge.accounts().whenComplete((a, err) -> p.execute(() -> {
 			if (err == null) onLoaded.accept(a);
-			else onError.accept("Couldn't reach the Polar launcher.");
+			else onError.accept("Couldn't reach the Pawbis launcher.");
 		}));
 	}
 }

@@ -23,7 +23,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * The account card in the top-right corner of Polar's menus. Its dropdown lists the launcher's accounts (switch with
+ * The account card in the top-right corner of Pawbis's menus. Its dropdown lists the launcher's accounts (switch with
  * one click, no restart) plus a few shortcuts supplied by the screen.
  */
 public final class AccountCard {
@@ -110,7 +110,7 @@ public final class AccountCard {
 		List<Row> rows = new ArrayList<>();
 		rows.add(Row.label("ACCOUNTS"));
 		if (!LauncherBridge.available()) {
-			rows.add(Row.note("Start Polar from the launcher"));
+			rows.add(Row.note("Start Pawbis from the launcher"));
 			rows.add(Row.note("to switch accounts here."));
 		} else if (accounts == null) {
 			rows.add(Row.note(loadError != null ? loadError : "Loading accounts..."));

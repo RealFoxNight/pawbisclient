@@ -5,10 +5,10 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import ir.pawbis.client.Log;
-import ir.pawbis.client.Polar;
+import ir.pawbis.client.Pawbis;
 import ir.pawbis.client.account.LauncherBridge;
 import ir.pawbis.client.platform.Platform;
-import ir.pawbis.client.platform.PolarKey;
+import ir.pawbis.client.platform.PawbisKey;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
@@ -27,8 +27,8 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * Polar cosmetics in game: who around you is on Polar, what they wear, and the files to draw it. Everything goes
- * through the Polar launcher (it signs in to the Polar server and keeps the files), so the game never talks to the
+ * Pawbis cosmetics in game: who around you is on Pawbis, what they wear, and the files to draw it. Everything goes
+ * through the Pawbis launcher (it signs in to the Pawbis server and keeps the files), so the game never talks to the
  * internet for this. Each Minecraft version asks this class while drawing players: {@link #capeTexture},
  * {@link #skinTexture}, {@link #models}, {@link #aura} and {@link #badge}.
  */
@@ -37,13 +37,13 @@ public final class Cosmetics {
 	private static final int CAPE_W = 256, CAPE_H = 128; // HD capes: 4x the vanilla 64 x 32
 	private static final int CAPE_HD_W = 512, CAPE_HD_H = 256; // a cape's textureHD: 8x
 	private static final ExecutorService IO = Executors.newSingleThreadExecutor(r -> {
-		Thread t = new Thread(r, "Polar Cosmetics");
+		Thread t = new Thread(r, "Pawbis Cosmetics");
 		t.setDaemon(true);
 		return t;
 	});
 	/** Downloads and decodes cosmetics, apart from the lookups, at low priority so it never competes with the game. */
 	private static final ExecutorService LOADER = Executors.newSingleThreadExecutor(r -> {
-		Thread t = new Thread(r, "Polar Cosmetics Loader");
+		Thread t = new Thread(r, "Pawbis Cosmetics Loader");
 		t.setDaemon(true);
 		t.setPriority(Thread.MIN_PRIORITY);
 		return t;
@@ -63,7 +63,7 @@ public final class Cosmetics {
 		final Map<String, String> items = new HashMap<>();
 		final Map<String, Integer> colors = new HashMap<>();
 		final List<String> tags = new ArrayList<>();
-		/** Their Polar skin (the picture's hash), or null; replace: worn even over a skin the game loaded. */
+		/** Their Pawbis skin (the picture's hash), or null; replace: worn even over a skin the game loaded. */
 		String skin;
 		boolean skinSlim, skinReplace;
 		final long at = System.currentTimeMillis();
@@ -106,12 +106,12 @@ public final class Cosmetics {
 		Object fxTexture;
 	}
 
-	/** A Polar skin picture, made ready for the game (64 x 64, like the game's own skins). */
+	/** A Pawbis skin picture, made ready for the game (64 x 64, like the game's own skins). */
 	static final class Skin {
 		volatile boolean ready;
 		int[] pixels;
 		Object texture;
-		/** 8x8 face with the hat layer on top, for heads in Polar's menus. */
+		/** 8x8 face with the hat layer on top, for heads in Pawbis's menus. */
 		Object head;
 	}
 
@@ -146,7 +146,7 @@ public final class Cosmetics {
 	private static final Map<String, Long> ASKED = new ConcurrentHashMap<>();
 	private static final Map<String, Asset> ASSETS = new ConcurrentHashMap<>();
 	private static final Map<String, Skin> SKINS = new ConcurrentHashMap<>();
-	/** Players whose look a Polar menu wants (for their head), asked for outside a world. */
+	/** Players whose look a Pawbis menu wants (for their head), asked for outside a world. */
 	private static final java.util.Set<String> WANTED = java.util.Collections.newSetFromMap(new ConcurrentHashMap<String, Boolean>());
 	private static final Map<String, Fx> FX = new HashMap<>();
 	private static long nextState, nextLookup, nextEvents;
@@ -157,19 +157,19 @@ public final class Cosmetics {
 	private Cosmetics() {
 	}
 
-	// ---------------------------------------------------------------- the settings (Polar menu › Polar Cosmetics)
+	// ---------------------------------------------------------------- the settings (Pawbis menu › Pawbis Cosmetics)
 
-	private static PolarCosmeticsModule module() {
-		return Polar.modules() == null ? null : Polar.modules().cosmetics;
+	private static PawbisCosmeticsModule module() {
+		return Pawbis.modules() == null ? null : Pawbis.modules().cosmetics;
 	}
 
 	private static boolean on() {
-		PolarCosmeticsModule m = module();
+		PawbisCosmeticsModule m = module();
 		return signedIn && catalog != null && m != null && m.isEnabled();
 	}
 
 	private static boolean shows(String uuid) {
-		PolarCosmeticsModule m = module();
+		PawbisCosmeticsModule m = module();
 		if (m == null) return false;
 		UUID me = Platform.get() == null ? null : Platform.get().userId();
 		return me != null && me.toString().equals(uuid) ? m.showOwn() : m.showOthersNow();
@@ -186,7 +186,7 @@ public final class Cosmetics {
 			stateBusy = true;
 			IO.execute(Cosmetics::refreshState);
 		}
-		while (p.consumePolarKey(PolarKey.JOIN_INVITE)) joinInvite();
+		while (p.consumePawbisKey(PawbisKey.JOIN_INVITE)) joinInvite();
 		sweep(p, now);
 		if (!signedIn) return;
 		if (now >= nextEvents && !eventsBusy) {
@@ -195,8 +195,8 @@ public final class Cosmetics {
 			IO.execute(Cosmetics::pollEvents);
 		}
 		if (on() && !p.inWorld() && now >= nextLookup && !lookupBusy) {
-			// outside a world: your own look and the heads Polar's menus asked for (friends list, profile cards), so
-			// they show Polar skins too
+			// outside a world: your own look and the heads Pawbis's menus asked for (friends list, profile cards), so
+			// they show Pawbis skins too
 			List<String> ask = new ArrayList<>();
 			if (p.userId() != null) WANTED.add(p.userId().toString());
 			for (Iterator<String> it = WANTED.iterator(); it.hasNext() && ask.size() < 50; ) {
@@ -273,7 +273,7 @@ public final class Cosmetics {
 			}
 			catalog = Collections.unmodifiableMap(items);
 		} catch (RuntimeException e) {
-			Log.error("Couldn't load the Polar cosmetics catalogue", e);
+			Log.error("Couldn't load the Pawbis cosmetics catalogue", e);
 		} finally {
 			catalogLoading = false;
 		}
@@ -394,11 +394,11 @@ public final class Cosmetics {
 			a.ready = true;
 		} catch (RuntimeException e) {
 			a.failed = true;
-			Log.error("Couldn't load the Polar cosmetic " + it.id, e);
+			Log.error("Couldn't load the Pawbis cosmetic " + it.id, e);
 		}
 	}
 
-	/** Downloads and prepares a Polar skin in the background (once). */
+	/** Downloads and prepares a Pawbis skin in the background (once). */
 	private static void loadSkin(String hash) {
 		if (SKINS.containsKey(hash)) return;
 		Skin sk = new Skin();
@@ -409,7 +409,7 @@ public final class Cosmetics {
 			sk.pixels = skinPixels(img.getRGB(0, 0, 64, img.getHeight(), null, 0, 64), img.getHeight() == 32);
 			sk.ready = true;
 		} catch (RuntimeException e) {
-			Log.error("Couldn't load a Polar skin", e);
+			Log.error("Couldn't load a Pawbis skin", e);
 		}
 	}
 
@@ -490,20 +490,20 @@ public final class Cosmetics {
 				if (!e.isJsonObject()) continue;
 				JsonObject ev = e.getAsJsonObject();
 				String type = str(ev, "type");
-				ir.pawbis.client.social.PolarSocial.onEvent(ev);
-				if (ir.pawbis.client.social.PolarSocial.fromMuted(ev)) continue; // muted: no chat line either
+				ir.pawbis.client.social.PawbisSocial.onEvent(ev);
+				if (ir.pawbis.client.social.PawbisSocial.fromMuted(ev)) continue; // muted: no chat line either
 				String from = ev.has("from") && ev.get("from").isJsonObject() ? str(ev.getAsJsonObject("from"), "name") : "A friend";
 				if ("invite".equals(type)) {
 					inviteServer = str(ev, "server");
 					inviteFrom = from;
 					inviteAt = System.currentTimeMillis();
-					String key = Platform.get().polarKeyName(PolarKey.JOIN_INVITE);
-					say("§b" + from + "§r invited you to §e" + inviteServer + "§r." + (key == null ? " Join it from the Polar launcher." : " Press §a" + key + "§r to join."));
+					String key = Platform.get().polarKeyName(PawbisKey.JOIN_INVITE);
+					say("§b" + from + "§r invited you to §e" + inviteServer + "§r." + (key == null ? " Join it from the Pawbis launcher." : " Press §a" + key + "§r to join."));
 				} else if ("friends".equals(type)) {
 					String ev2 = str(ev, "event");
 					if ("request".equals(ev2)) {
-						String fk = Platform.get().polarKeyName(PolarKey.FRIENDS);
-						say("§b" + from + "§r wants to be your friend." + (fk == null ? " Accept it in the Polar launcher (Friends)." : " Press §a" + fk + "§r to accept."));
+						String fk = Platform.get().polarKeyName(PawbisKey.FRIENDS);
+						say("§b" + from + "§r wants to be your friend." + (fk == null ? " Accept it in the Pawbis launcher (Friends)." : " Press §a" + fk + "§r to accept."));
 					}
 					else if ("accepted".equals(ev2)) say("§b" + from + "§r accepted your friend request.");
 				}
@@ -517,7 +517,7 @@ public final class Cosmetics {
 
 	private static void say(final String text) {
 		final Platform p = Platform.get();
-		if (p != null) p.execute(() -> p.chatLine("§3[Polar]§r " + text));
+		if (p != null) p.execute(() -> p.chatLine("§3[Pawbis]§r " + text));
 	}
 
 	private static void joinInvite() {
@@ -584,7 +584,7 @@ public final class Cosmetics {
 		return signedIn;
 	}
 
-	/** Why signing in to Polar failed, when the game signs in itself (no Polar launcher); null otherwise. */
+	/** Why signing in to Pawbis failed, when the game signs in itself (no Pawbis launcher); null otherwise. */
 	public static String signInError() {
 		return signInError;
 	}
@@ -635,9 +635,9 @@ public final class Cosmetics {
 		if (it != null && !ASSETS.containsKey(id) && QUEUED.add(id)) LOADER.execute(() -> load(it));
 	}
 
-	/** Whether the Polar badge goes next to this player's name. */
+	/** Whether the Pawbis badge goes next to this player's name. */
 	public static boolean badge(UUID uuid) {
-		PolarCosmeticsModule m = module();
+		PawbisCosmeticsModule m = module();
 		if (uuid == null || m == null || !m.isEnabled() || !m.showBadges() || !signedIn) return false;
 		Look l = LOOKS.get(uuid.toString());
 		return l != null && l.badge;
@@ -645,7 +645,7 @@ public final class Cosmetics {
 
 	/** Code-only name tags for this player (right side of name), or empty if none/hidden. */
 	public static List<String> tags(UUID uuid) {
-		PolarCosmeticsModule m = module();
+		PawbisCosmeticsModule m = module();
 		if (uuid == null || m == null || !m.isEnabled() || !signedIn) return Collections.emptyList();
 		Look l = LOOKS.get(uuid.toString());
 		return l == null || l.tags.isEmpty() ? Collections.emptyList() : l.tags;
@@ -669,7 +669,7 @@ public final class Cosmetics {
 
 	/**
 	 * The texture to draw this player's skin with, or null to keep the game's. current is the game's skin texture id
-	 * (namespace:path): offline profiles always wear their Polar skin; Microsoft accounts only when the game is showing
+	 * (namespace:path): offline profiles always wear their Pawbis skin; Microsoft accounts only when the game is showing
 	 * a default skin (Steve, Alex and the others) because it couldn't load theirs.
 	 */
 	public static Object skinTexture(UUID uuid, String current) {
@@ -682,7 +682,7 @@ public final class Cosmetics {
 	}
 
 	/**
-	 * An 8x8 texture of the player's Polar face (hat layer on top) for heads in Polar's menus, or null. Only for
+	 * An 8x8 texture of the player's Pawbis face (hat layer on top) for heads in Pawbis's menus, or null. Only for
 	 * offline profiles: Microsoft accounts show their real skin there.
 	 */
 	public static Object headTexture(UUID uuid) {
@@ -695,7 +695,7 @@ public final class Cosmetics {
 	}
 
 	private static Object headTexture0(UUID uuid) {
-		PolarCosmeticsModule m = module();
+		PawbisCosmeticsModule m = module();
 		if (uuid == null || !signedIn || m == null || !m.isEnabled()) return null;
 		Look l = LOOKS.get(uuid.toString());
 		if (l == null && WANTED.size() < 200) WANTED.add(uuid.toString()); // looked up on the next tick outside a world
@@ -726,14 +726,14 @@ public final class Cosmetics {
 		return 0xFF000000 | r << 16 | g << 8 | b;
 	}
 
-	/** Whether the Polar skin {@link #skinTexture} gave has slim arms. */
+	/** Whether the Pawbis skin {@link #skinTexture} gave has slim arms. */
 	public static boolean skinSlim(UUID uuid) {
 		Look l = uuid == null ? null : LOOKS.get(uuid.toString());
 		return l != null && l.skinSlim;
 	}
 
 	private static Object skinTexture0(UUID uuid, String current) {
-		PolarCosmeticsModule m = module();
+		PawbisCosmeticsModule m = module();
 		if (uuid == null || !signedIn || m == null || !m.isEnabled()) return null;
 		Look l = LOOKS.get(uuid.toString());
 		if (l == null || l.skin == null || !(l.skinReplace || defaultSkin(current))) return null;
@@ -835,7 +835,7 @@ public final class Cosmetics {
 					fx.rigs.put(slot, rig = new Keyframes.Rig());
 					rig.item = id;
 				}
-				PolarCosmeticsModule mod = module();
+				PawbisCosmeticsModule mod = module();
 				boolean hold = pose.distanceSq > STILL_BEYOND * STILL_BEYOND || (wings && mod != null && !mod.animateWings());
 				keyed = new HashMap<>();
 				Keyframes.play(a.model.clips, a.model.springs, rig, pose, hold ? 0 : dt, keyed);
@@ -862,7 +862,7 @@ public final class Cosmetics {
 	 * sneak folds the wings in over a fifth of a second instead of snapping.
 	 */
 	private static CosmeticModel.Motion wingMotion(Fx fx, WingPose p, float dt) {
-		PolarCosmeticsModule m = module();
+		PawbisCosmeticsModule m = module();
 		float k = dt <= 0 ? 0 : 1 - (float) Math.exp(-dt / EASE);
 		boolean tucked = p.sneaking || p.swimming || p.riding || p.sleeping;
 		boolean flying = p.flying || p.gliding;
@@ -909,7 +909,7 @@ public final class Cosmetics {
 
 	private static List<RenderBatch> aura0(UUID uuid, double x, double y, double z, float camYaw, float camPitch) {
 		Look l = look(uuid);
-		PolarCosmeticsModule m = module();
+		PawbisCosmeticsModule m = module();
 		if (l == null || m == null) return Collections.emptyList();
 		double d2 = distSqToYou(x, y, z);
 		if (d2 > HIDE_BEYOND * HIDE_BEYOND) return Collections.emptyList();
@@ -1058,7 +1058,7 @@ public final class Cosmetics {
 	}
 
 	/** Particles that drift off a player's wings (only wings that have them, and only with Wing particles on). */
-	private static List<RenderBatch> trail(Look l, PolarCosmeticsModule m, UUID uuid, double x, double y, double z, float camYaw, float camPitch) {
+	private static List<RenderBatch> trail(Look l, PawbisCosmeticsModule m, UUID uuid, double x, double y, double z, float camYaw, float camPitch) {
 		if (!m.wingParticles()) return Collections.emptyList();
 		Asset a = asset(l, "wings");
 		if (a == null || a.trail == null || a.trailPixels == null) return Collections.emptyList();
@@ -1206,7 +1206,7 @@ public final class Cosmetics {
 	private static void failed(RuntimeException e) {
 		if (loggedFailure) return;
 		loggedFailure = true;
-		Log.error("Polar cosmetics: couldn't draw a cosmetic (skipping it)", e);
+		Log.error("Pawbis cosmetics: couldn't draw a cosmetic (skipping it)", e);
 	}
 
 	/** Forgets everyone (another account, or the launcher signed out). */

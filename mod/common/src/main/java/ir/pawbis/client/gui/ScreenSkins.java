@@ -1,6 +1,6 @@
 package ir.pawbis.client.gui;
 
-import ir.pawbis.client.Polar;
+import ir.pawbis.client.Pawbis;
 import ir.pawbis.client.gfx.Gfx;
 import ir.pawbis.client.gui.ui.Fonts;
 import ir.pawbis.client.gui.ui.Icon;
@@ -19,8 +19,8 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Polar's look for a few vanilla screens: the death screen, connecting to a server and the disconnected screen. The
- * vanilla screen stays in charge: its buttons stay where they are and still do the clicking, Polar only draws them (and
+ * Pawbis's look for a few vanilla screens: the death screen, connecting to a server and the disconnected screen. The
+ * vanilla screen stays in charge: its buttons stay where they are and still do the clicking, Pawbis only draws them (and
  * the text around them) in its own style, and adds a few buttons of its own (Copy, Retry) as real buttons. Each version
  * calls {@link #render} from the start of the screen's render, and {@link #extras} at the end of its init.
  */
@@ -44,7 +44,7 @@ public final class ScreenSkins {
 		}
 	}
 
-	/** A button Polar adds to the screen. {@link #press} runs it. */
+	/** A button Pawbis adds to the screen. {@link #press} runs it. */
 	public static final class Extra {
 		public final String id, label;
 		public final int x, y, w, h;
@@ -78,9 +78,9 @@ public final class ScreenSkins {
 		return Platform.get();
 	}
 
-	/** Whether Polar draws this screen. */
+	/** Whether Pawbis draws this screen. */
 	public static boolean wants(Object screen) {
-		if (broken || screen == null || Polar.modules() == null || !Polar.modules().client.customGameScreens.on()) return false;
+		if (broken || screen == null || Pawbis.modules() == null || !Pawbis.modules().client.customGameScreens.on()) return false;
 		return p().skinKind(screen) != null;
 	}
 
@@ -103,16 +103,16 @@ public final class ScreenSkins {
 	}
 
 	private static DeathWaypointModule deathModule() {
-		return Polar.modules() == null ? null : (DeathWaypointModule) Polar.modules().byId("death_waypoint");
+		return Pawbis.modules() == null ? null : (DeathWaypointModule) Pawbis.modules().byId("death_waypoint");
 	}
 
 	private static float age() {
 		return (System.currentTimeMillis() - openedAt) / 1000f;
 	}
 
-	// ------------------------------------------------------------------ the buttons Polar adds
+	// ------------------------------------------------------------------ the buttons Pawbis adds
 
-	/** The buttons Polar adds to this screen, given the vanilla ones (call after the vanilla init). */
+	/** The buttons Pawbis adds to this screen, given the vanilla ones (call after the vanilla init). */
 	public static List<Extra> extras(Object screen, int width, int height, List<Widget> buttons) {
 		try {
 			return extrasUnsafe(screen, width, height, buttons);
@@ -125,9 +125,9 @@ public final class ScreenSkins {
 
 	private static boolean broken;
 
-	/** Something in Polar's look failed: log it once and leave these screens vanilla for the rest of the session. */
+	/** Something in Pawbis's look failed: log it once and leave these screens vanilla for the rest of the session. */
 	private static void broke(RuntimeException e) {
-		if (!broken) ir.pawbis.client.Log.error("Polar's look for a game screen failed; using the vanilla screen", e);
+		if (!broken) ir.pawbis.client.Log.error("Pawbis's look for a game screen failed; using the vanilla screen", e);
 		broken = true;
 	}
 
@@ -163,7 +163,7 @@ public final class ScreenSkins {
 		return out;
 	}
 
-	/** One of Polar's buttons was clicked. */
+	/** One of Pawbis's buttons was clicked. */
 	public static void press(String id) {
 		try {
 			pressUnsafe(id);
@@ -194,9 +194,9 @@ public final class ScreenSkins {
 					+ (LastServer.address() != null && !p().hideServerAddresses() ? "\nServer: " + LastServer.address() : ""));
 			say(lost(current) ? "Error details copied" : "Message copied");
 		} else if ("auto".equals(id)) {
-			Polar.modules().client.autoRetry.toggle();
+			Pawbis.modules().client.autoRetry.toggle();
 			retryAt = System.currentTimeMillis() + 10_000;
-			Polar.saveConfig();
+			Pawbis.saveConfig();
 		}
 	}
 
@@ -216,7 +216,7 @@ public final class ScreenSkins {
 
 	// ------------------------------------------------------------------ drawing
 
-	/** Draws the screen in Polar's style. False to let vanilla draw it after all. */
+	/** Draws the screen in Pawbis's style. False to let vanilla draw it after all. */
 	public static boolean render(Gfx g, Object screen, int width, int height, List<Widget> buttons, int mouseX, int mouseY) {
 		if (!wants(screen)) return false;
 		try {
@@ -426,7 +426,7 @@ public final class ScreenSkins {
 			return m != null && m.lastDeath() != null ? "Remove waypoint" : "Set waypoint";
 		}
 		if ("retry".equals(e.id)) {
-			boolean auto = Polar.modules().client.autoRetry.on();
+			boolean auto = Pawbis.modules().client.autoRetry.on();
 			if (!auto) return "Retry";
 			long left = Math.max(0, (retryAt - System.currentTimeMillis() + 999) / 1000);
 			return "Retry (" + left + ")";
@@ -554,7 +554,7 @@ public final class ScreenSkins {
 		float k = Ui.easeOut(age() / 0.25f);
 		boolean lost = lost(screen);
 		String reason = reason(screen);
-		boolean auto = lost && Polar.modules().client.autoRetry.on() && LastServer.address() != null;
+		boolean auto = lost && Pawbis.modules().client.autoRetry.on() && LastServer.address() != null;
 		if (auto && System.currentTimeMillis() >= retryAt) {
 			retryAt = System.currentTimeMillis() + 10_000;
 			retry();
@@ -605,7 +605,7 @@ public final class ScreenSkins {
 				// the game's own button: the main one when the server kicked you, the second when Retry is there
 				button(g, w, w.label, !lost || LastServer.address() == null, mx, my, k);
 			} else if ("auto".equals(e.id)) {
-				toggle(g, w, Polar.modules().client.autoRetry.on(), mx, my, k);
+				toggle(g, w, Pawbis.modules().client.autoRetry.on(), mx, my, k);
 			} else {
 				button(g, w, extraLabel(e), "retry".equals(e.id), mx, my, k);
 			}

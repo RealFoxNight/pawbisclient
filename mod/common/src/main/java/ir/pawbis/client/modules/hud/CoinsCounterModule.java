@@ -5,33 +5,33 @@ import ir.pawbis.client.gfx.Gfx;
 import ir.pawbis.client.gfx.UiFont;
 import ir.pawbis.client.gui.ui.Icon;
 import ir.pawbis.client.module.TextHudModule;
-import ir.pawbis.client.social.PolarSocial;
+import ir.pawbis.client.social.PawbisSocial;
 
 import java.util.List;
 import java.util.Locale;
 
-/** Your Polar coin balance; "+N" floats up when coins come in. The balance is the server's, never the game's. */
+/** Your Pawbis coin balance; "+N" floats up when coins come in. The balance is the server's, never the game's. */
 public class CoinsCounterModule extends TextHudModule {
 	private static final long POP = 1600;
 	private final Roll roll = new Roll();
 
 	public CoinsCounterModule() {
-		super("coins_counter", "Coins Counter", "Your Polar coin balance, with +N when you earn some.", false, 400, 4);
+		super("coins_counter", "Coins Counter", "Your Pawbis coin balance, with +N when you earn some.", false, 400, 4);
 	}
 
 	@Override
 	public String unavailableReason() {
-		return LauncherBridge.available() ? null : "Start the game from the Polar launcher to see your coins.";
+		return LauncherBridge.available() ? null : "Start the game from the Pawbis launcher to see your coins.";
 	}
 
 	@Override
 	public boolean hasContent() {
-		return PolarSocial.coins() >= 0;
+		return PawbisSocial.coins() >= 0;
 	}
 
 	@Override
 	protected List<String> lines(boolean preview) {
-		int c = PolarSocial.coins();
+		int c = PawbisSocial.coins();
 		int shown = c >= 0 ? roll.next(c) : 1240;
 		// leave room for the coin icon drawn in front
 		return one("   " + String.format(Locale.ROOT, "%,d", shown));
@@ -42,8 +42,8 @@ public class CoinsCounterModule extends TextHudModule {
 		super.draw(g, preview);
 		int h = height(preview), x = background.on() ? PAD_X : 0;
 		g.text(Icon.TOKEN, x - 1, h / 2f - 4.5f, fade(0xFFFFD36B), UiFont.ICON_S, false);
-		int got = PolarSocial.recentCoins(POP);
-		float age = (System.currentTimeMillis() - PolarSocial.recentCoinsAt()) / (float) POP;
+		int got = PawbisSocial.recentCoins(POP);
+		float age = (System.currentTimeMillis() - PawbisSocial.recentCoinsAt()) / (float) POP;
 		if (preview && got == 0) {
 			got = 10;
 			age = 0.3f;

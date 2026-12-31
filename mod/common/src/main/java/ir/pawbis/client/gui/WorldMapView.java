@@ -1,6 +1,6 @@
 package ir.pawbis.client.gui;
 
-import ir.pawbis.client.Polar;
+import ir.pawbis.client.Pawbis;
 import ir.pawbis.client.gfx.Gfx;
 import ir.pawbis.client.gfx.UiFont;
 import ir.pawbis.client.gui.ui.Fonts;
@@ -77,7 +77,7 @@ public class WorldMapView extends View {
 	}
 
 	private WorldMapModule module() {
-		return Polar.modules().worldMap;
+		return Pawbis.modules().worldMap;
 	}
 
 	private boolean here() {
@@ -225,7 +225,7 @@ public class WorldMapView extends View {
 	}
 
 	private double[] deathHere() {
-		DeathWaypointModule m = (DeathWaypointModule) Polar.modules().byId("death_waypoint");
+		DeathWaypointModule m = (DeathWaypointModule) Pawbis.modules().byId("death_waypoint");
 		if (m == null || !m.isEnabled()) return null;
 		double[] d = m.lastDeath();
 		String dd = m.lastDeathDimension();
@@ -394,7 +394,7 @@ public class WorldMapView extends View {
 			bw = (w - 14) / 2f;
 			button(g, "copy", null, "Copy", x + 6, y + 60, bw, 16, mx, my, false, () -> copy(fx, fy, fz));
 			button(g, "remove", null, "Remove", x + 8 + bw, y + 60, bw, 16, mx, my, false, () -> {
-				DeathWaypointModule m = (DeathWaypointModule) Polar.modules().byId("death_waypoint");
+				DeathWaypointModule m = (DeathWaypointModule) Pawbis.modules().byId("death_waypoint");
 				final double[] d = m.lastDeath();
 				final String dd = m.lastDeathDimension();
 				m.clear();
@@ -423,7 +423,7 @@ public class WorldMapView extends View {
 	}
 
 	private void addHere() {
-		WaypointsModule m = Polar.modules().waypoints;
+		WaypointsModule m = Pawbis.modules().waypoints;
 		int before = WaypointStore.of(world).size();
 		m.addHere();
 		List<Waypoint> l = WaypointStore.of(world);
@@ -464,12 +464,12 @@ public class WorldMapView extends View {
 		WorldMapModule m = module();
 		button(g, "grid", Icon.GRID_ON, null, rx, 6, 18, 16, mx, my, m.grid.on(), () -> {
 			m.grid.toggle();
-			Polar.saveConfig();
+			Pawbis.saveConfig();
 		});
 		rx -= 20;
 		button(g, "wps", Icon.PIN_DROP, null, rx, 6, 18, 16, mx, my, m.showWaypoints.on(), () -> {
 			m.showWaypoints.toggle();
-			Polar.saveConfig();
+			Pawbis.saveConfig();
 		});
 		// dimension tabs, centred over the map
 		float tw = 58, total = tw * 3 + 4, ty = 6;

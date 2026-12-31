@@ -8,7 +8,7 @@ import ir.pawbis.client.gui.ui.Icon;
 import ir.pawbis.client.gui.ui.Ui;
 import ir.pawbis.client.module.Category;
 import ir.pawbis.client.module.Module;
-import ir.pawbis.client.platform.PolarKey;
+import ir.pawbis.client.platform.PawbisKey;
 import ir.pawbis.client.setting.BooleanSetting;
 import ir.pawbis.client.social.SocialToasts;
 import ir.pawbis.client.util.Draw;
@@ -20,21 +20,21 @@ public class FriendsModule extends Module {
 	public final BooleanSetting popups = add(new BooleanSetting("popups", "Message and party pop-ups", true));
 
 	public FriendsModule() {
-		super("friends_panel", "Friends and Parties", "Your Polar friends, messages and party in game. Press O; look at a player and press P for their profile.",
+		super("friends_panel", "Friends and Parties", "Your Pawbis friends, messages and party in game. Press O; look at a player and press P for their profile.",
 				Category.SOCIAL, true);
 	}
 
 	@Override
 	public void tick() {
 		SocialToasts.tick(p());
-		while (p().consumePolarKey(PolarKey.FRIENDS)) {
+		while (p().consumePawbisKey(PawbisKey.FRIENDS)) {
 			if (SocialToasts.warpLeft() >= 0) {
 				SocialToasts.stayHere(); // O during the party countdown means "stay here"
 				continue;
 			}
 			if (isEnabled() && !p().screenOpen()) p().open(new FriendsPanelView(null));
 		}
-		while (p().consumePolarKey(PolarKey.PROFILE)) {
+		while (p().consumePawbisKey(PawbisKey.PROFILE)) {
 			if (!isEnabled() || p().screenOpen()) continue;
 			String[] who = p().crosshairPlayer();
 			if (who != null) p().open(new ProfileCardView(null, who[0], who[1]));
@@ -46,14 +46,14 @@ public class FriendsModule extends Module {
 		float warp = SocialToasts.warpLeft();
 		int y = 4;
 		if (warp >= 0) {
-			String key = p().polarKeyName(PolarKey.FRIENDS);
+			String key = p().polarKeyName(PawbisKey.FRIENDS);
 			String main = SocialToasts.warpFrom() + " is bringing the party to " + (p().hideServerAddresses() ? "another server" : SocialToasts.warpServer());
 			String sub = "Joining in " + (int) Math.ceil(warp) + (key != null ? ". Press " + key + " to stay here." : ".");
 			y = card(g, y, 0xFFFFD36B, Icon.GROUPS, main, sub, 1 - warp / (SocialToasts.WARP_MS / 1000f));
 		}
 		if (!popups.on() || !isEnabled()) return;
 		List<SocialToasts.Toast> list = SocialToasts.live();
-		String key = p().polarKeyName(PolarKey.FRIENDS);
+		String key = p().polarKeyName(PawbisKey.FRIENDS);
 		for (SocialToasts.Toast t : list) {
 			String main, sub;
 			int c;

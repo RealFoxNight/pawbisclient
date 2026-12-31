@@ -2,7 +2,7 @@ package ir.pawbis.client.modules.visual;
 
 import ir.pawbis.client.module.Category;
 import ir.pawbis.client.module.Module;
-import ir.pawbis.client.platform.PolarKey;
+import ir.pawbis.client.platform.PawbisKey;
 import ir.pawbis.client.setting.BooleanSetting;
 import ir.pawbis.client.setting.ColorSetting;
 import ir.pawbis.client.util.Popups;
@@ -26,7 +26,7 @@ public class HitboxesModule extends Module {
 
 	@Override
 	public void tick() {
-		while (p().consumePolarKey(PolarKey.HITBOXES)) {
+		while (p().consumePawbisKey(PawbisKey.HITBOXES)) {
 			if (p().inWorld()) setEnabled(!isEnabled());
 		}
 		if (!p().inWorld()) return;

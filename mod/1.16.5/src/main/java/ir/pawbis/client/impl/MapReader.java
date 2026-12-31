@@ -1,7 +1,7 @@
 package ir.pawbis.client.impl;
 
 import com.mojang.blaze3d.platform.NativeImage;
-import ir.pawbis.client.Polar;
+import ir.pawbis.client.Pawbis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.texture.AbstractTexture;
@@ -61,7 +61,7 @@ final class MapReader {
 	}
 
 	static Object createTexture(String name, int width, int height) {
-		ResourceLocation id = new ResourceLocation(Polar.MOD_ID, "dynamic/" + name + "_" + ++textures);
+		ResourceLocation id = new ResourceLocation(Pawbis.MOD_ID, "dynamic/" + name + "_" + ++textures);
 		Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(width, height, true));
 		return id;
 	}

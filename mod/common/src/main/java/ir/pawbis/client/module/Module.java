@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/** A toggleable feature with settings, listed in the Polar mod menu. */
+/** A toggleable feature with settings, listed in the Pawbis mod menu. */
 public abstract class Module {
 	private final String id;
 	private final String name;

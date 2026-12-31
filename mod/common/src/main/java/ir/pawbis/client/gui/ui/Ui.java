@@ -29,7 +29,7 @@ public final class Ui {
 	 * GUI scale). Shapes still snap to real screen pixels: {@link #scale()} includes it.
 	 */
 	private static float zoom = 1f;
-	/** Reduced motion (Polar Settings): animations jump straight to their end. */
+	/** Reduced motion (Pawbis Settings): animations jump straight to their end. */
 	public static boolean reducedMotion;
 
 	public static void setZoom(float z) {
@@ -206,7 +206,7 @@ public final class Ui {
 
 	/*
 	 * Gradients and rings are drawn with a few textured quads (ramps and pre-rendered corners) rather than one fill per
-	 * pixel row: a screen full of cards used to be thousands of fills a frame, which made every Polar screen lag.
+	 * pixel row: a screen full of cards used to be thousands of fills a frame, which made every Pawbis screen lag.
 	 */
 
 	/** Rounded rect with a vertical gradient (top colour to bottom colour). */

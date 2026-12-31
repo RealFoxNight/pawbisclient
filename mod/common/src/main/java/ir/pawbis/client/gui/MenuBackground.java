@@ -1,6 +1,6 @@
 package ir.pawbis.client.gui;
 
-import ir.pawbis.client.Polar;
+import ir.pawbis.client.Pawbis;
 import ir.pawbis.client.gfx.Gfx;
 import ir.pawbis.client.gui.ui.Theme;
 import ir.pawbis.client.gui.ui.Ui;
@@ -8,7 +8,7 @@ import ir.pawbis.client.gui.ui.Ui;
 import java.util.Random;
 
 /**
- * The animated Polar main-menu backdrop: a pre-rendered voxel night scene in two parallax layers
+ * The animated Pawbis main-menu backdrop: a pre-rendered voxel night scene in two parallax layers
  * (sky and landscape) with live aurora, aurora reflection on the ice, twinkling stars, a glowing moon,
  * flickering village lights, glints on the ice, drifting mist, snowfall and the odd shooting star.
  * Coordinates inside the layers are texture pixels of the 1920x1080 renders. In season it also wears the
@@ -94,7 +94,7 @@ public final class MenuBackground {
 		if (xmas) Christmas.drawSleigh(g, ct);
 		g.pop();
 		drawShootingStar(g, w, h, t);
-		if (Polar.modules() == null || Polar.modules().client.snow.on()) drawSnow(g, w, h, dt, t, xmas, mouseX, mouseY);
+		if (Pawbis.modules() == null || Pawbis.modules().client.snow.on()) drawSnow(g, w, h, dt, t, xmas, mouseX, mouseY);
 		if (xmas) Christmas.drawGarland(g, w, ct);
 	}
 

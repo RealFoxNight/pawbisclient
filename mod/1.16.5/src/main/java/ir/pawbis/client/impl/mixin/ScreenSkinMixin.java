@@ -19,7 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Polar's look for the death, connecting and disconnected screens: draws them instead of vanilla (the buttons stay
+ * Pawbis's look for the death, connecting and disconnected screens: draws them instead of vanilla (the buttons stay
  * vanilla buttons, in vanilla places). Screen itself is a target for screens that don't draw anything of their own;
  * the others are targets because they do. Nothing here is required, so a version that moved things only loses the look.
  */

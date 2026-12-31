@@ -1,6 +1,6 @@
 package ir.pawbis.client.gui;
 
-import ir.pawbis.client.Polar;
+import ir.pawbis.client.Pawbis;
 import ir.pawbis.client.gfx.Gfx;
 import ir.pawbis.client.gui.ui.Theme;
 import ir.pawbis.client.gui.ui.Ui;
@@ -13,7 +13,7 @@ import java.time.Month;
  * light strings along both shores, Santa's sleigh across the sky every ten seconds, a garland along the top edge,
  * a Santa hat on the logo, ice-glass buttons with snow, and the shortcuts hung as baubles from a pine bough.
  * The art is baked into textures/gui/christmas; this class only places it and adds the light.
- * On from December 1 to January 6 ("Auto"), or always / never via Polar Settings > Seasonal main menu.
+ * On from December 1 to January 6 ("Auto"), or always / never via Pawbis Settings > Seasonal main menu.
  */
 public final class Christmas {
 	private Christmas() {
@@ -47,7 +47,7 @@ public final class Christmas {
 
 	/** Whether the menu wears its Christmas dress right now. */
 	public static boolean active() {
-		String mode = Polar.modules() == null ? "Auto" : Polar.modules().client.seasonal.get();
+		String mode = Pawbis.modules() == null ? "Auto" : Pawbis.modules().client.seasonal.get();
 		if ("Always".equals(mode)) return true;
 		if ("Off".equals(mode)) return false;
 		LocalDate d = LocalDate.now();

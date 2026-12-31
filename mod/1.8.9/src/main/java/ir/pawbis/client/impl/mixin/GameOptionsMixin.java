@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.io.File;
 
-/** Adds Polar's key binds to Options > Controls (and options.txt) before the options file is read. */
+/** Adds Pawbis's key binds to Options > Controls (and options.txt) before the options file is read. */
 @Mixin(GameOptions.class)
 public abstract class GameOptionsMixin {
 	@Shadow

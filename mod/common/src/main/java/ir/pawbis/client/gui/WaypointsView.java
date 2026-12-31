@@ -1,6 +1,6 @@
 package ir.pawbis.client.gui;
 
-import ir.pawbis.client.Polar;
+import ir.pawbis.client.Pawbis;
 import ir.pawbis.client.gfx.Gfx;
 import ir.pawbis.client.gui.ui.Fonts;
 import ir.pawbis.client.gui.ui.Icon;
@@ -218,7 +218,7 @@ public class WaypointsView extends View {
 			return;
 		}
 		if (!p().hasPlayer()) return;
-		WaypointsModule module = Polar.modules().waypoints;
+		WaypointsModule module = Pawbis.modules().waypoints;
 		int before = list().size();
 		module.addHere();
 		if (list().size() > before) {

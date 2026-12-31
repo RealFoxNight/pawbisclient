@@ -18,7 +18,7 @@ import javax.net.ssl.SSLSocket;
 import javax.net.ssl.SSLSocketFactory;
 
 /**
- * A small WebSocket client (RFC 6455, text frames only) for Polar's live connection when there's no Polar launcher.
+ * A small WebSocket client (RFC 6455, text frames only) for Pawbis's live connection when there's no Pawbis launcher.
  * Written by hand because the oldest Minecraft we support runs on Java 8, which has no WebSocket client.
  * One thread per connection; it ends when the connection does.
  */
@@ -50,7 +50,7 @@ final class LiveSocket implements Runnable {
 	}
 
 	void start() {
-		Thread t = new Thread(this, "Polar Live");
+		Thread t = new Thread(this, "Pawbis Live");
 		t.setDaemon(true);
 		t.start();
 	}
@@ -103,7 +103,7 @@ final class LiveSocket implements Runnable {
 			+ "Connection: Upgrade\r\n"
 			+ "Sec-WebSocket-Key: " + key + "\r\n"
 			+ "Sec-WebSocket-Version: 13\r\n"
-			+ "User-Agent: PolarClient\r\n\r\n";
+			+ "User-Agent: PawbisClient\r\n\r\n";
 		out = s.getOutputStream();
 		out.write(req.getBytes(StandardCharsets.US_ASCII));
 		out.flush();

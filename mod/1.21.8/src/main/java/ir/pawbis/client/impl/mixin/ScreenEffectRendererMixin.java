@@ -1,7 +1,7 @@
 package ir.pawbis.client.impl.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import ir.pawbis.client.Polar;
+import ir.pawbis.client.Pawbis;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.ScreenEffectRenderer;
 import org.spongepowered.asm.mixin.Mixin;
@@ -15,7 +15,7 @@ public abstract class ScreenEffectRendererMixin {
 	@Inject(method = "renderFire", at = @At("HEAD"))
 	private static void polar$lowerFire(PoseStack poseStack, MultiBufferSource buffers, CallbackInfo ci) {
 		poseStack.pushPose();
-		if (Polar.modules() != null && Polar.modules().lowFire.isEnabled()) poseStack.translate(0f, -Polar.modules().lowFire.offset(), 0f);
+		if (Pawbis.modules() != null && Pawbis.modules().lowFire.isEnabled()) poseStack.translate(0f, -Pawbis.modules().lowFire.offset(), 0f);
 	}
 
 	@Inject(method = "renderFire", at = @At("RETURN"))

@@ -18,7 +18,7 @@ public class PackDisplayModule extends TextHudModule {
 	@Override
 	protected List<String> lines(boolean preview) {
 		List<String> packs = p().resourcePacks();
-		if (packs.isEmpty() && preview) packs = java.util.Arrays.asList("Polar 16x", "Low Fire");
+		if (packs.isEmpty() && preview) packs = java.util.Arrays.asList("Pawbis 16x", "Low Fire");
 		List<String> out = new ArrayList<String>();
 		if (packs.isEmpty()) {
 			out.add("Pack: Default");

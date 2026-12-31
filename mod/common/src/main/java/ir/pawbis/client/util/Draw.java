@@ -9,7 +9,7 @@ public final class Draw {
 	private Draw() {
 	}
 
-	// Polar palette
+	// Pawbis palette
 	public static final int NAVY = 0xFF0B1426;
 	public static final int NAVY_2 = 0xFF111E38;
 	public static final int NAVY_3 = 0xFF1A2B4C;
@@ -21,7 +21,7 @@ public final class Draw {
 	public static final int MUTED = 0xFF8A9BBA;
 	public static final int DANGER = 0xFFFF6B6B;
 
-	/** Textures in assets/polarclient. */
+	/** Textures in assets/pawbisclient. */
 	public static final String MARK = "textures/gui/mark.png";
 	public static final String MARK_LARGE = "textures/gui/mark_large.png";
 	public static final String WORDMARK = "textures/gui/wordmark.png";

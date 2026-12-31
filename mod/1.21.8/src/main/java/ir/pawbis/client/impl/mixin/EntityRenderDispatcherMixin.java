@@ -1,6 +1,6 @@
 package ir.pawbis.client.impl.mixin;
 
-import ir.pawbis.client.Polar;
+import ir.pawbis.client.Pawbis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
@@ -17,13 +17,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class EntityRenderDispatcherMixin {
 	@Inject(method = "shouldRender", at = @At("HEAD"), cancellable = true)
 	private void polar$hideFar(Entity entity, Frustum frustum, double camX, double camY, double camZ, CallbackInfoReturnable<Boolean> cir) {
-		if (Polar.modules() == null) return;
-		if (entity instanceof ExperienceOrb && Polar.modules().xpBottles.hidesOrb(entity.getId())) {
+		if (Pawbis.modules() == null) return;
+		if (entity instanceof ExperienceOrb && Pawbis.modules().xpBottles.hidesOrb(entity.getId())) {
 			cir.setReturnValue(false);
 			return;
 		}
-		if (!Polar.modules().hideFarEntities.isEnabled()) return;
+		if (!Pawbis.modules().hideFarEntities.isEnabled()) return;
 		if (entity == Minecraft.getInstance().getCameraEntity()) return;
-		if (Polar.modules().hideFarEntities.hides(entity instanceof Player, entity.distanceToSqr(camX, camY, camZ))) cir.setReturnValue(false);
+		if (Pawbis.modules().hideFarEntities.hides(entity instanceof Player, entity.distanceToSqr(camX, camY, camZ))) cir.setReturnValue(false);
 	}
 }

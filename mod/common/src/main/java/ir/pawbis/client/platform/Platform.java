@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * The game, as Polar's shared code sees it. Each Minecraft version (26.3, 1.21.11, 1.21.10, 1.16.5, 1.8.9) implements
+ * The game, as Pawbis's shared code sees it. Each Minecraft version (26.3, 1.21.11, 1.21.10, 1.16.5, 1.8.9) implements
  * this once on top of its own classes, so menus, HUD mods and settings are written a single time for all of them.
  * Everything is called on the game's render/client thread unless noted.
  */
@@ -46,7 +46,7 @@ public abstract class Platform {
 
 	public abstract void setClipboard(String text);
 
-	// ------------------------------------------------------------------ text measuring (Minecraft's font and Polar's)
+	// ------------------------------------------------------------------ text measuring (Minecraft's font and Pawbis's)
 
 	public abstract int textWidth(String s, UiFont font);
 
@@ -61,7 +61,7 @@ public abstract class Platform {
 
 	// ------------------------------------------------------------------ screens
 
-	/** Opens a Polar view (wrapped in this version's screen class). */
+	/** Opens a Pawbis view (wrapped in this version's screen class). */
 	public abstract void open(View view);
 
 	/** Shows a game screen previously handed out by {@link #currentScreen()} (null closes all screens). */
@@ -70,15 +70,15 @@ public abstract class Platform {
 	/** The screen open right now (an opaque handle; null in game). */
 	public abstract Object currentScreen();
 
-	/** The Polar view open right now, or null if none is. */
+	/** The Pawbis view open right now, or null if none is. */
 	public abstract View currentView();
 
 	public abstract boolean screenOpen();
 
-	/** The vanilla screens Polar's menus link to; each returns to {@code parent}. */
+	/** The vanilla screens Pawbis's menus link to; each returns to {@code parent}. */
 	public abstract void openSingleplayer(Object parent);
 
-	/** Opens Polar's server list, through Minecraft's multiplayer warning if it hasn't been accepted yet. */
+	/** Opens Pawbis's server list, through Minecraft's multiplayer warning if it hasn't been accepted yet. */
 	public abstract void openMultiplayer(Object parent);
 
 	public abstract void openRealms(Object parent);
@@ -87,7 +87,7 @@ public abstract class Platform {
 
 	public abstract void openSkinOptions(Object parent);
 
-	/** Lets the version's server list backend be created for the Polar server list. */
+	/** Lets the version's server list backend be created for the Pawbis server list. */
 	public abstract ServerBackend createServerBackend(Object screenToReturnTo);
 
 	public abstract boolean hideServerAddresses();
@@ -177,10 +177,10 @@ public abstract class Platform {
 	/** Is the key really held on the keyboard/mouse (ignoring {@link #setKeyDown})? Used where toggles are emulated. */
 	public abstract boolean physicalKeyDown(GameKey key);
 
-	public abstract boolean polarKeyDown(PolarKey key);
+	public abstract boolean polarKeyDown(PawbisKey key);
 
-	/** Takes one press of a Polar key (true while there are unhandled presses). */
-	public abstract boolean consumePolarKey(PolarKey key);
+	/** Takes one press of a Pawbis key (true while there are unhandled presses). */
+	public abstract boolean consumePawbisKey(PawbisKey key);
 
 	/** 0 = first person, 1 = third person back, 2 = third person front. */
 	public abstract int perspective();
@@ -352,7 +352,7 @@ public abstract class Platform {
 
 	public abstract UUID userId();
 
-	/** The game's session token (Polar signs a Microsoft account in with it when there's no Polar launcher); "" if none. */
+	/** The game's session token (Pawbis signs a Microsoft account in with it when there's no Pawbis launcher); "" if none. */
 	public String userAccessToken() {
 		return "";
 	}
@@ -360,11 +360,11 @@ public abstract class Platform {
 	/** Swaps the signed-in session for the one from the launcher. Throws with a readable message on failure. */
 	public abstract void switchSession(LauncherBridge.Session session) throws Exception;
 
-	// ---- Polar cosmetics and friends
+	// ---- Pawbis cosmetics and friends
 
 	/**
 	 * The ids of the players on the server you're on: the ones in your world first, then everyone in the tab list
-	 * (other worlds, too far away to see), so their Polar badge shows wherever they are. Empty outside a world.
+	 * (other worlds, too far away to see), so their Pawbis badge shows wherever they are. Empty outside a world.
 	 */
 	public abstract java.util.List<UUID> worldPlayerIds();
 
@@ -382,8 +382,8 @@ public abstract class Platform {
 	/** Leaves the current world or server (if any) and joins this server address. */
 	public abstract void joinServer(String address);
 
-	/** The key a Polar key bind is set to, as shown in Controls (e.g. "Y"), or null when it isn't bound. */
-	public abstract String polarKeyName(PolarKey key);
+	/** The key a Pawbis key bind is set to, as shown in Controls (e.g. "Y"), or null when it isn't bound. */
+	public abstract String polarKeyName(PawbisKey key);
 
 	// ------------------------------------------------------------------ pause menu (versions without them keep vanilla's)
 
@@ -457,7 +457,7 @@ public abstract class Platform {
 		// ------------------------------------------------------------------ death and disconnect screens
 
 	/**
-	 * Which of the vanilla screens Polar restyles this is: "death", "connect" or "disconnected", or null for any other
+	 * Which of the vanilla screens Pawbis restyles this is: "death", "connect" or "disconnected", or null for any other
 	 * screen (and on versions that keep them all vanilla).
 	 */
 	public String skinKind(Object screen) {
@@ -465,10 +465,10 @@ public abstract class Platform {
 	}
 
 	/**
-	 * Whether a Polar key is physically held right now, even while a screen is open: 1 held, 0 not, -1 when this version
+	 * Whether a Pawbis key is physically held right now, even while a screen is open: 1 held, 0 not, -1 when this version
 	 * can't tell (then hold-to-use screens work as press-to-open, press-to-close).
 	 */
-	public int polarKeyHeldRaw(PolarKey key) {
+	public int polarKeyHeldRaw(PawbisKey key) {
 		return -1;
 	}
 
@@ -512,8 +512,8 @@ public abstract class Platform {
 		return false;
 	}
 
-		/** Whether this version swaps the vanilla pause screen for Polar's. */
-	public boolean hasPolarPauseMenu() {
+		/** Whether this version swaps the vanilla pause screen for Pawbis's. */
+	public boolean hasPawbisPauseMenu() {
 		return false;
 	}
 }

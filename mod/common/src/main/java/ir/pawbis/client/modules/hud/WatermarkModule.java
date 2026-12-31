@@ -1,6 +1,6 @@
 package ir.pawbis.client.modules.hud;
 
-import ir.pawbis.client.Polar;
+import ir.pawbis.client.Pawbis;
 import ir.pawbis.client.gfx.Gfx;
 import ir.pawbis.client.module.HudModule;
 import ir.pawbis.client.setting.BooleanSetting;
@@ -17,7 +17,7 @@ public class WatermarkModule extends HudModule {
 	}
 
 	private String label() {
-		return showVersion.on() ? "Polar Client " + Polar.version() : "Polar Client";
+		return showVersion.on() ? "Pawbis Client " + Pawbis.version() : "Pawbis Client";
 	}
 
 	@Override

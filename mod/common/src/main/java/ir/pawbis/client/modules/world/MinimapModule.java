@@ -1,6 +1,6 @@
 package ir.pawbis.client.modules.world;
 
-import ir.pawbis.client.Polar;
+import ir.pawbis.client.Pawbis;
 import ir.pawbis.client.gfx.Gfx;
 import ir.pawbis.client.gfx.UiFont;
 import ir.pawbis.client.gui.ui.Icon;
@@ -21,10 +21,10 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * A light minimap: the ground around you coloured like a vanilla map, your Polar waypoints and last death on it, north
+ * A light minimap: the ground around you coloured like a vanilla map, your Pawbis waypoints and last death on it, north
  * up or turning with you. In the Nether it shows the floor at your height instead of the roof. Other players show as
  * dots, but only the ones the game is already showing you (in entity range, not invisible, not sneaking unless they're
- * a Polar friend), and never past the map's edge.
+ * a Pawbis friend), and never past the map's edge.
  */
 public class MinimapModule extends HudModule {
 	private static final int BACKGROUND = 0xCC0B1426, BORDER = 0xFF1A2B4C;
@@ -153,7 +153,7 @@ public class MinimapModule extends HudModule {
 			}
 		}
 		if (death.on()) {
-			DeathWaypointModule dm = (DeathWaypointModule) Polar.modules().byId("death_waypoint");
+			DeathWaypointModule dm = (DeathWaypointModule) Pawbis.modules().byId("death_waypoint");
 			double[] d = dm == null ? null : dm.lastDeath();
 			if (d != null && p().dimension() != null && p().dimension().equals(dm.lastDeathDimension())) {
 				marker(g, (Math.floor(d[0]) + 0.5 - px) * z, (Math.floor(d[2]) + 0.5 - pz) * z, cos, sin, half, edge, Draw.DANGER, Icon.SKULL);
@@ -198,10 +198,10 @@ public class MinimapModule extends HudModule {
 		g.fill(ix - r, iy - r, ix + r, iy + r, 0xFF000000 | color);
 	}
 
-	/** Other players as dots: green for Polar friends, white for everyone else; faded when far above or below you. */
+	/** Other players as dots: green for Pawbis friends, white for everyone else; faded when far above or below you. */
 	private void drawPlayers(Gfx g, double px, double pz, float z, double cos, double sin, float half, float edge) {
 		Set<String> friends = new HashSet<String>();
-		for (ir.pawbis.client.social.PolarSocial.Friend f : ir.pawbis.client.social.PolarSocial.friends()) {
+		for (ir.pawbis.client.social.PawbisSocial.Friend f : ir.pawbis.client.social.PawbisSocial.friends()) {
 			if (f.uuid != null) friends.add(f.uuid.replace("-", "").toLowerCase(Locale.ROOT));
 		}
 		boolean friendsOnly = players.is("Friends");

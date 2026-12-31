@@ -1,6 +1,6 @@
 package ir.pawbis.client.modules.world;
 
-import ir.pawbis.client.Polar;
+import ir.pawbis.client.Pawbis;
 import ir.pawbis.client.gfx.Gfx;
 import ir.pawbis.client.gfx.UiFont;
 import ir.pawbis.client.gui.WaypointIcons;
@@ -9,7 +9,7 @@ import ir.pawbis.client.gui.ui.Icon;
 import ir.pawbis.client.gui.ui.Ui;
 import ir.pawbis.client.module.Category;
 import ir.pawbis.client.module.Module;
-import ir.pawbis.client.platform.PolarKey;
+import ir.pawbis.client.platform.PawbisKey;
 import ir.pawbis.client.setting.ActionSetting;
 import ir.pawbis.client.setting.BooleanSetting;
 import ir.pawbis.client.setting.NumberSetting;
@@ -46,10 +46,10 @@ public class WaypointsModule extends Module {
 
 	@Override
 	public void tick() {
-		while (p().consumePolarKey(PolarKey.ADD_WAYPOINT)) {
+		while (p().consumePawbisKey(PawbisKey.ADD_WAYPOINT)) {
 			if (isEnabled() && p().hasPlayer()) addHere();
 		}
-		while (p().consumePolarKey(PolarKey.WAYPOINTS)) {
+		while (p().consumePawbisKey(PawbisKey.WAYPOINTS)) {
 			if (isEnabled() && !p().screenOpen()) p().open(new WaypointsView(null));
 		}
 	}
@@ -103,7 +103,7 @@ public class WaypointsModule extends Module {
 			markers.add(mk);
 		}
 		if (showDeath.on()) {
-			DeathWaypointModule death = (DeathWaypointModule) Polar.modules().byId("death_waypoint");
+			DeathWaypointModule death = (DeathWaypointModule) Pawbis.modules().byId("death_waypoint");
 			double[] d = death == null ? null : death.lastDeath();
 			if (d != null && dim != null && dim.equals(death.lastDeathDimension())) {
 				double dist = Math.sqrt((d[0] - px) * (d[0] - px) + (d[1] - py) * (d[1] - py) + (d[2] - pz) * (d[2] - pz));
@@ -160,7 +160,7 @@ public class WaypointsModule extends Module {
 
 	/** After dying: a card at the top with an arrow back to the spot, how far it is and how long the items last. */
 	private void deathCard(Gfx g) {
-		DeathWaypointModule death = (DeathWaypointModule) Polar.modules().byId("death_waypoint");
+		DeathWaypointModule death = (DeathWaypointModule) Pawbis.modules().byId("death_waypoint");
 		if (death == null || !death.isEnabled() || !p().hasPlayer() || p().health() <= 0 || p().screenOpen()) return;
 		double[] d = death.lastDeath();
 		String dim = p().dimension();

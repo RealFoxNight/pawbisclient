@@ -1,8 +1,8 @@
 package ir.pawbis.client.gfx;
 
 /**
- * Fonts the UI draws with. VANILLA is Minecraft's own font (HUD text, MOTDs); the rest are Polar's smooth TTF fonts
- * (Poppins for text, Material Symbols for icons) shipped in assets/polarclient/font.
+ * Fonts the UI draws with. VANILLA is Minecraft's own font (HUD text, MOTDs); the rest are Pawbis's smooth TTF fonts
+ * (Poppins for text, Material Symbols for icons) shipped in assets/pawbisclient/font.
  */
 public enum UiFont {
 	VANILLA(0, 0, 7f),
@@ -42,7 +42,7 @@ public enum UiFont {
 		return id() + "_x" + Math.max(1, Math.min(6, pixelsPerUnit));
 	}
 
-	/** Resource id (polarclient:<id>) of the font definition. */
+	/** Resource id (pawbisclient:<id>) of the font definition. */
 	public String id() {
 		switch (this) {
 			case SMALL: return "ui_small";

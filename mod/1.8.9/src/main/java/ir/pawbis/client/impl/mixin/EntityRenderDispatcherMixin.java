@@ -1,6 +1,6 @@
 package ir.pawbis.client.impl.mixin;
 
-import ir.pawbis.client.Polar;
+import ir.pawbis.client.Pawbis;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.CameraView;
@@ -28,19 +28,19 @@ public abstract class EntityRenderDispatcherMixin {
 
 	@Inject(method = "shouldRender", at = @At("HEAD"), cancellable = true)
 	private void polar$hideFar(Entity entity, CameraView camera, double camX, double camY, double camZ, CallbackInfoReturnable<Boolean> cir) {
-		if (Polar.modules() == null) return;
-		if (entity instanceof ExperienceOrbEntity && Polar.modules().xpBottles.hidesOrb(entity.getEntityId())) {
+		if (Pawbis.modules() == null) return;
+		if (entity instanceof ExperienceOrbEntity && Pawbis.modules().xpBottles.hidesOrb(entity.getEntityId())) {
 			cir.setReturnValue(false);
 			return;
 		}
-		if (!Polar.modules().hideFarEntities.isEnabled()) return;
+		if (!Pawbis.modules().hideFarEntities.isEnabled()) return;
 		if (entity == MinecraftClient.getInstance().getCameraEntity()) return;
-		if (Polar.modules().hideFarEntities.hides(entity instanceof PlayerEntity, entity.squaredDistanceTo(camX, camY, camZ))) cir.setReturnValue(false);
+		if (Pawbis.modules().hideFarEntities.hides(entity instanceof PlayerEntity, entity.squaredDistanceTo(camX, camY, camZ))) cir.setReturnValue(false);
 	}
 
 	@Inject(method = "renderHitbox", at = @At("HEAD"), cancellable = true)
 	private void polar$playersOnly(Entity entity, double x, double y, double z, float yaw, float partialTicks, CallbackInfo ci) {
-		if (Polar.modules() != null && Polar.modules().hitboxes.skips(entity instanceof PlayerEntity)) ci.cancel();
+		if (Pawbis.modules() != null && Pawbis.modules().hitboxes.skips(entity instanceof PlayerEntity)) ci.cancel();
 	}
 
 	@ModifyArg(method = "renderHitbox", at = @At(value = "INVOKE", target = DRAW_BOX, ordinal = 0), index = 1)
@@ -65,8 +65,8 @@ public abstract class EntityRenderDispatcherMixin {
 
 	@Unique
 	private static int polar$channel(int vanilla, int shift) {
-		if (Polar.modules() == null || !Polar.modules().hitboxes.isEnabled()) return vanilla;
-		return Polar.modules().hitboxes.boxColor(-1) >>> shift & 255;
+		if (Pawbis.modules() == null || !Pawbis.modules().hitboxes.isEnabled()) return vanilla;
+		return Pawbis.modules().hitboxes.boxColor(-1) >>> shift & 255;
 	}
 
 	/** The look line runs from the first vertex to the second; when it's off, both are the same point. */
@@ -80,7 +80,7 @@ public abstract class EntityRenderDispatcherMixin {
 
 	@Redirect(method = "renderHitbox", at = @At(value = "INVOKE", target = VERTEX, ordinal = 1))
 	private BufferBuilder polar$lookEnd(BufferBuilder buffer, double x, double y, double z) {
-		if (Polar.modules() != null && Polar.modules().hitboxes.hidesLook()) return buffer.vertex(polar$lookX, polar$lookY, polar$lookZ);
+		if (Pawbis.modules() != null && Pawbis.modules().hitboxes.hidesLook()) return buffer.vertex(polar$lookX, polar$lookY, polar$lookZ);
 		return buffer.vertex(x, y, z);
 	}
 }

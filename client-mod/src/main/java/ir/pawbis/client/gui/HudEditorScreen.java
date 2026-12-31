@@ -1,7 +1,7 @@
 package ir.pawbis.client.gui;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import ir.pawbis.client.PolarClient;
+import ir.pawbis.client.PawbisClient;
 import ir.pawbis.client.gui.ui.Fonts;
 import ir.pawbis.client.gui.ui.Icon;
 import ir.pawbis.client.gui.ui.Theme;
@@ -26,7 +26,7 @@ public class HudEditorScreen extends Screen {
 	private Integer guideX, guideY;
 
 	public HudEditorScreen(Screen parent) {
-		super(Component.literal("Polar HUD Editor"));
+		super(Component.literal("Pawbis HUD Editor"));
 		this.parent = parent;
 	}
 
@@ -37,12 +37,12 @@ public class HudEditorScreen extends Screen {
 
 	@Override
 	public void onClose() {
-		PolarClient.saveConfig();
+		PawbisClient.saveConfig();
 		minecraft.gui.setScreen(parent);
 	}
 
 	private List<HudModule> enabled() {
-		return PolarClient.modules().hud().stream().filter(HudModule::isEnabled).toList();
+		return PawbisClient.modules().hud().stream().filter(HudModule::isEnabled).toList();
 	}
 
 	@Override
@@ -117,11 +117,11 @@ public class HudEditorScreen extends Screen {
 		double mx = event.x(), my = event.y();
 		float bx = width / 2f - BAR_W / 2f, by = height - BAR_H - 12;
 		if (Ui.inside(mx, my, bx + 6, by + 5, 58, 20)) {
-			minecraft.gui.setScreen(new PolarMenuScreen(this));
+			minecraft.gui.setScreen(new PawbisMenuScreen(this));
 			return true;
 		}
 		if (Ui.inside(mx, my, bx + 68, by + 5, 58, 20)) {
-			for (HudModule m : PolarClient.modules().hud()) {
+			for (HudModule m : PawbisClient.modules().hud()) {
 				m.resetPosition();
 				m.scale.reset();
 			}
@@ -137,7 +137,7 @@ public class HudEditorScreen extends Screen {
 			HudModule m = mods.get(i);
 			if (!m.contains(mx, my)) continue;
 			if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT) {
-				minecraft.gui.setScreen(new PolarMenuScreen(this, m));
+				minecraft.gui.setScreen(new PawbisMenuScreen(this, m));
 			} else {
 				dragging = m;
 				offX = mx - m.lastX();
@@ -207,8 +207,8 @@ public class HudEditorScreen extends Screen {
 
 	@Override
 	public boolean keyPressed(KeyEvent event) {
-		if (ir.pawbis.client.PolarKeys.OPEN_MENU.matches(event)) {
-			minecraft.gui.setScreen(new PolarMenuScreen(this));
+		if (ir.pawbis.client.PawbisKeys.OPEN_MENU.matches(event)) {
+			minecraft.gui.setScreen(new PawbisMenuScreen(this));
 			return true;
 		}
 		return super.keyPressed(event);

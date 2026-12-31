@@ -1,6 +1,6 @@
 package ir.pawbis.client.gui;
 
-/** A key press, translated by the version into the keys Polar's views care about. */
+/** A key press, translated by the version into the keys Pawbis's views care about. */
 public final class KeyInput {
 	public enum Key { ESCAPE, ENTER, BACKSPACE, DELETE, LEFT, RIGHT, UP, DOWN, HOME, END, TAB, F5, A, C, V, X, Z, Y, G, F, OTHER }
 

@@ -2,7 +2,7 @@ package ir.pawbis.client.modules;
 
 import ir.pawbis.client.module.Category;
 import ir.pawbis.client.module.Module;
-import ir.pawbis.client.platform.PolarKey;
+import ir.pawbis.client.platform.PawbisKey;
 import ir.pawbis.client.setting.BooleanSetting;
 import ir.pawbis.client.setting.ModeSetting;
 
@@ -25,13 +25,13 @@ public class FreelookModule extends Module {
 	public void tick() {
 		boolean want;
 		if (activation.is("Toggle")) {
-			while (p().consumePolarKey(PolarKey.FREELOOK)) toggledOn = !toggledOn;
+			while (p().consumePawbisKey(PawbisKey.FREELOOK)) toggledOn = !toggledOn;
 			want = toggledOn;
 		} else {
-			while (p().consumePolarKey(PolarKey.FREELOOK)) {
+			while (p().consumePawbisKey(PawbisKey.FREELOOK)) {
 				// clicks are only used in toggle mode
 			}
-			want = p().polarKeyDown(PolarKey.FREELOOK);
+			want = p().polarKeyDown(PawbisKey.FREELOOK);
 		}
 		want &= isEnabled() && p().hasPlayer();
 		if (want && !active) start();

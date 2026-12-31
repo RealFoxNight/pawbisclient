@@ -16,7 +16,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 
-/** Saves module states, settings and HUD positions to config/polarclient.json. */
+/** Saves module states, settings and HUD positions to config/pawbisclient.json. */
 public final class ConfigManager {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 	private static final int VERSION = 1;
@@ -27,7 +27,7 @@ public final class ConfigManager {
 
 	public ConfigManager(ModuleManager modules) {
 		this.modules = modules;
-		this.file = FabricLoader.getInstance().getConfigDir().resolve("polarclient.json");
+		this.file = FabricLoader.getInstance().getConfigDir().resolve("pawbisclient.json");
 	}
 
 	public void load() {
@@ -95,7 +95,7 @@ public final class ConfigManager {
 		return GSON.toJson(o);
 	}
 
-	/** Reads text made by {@link #export}; returns the modules object, or null if it isn't a Polar profile. */
+	/** Reads text made by {@link #export}; returns the modules object, or null if it isn't a Pawbis profile. */
 	public static JsonObject parseExport(String text) {
 		if (text == null) return null;
 		try {
@@ -129,7 +129,7 @@ public final class ConfigManager {
 		data.save(root);
 		try {
 			Files.createDirectories(file.getParent());
-			Path tmp = file.resolveSibling("polarclient.json.tmp");
+			Path tmp = file.resolveSibling("pawbisclient.json.tmp");
 			Files.write(tmp, GSON.toJson(root).getBytes(StandardCharsets.UTF_8));
 			Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
 		} catch (IOException e) {

@@ -3,7 +3,7 @@ package ir.pawbis.client.platform;
 import java.util.List;
 
 /**
- * The game's saved server list (servers.dat), its server pinger and LAN discovery, for Polar's server list screen.
+ * The game's saved server list (servers.dat), its server pinger and LAN discovery, for Pawbis's server list screen.
  * One instance per opened screen; {@link #close()} when the screen goes away.
  */
 public interface ServerBackend {

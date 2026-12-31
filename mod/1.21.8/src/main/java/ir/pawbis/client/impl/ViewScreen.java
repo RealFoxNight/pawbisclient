@@ -84,7 +84,7 @@ public final class ViewScreen extends Screen {
 		else k = KeyInput.Key.OTHER;
 		boolean shift = (modifiers & org.lwjgl.glfw.GLFW.GLFW_MOD_SHIFT) != 0;
 		boolean ctrl = (modifiers & org.lwjgl.glfw.GLFW.GLFW_MOD_CONTROL) != 0;
-		return new KeyInput(k, shift, ctrl, Keys.get(ir.pawbis.client.platform.PolarKey.MENU).matches(key, scancode));
+		return new KeyInput(k, shift, ctrl, Keys.get(ir.pawbis.client.platform.PawbisKey.MENU).matches(key, scancode));
 	}
 
 	@Override

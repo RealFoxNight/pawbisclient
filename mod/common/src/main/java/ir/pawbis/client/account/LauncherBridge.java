@@ -19,9 +19,9 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * Talks to the Polar launcher that started the game (a localhost-only endpoint it opens for this game session).
- * The address and secret arrive in the POLAR_BRIDGE environment variable. Without it (Polar PE, or the Polar jar in
- * another launcher) the Polar calls go to {@link PolarDirect}, which talks to the Polar server itself; only the
+ * Talks to the Pawbis launcher that started the game (a localhost-only endpoint it opens for this game session).
+ * The address and secret arrive in the POLAR_BRIDGE environment variable. Without it (Pawbis PE, or the Pawbis jar in
+ * another launcher) the Pawbis calls go to {@link PawbisDirect}, which talks to the Pawbis server itself; only the
  * launcher's own things (switching accounts, Discord, Spotify) need {@link #launcher()}.
  */
 public final class LauncherBridge {
@@ -108,7 +108,7 @@ public final class LauncherBridge {
 	private static final String BASE;
 	private static final String SECRET;
 	private static final ExecutorService IO = Executors.newSingleThreadExecutor(r -> {
-		Thread t = new Thread(r, "Polar Launcher Bridge");
+		Thread t = new Thread(r, "Pawbis Launcher Bridge");
 		t.setDaemon(true);
 		return t;
 	});
@@ -128,12 +128,12 @@ public final class LauncherBridge {
 	private LauncherBridge() {
 	}
 
-	/** True when Polar's online features work: through the Polar launcher, or directly (see PolarDirect). */
+	/** True when Pawbis's online features work: through the Pawbis launcher, or directly (see PawbisDirect). */
 	public static boolean available() {
-		return BASE != null || PolarDirect.enabled();
+		return BASE != null || PawbisDirect.enabled();
 	}
 
-	/** True when the game was started by the Polar launcher (accounts, Discord status and Spotify come from it). */
+	/** True when the game was started by the Pawbis launcher (accounts, Discord status and Spotify come from it). */
 	public static boolean launcher() {
 		return BASE != null;
 	}
@@ -145,7 +145,7 @@ public final class LauncherBridge {
 	}
 
 	public static CompletableFuture<Accounts> accounts() {
-		if (!launcher()) return failed(new IllegalStateException("Not started from the Polar launcher"));
+		if (!launcher()) return failed(new IllegalStateException("Not started from the Pawbis launcher"));
 		return CompletableFuture.supplyAsync(() -> {
 			JsonObject o = request("GET", "/accounts", null, 5000);
 			List<Account> list = new ArrayList<Account>();
@@ -163,7 +163,7 @@ public final class LauncherBridge {
 
 	/** Asks the launcher for a fresh session (it refreshes Microsoft tokens as needed) and marks the account selected. */
 	public static CompletableFuture<Session> session(String uuid) {
-		if (!launcher()) return failed(new IllegalStateException("Not started from the Polar launcher"));
+		if (!launcher()) return failed(new IllegalStateException("Not started from the Pawbis launcher"));
 		JsonObject body = new JsonObject();
 		body.addProperty("uuid", uuid);
 		return CompletableFuture.supplyAsync(() -> {
@@ -178,7 +178,7 @@ public final class LauncherBridge {
 	 */
 	public static void presence(String state, String server) {
 		if (!launcher()) {
-			if (PolarDirect.enabled()) PolarDirect.where(state, server); // friends still see where you are
+			if (PawbisDirect.enabled()) PawbisDirect.where(state, server); // friends still see where you are
 			return;
 		}
 		final JsonObject body = new JsonObject();
@@ -197,14 +197,14 @@ public final class LauncherBridge {
 	}
 
 	/**
-	 * A JSON call to the launcher's Polar endpoints (/polar/state, /polar/players, /polar/events, /polar/api), on the
-	 * caller's thread; answered by PolarDirect when there's no launcher. Throws IllegalStateException with a readable
+	 * A JSON call to the launcher's Pawbis endpoints (/polar/state, /polar/players, /polar/events, /polar/api), on the
+	 * caller's thread; answered by PawbisDirect when there's no launcher. Throws IllegalStateException with a readable
 	 * message when it fails.
 	 */
 	public static JsonObject polar(String method, String path, String body, int timeoutMs) {
 		if (!launcher()) {
-			if (PolarDirect.enabled()) return PolarDirect.handle(method, path, body);
-			throw new IllegalStateException("Not started from the Polar launcher");
+			if (PawbisDirect.enabled()) return PawbisDirect.handle(method, path, body);
+			throw new IllegalStateException("Not started from the Pawbis launcher");
 		}
 		return request(method, path, body, timeoutMs);
 	}
@@ -212,8 +212,8 @@ public final class LauncherBridge {
 	/** A cosmetics file kept by the launcher (catalog.json, models/..., textures/...), on the caller's thread. */
 	public static byte[] polarFile(String path, int timeoutMs) {
 		if (!launcher()) {
-			if (PolarDirect.enabled()) return PolarDirect.file(path, timeoutMs);
-			throw new IllegalStateException("Not started from the Polar launcher");
+			if (PawbisDirect.enabled()) return PawbisDirect.file(path, timeoutMs);
+			throw new IllegalStateException("Not started from the Pawbis launcher");
 		}
 		try {
 			HttpURLConnection c = (HttpURLConnection) new URL(BASE + "/polar/file?path=" + java.net.URLEncoder.encode(path, "UTF-8")).openConnection();
@@ -236,7 +236,7 @@ public final class LauncherBridge {
 		} catch (IllegalStateException e) {
 			throw e;
 		} catch (Exception e) {
-			throw new IllegalStateException("Couldn't reach the Polar launcher.");
+			throw new IllegalStateException("Couldn't reach the Pawbis launcher.");
 		}
 	}
 
@@ -264,7 +264,7 @@ public final class LauncherBridge {
 			InputStream in = status >= 400 ? c.getErrorStream() : c.getInputStream();
 			text = in == null ? "" : readAll(in);
 		} catch (Exception e) {
-			throw new IllegalStateException("Couldn't reach the Polar launcher.");
+			throw new IllegalStateException("Couldn't reach the Pawbis launcher.");
 		}
 		JsonObject o;
 		try {

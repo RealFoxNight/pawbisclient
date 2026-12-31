@@ -1,6 +1,6 @@
 package ir.pawbis.client.gui;
 
-import ir.pawbis.client.Polar;
+import ir.pawbis.client.Pawbis;
 import ir.pawbis.client.gfx.Gfx;
 import ir.pawbis.client.gui.ui.Fonts;
 import ir.pawbis.client.gui.ui.Icon;
@@ -113,7 +113,7 @@ public class HudEditorView extends View {
 
 	@Override
 	public String title() {
-		return "Polar HUD Editor";
+		return "Pawbis HUD Editor";
 	}
 
 	@Override
@@ -133,7 +133,7 @@ public class HudEditorView extends View {
 
 	@Override
 	public void onClose() {
-		Polar.saveConfig();
+		Pawbis.saveConfig();
 		p().show(parent);
 	}
 
@@ -141,7 +141,7 @@ public class HudEditorView extends View {
 
 	private List<HudModule> shown() {
 		List<HudModule> out = new ArrayList<HudModule>();
-		for (HudModule m : Polar.modules().hud()) if (m.isEnabled()) out.add(m);
+		for (HudModule m : Pawbis.modules().hud()) if (m.isEnabled()) out.add(m);
 		return out;
 	}
 
@@ -212,7 +212,7 @@ public class HudEditorView extends View {
 			return;
 		}
 		Set<String> taken = new HashSet<String>();
-		for (HudModule m : Polar.modules().hud()) if (m.group() != null) taken.add(m.group());
+		for (HudModule m : Pawbis.modules().hud()) if (m.group() != null) taken.add(m.group());
 		int n = 1;
 		while (taken.contains("Group " + n)) n++;
 		String name = "Group " + n;
@@ -244,7 +244,7 @@ public class HudEditorView extends View {
 	private void cleanGroups() {
 		Map<String, Integer> count = new HashMap<String, Integer>();
 		for (HudModule m : shown()) if (m.group() != null) count.put(m.group(), count.containsKey(m.group()) ? count.get(m.group()) + 1 : 1);
-		for (HudModule m : Polar.modules().hud()) {
+		for (HudModule m : Pawbis.modules().hud()) {
 			if (m.group() != null && (!count.containsKey(m.group()) || count.get(m.group()) < 2)) m.setGroup(null);
 		}
 	}
@@ -266,7 +266,7 @@ public class HudEditorView extends View {
 
 	private Snapshot snapshot(String label) {
 		Snapshot s = new Snapshot(label);
-		for (HudModule m : Polar.modules().hud()) {
+		for (HudModule m : Pawbis.modules().hud()) {
 			List<Setting<?>> settings = m.settings();
 			Object[] values = new Object[settings.size()];
 			boolean[] chroma = new boolean[settings.size()];
@@ -382,7 +382,7 @@ public class HudEditorView extends View {
 		Map<String, float[]> p = preset(name);
 		int w = Math.round(sw), h = Math.round(sh);
 		NullGfx measure = new NullGfx(w, h);
-		for (HudModule m : Polar.modules().hud()) {
+		for (HudModule m : Pawbis.modules().hud()) {
 			float[] v = p.get(m.id());
 			m.setGroup(null);
 			if (v == null) {
@@ -404,7 +404,7 @@ public class HudEditorView extends View {
 
 	private void makeGroup(String name, String... ids) {
 		List<HudModule> list = new ArrayList<HudModule>();
-		for (HudModule m : Polar.modules().hud()) {
+		for (HudModule m : Pawbis.modules().hud()) {
 			for (String id : ids) if (m.id().equals(id) && m.isEnabled()) list.add(m);
 		}
 		if (list.size() < 2) return;
@@ -413,7 +413,7 @@ public class HudEditorView extends View {
 	}
 
 	private void resetToDefault() {
-		for (HudModule m : Polar.modules().hud()) {
+		for (HudModule m : Pawbis.modules().hud()) {
 			m.resetSettings();
 			m.resetPosition();
 			m.setEnabled(m.enabledByDefault());
@@ -774,7 +774,7 @@ public class HudEditorView extends View {
 		float pw = 132;
 		List<Object> rows = new ArrayList<Object>();
 		Set<HudModule> done = new HashSet<HudModule>();
-		for (HudModule m : Polar.modules().hud()) {
+		for (HudModule m : Pawbis.modules().hud()) {
 			if (!(m.isEnabled() || hiddenHere.contains(m)) || done.contains(m)) continue;
 			if (m.group() != null && m.isEnabled()) {
 				rows.add(m.group());
@@ -846,7 +846,7 @@ public class HudEditorView extends View {
 		boolean ah = Ui.inside(mx, my, rx, yy, rw, 14);
 		Ui.icon(g, Icon.ADD, rx + 9, yy + 7, ca(ah ? 0xFFFFFFFF : ACC), Fonts.ICON_S);
 		Ui.textMid(g, "More HUD mods", rx + 18, yy + 7, ca(ah ? 0xFFFFFFFF : ACC), Fonts.BODY);
-		zones.add(new Zone(rx, yy, rw, 14, () -> p().open(new PolarMenuView(p().currentScreen()))));
+		zones.add(new Zone(rx, yy, rw, 14, () -> p().open(new PawbisMenuView(p().currentScreen()))));
 		g.pop();
 	}
 
@@ -1198,7 +1198,7 @@ public class HudEditorView extends View {
 		if (menu.equals("preset")) {
 			for (String n : new String[]{"Minimal", "PvP", "Streamer", "Builder"}) items.add(new String[]{n, presetNote(n), "0", "0", "preset:" + n});
 			items.add(null);
-			items.add(new String[]{"Reset to default", "The layout Polar ships with", "0", "0", "default"});
+			items.add(new String[]{"Reset to default", "The layout Pawbis ships with", "0", "0", "default"});
 		} else if (menu.equals("screen")) {
 			for (int i = 0; i < SCREENS.length; i++) {
 				String sub = i == 0 ? width + " × " + height + " GUI, what you play on" : SCREENS[i][1];
@@ -1313,7 +1313,7 @@ public class HudEditorView extends View {
 			}
 		}
 		if (button == RIGHT) {
-			if (hit != null) p().open(new PolarMenuView(p().currentScreen(), hit));
+			if (hit != null) p().open(new PawbisMenuView(p().currentScreen(), hit));
 			return true;
 		}
 		if (button != LEFT) return false;
@@ -1587,7 +1587,7 @@ public class HudEditorView extends View {
 			return true;
 		}
 		if (key.menuKey) {
-			p().open(new PolarMenuView(p().currentScreen()));
+			p().open(new PawbisMenuView(p().currentScreen()));
 			return true;
 		}
 		return false;

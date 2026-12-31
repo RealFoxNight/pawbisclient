@@ -1,6 +1,6 @@
 package ir.pawbis.client.modules;
 
-import ir.pawbis.client.PolarKeys;
+import ir.pawbis.client.PawbisKeys;
 import ir.pawbis.client.module.Category;
 import ir.pawbis.client.module.Module;
 import ir.pawbis.client.setting.BooleanSetting;
@@ -28,13 +28,13 @@ public class FreelookModule extends Module {
 	public void tick(Minecraft mc) {
 		boolean want;
 		if (activation.is("Toggle")) {
-			while (PolarKeys.FREELOOK.consumeClick()) toggledOn = !toggledOn;
+			while (PawbisKeys.FREELOOK.consumeClick()) toggledOn = !toggledOn;
 			want = toggledOn;
 		} else {
-			while (PolarKeys.FREELOOK.consumeClick()) {
+			while (PawbisKeys.FREELOOK.consumeClick()) {
 				// clicks are only used in toggle mode
 			}
-			want = PolarKeys.FREELOOK.isDown();
+			want = PawbisKeys.FREELOOK.isDown();
 		}
 		want &= isEnabled() && mc.player != null;
 		if (want && !active) start(mc);

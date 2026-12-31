@@ -1,6 +1,6 @@
 package ir.pawbis.client.impl.mixin;
 
-import ir.pawbis.client.Polar;
+import ir.pawbis.client.Pawbis;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
@@ -13,11 +13,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class LevelMixin {
 	@Inject(method = "getRainLevel", at = @At("RETURN"), cancellable = true)
 	private void polar$rain(float a, CallbackInfoReturnable<Float> cir) {
-		if ((Object) this instanceof ClientLevel && Polar.modules() != null) cir.setReturnValue(Polar.modules().timeWeather.rain(cir.getReturnValue()));
+		if ((Object) this instanceof ClientLevel && Pawbis.modules() != null) cir.setReturnValue(Pawbis.modules().timeWeather.rain(cir.getReturnValue()));
 	}
 
 	@Inject(method = "getThunderLevel", at = @At("RETURN"), cancellable = true)
 	private void polar$thunder(float a, CallbackInfoReturnable<Float> cir) {
-		if ((Object) this instanceof ClientLevel && Polar.modules() != null) cir.setReturnValue(Polar.modules().timeWeather.thunder(cir.getReturnValue()));
+		if ((Object) this instanceof ClientLevel && Pawbis.modules() != null) cir.setReturnValue(Pawbis.modules().timeWeather.thunder(cir.getReturnValue()));
 	}
 }

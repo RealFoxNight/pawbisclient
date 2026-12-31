@@ -1,6 +1,6 @@
 package ir.pawbis.client.impl.mixin;
 
-import ir.pawbis.client.Polar;
+import ir.pawbis.client.Pawbis;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.sounds.SoundManager;
 import org.spongepowered.asm.mixin.Mixin;
@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class SoundManagerMixin {
 	@Inject(method = "play(Lnet/minecraft/client/resources/sounds/SoundInstance;)V", at = @At("HEAD"), cancellable = true)
 	private void polar$xpSounds(SoundInstance sound, CallbackInfo ci) {
-		if (Polar.modules() == null || sound == null) return;
-		if (!Polar.modules().xpBottles.allowSound(String.valueOf(sound.getLocation()))) ci.cancel();
+		if (Pawbis.modules() == null || sound == null) return;
+		if (!Pawbis.modules().xpBottles.allowSound(String.valueOf(sound.getLocation()))) ci.cancel();
 	}
 }

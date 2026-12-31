@@ -26,7 +26,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Polar's TrueType fonts on 1.8.9, which can't load TTF fonts itself. Glyphs are rasterised with Java's font engine
+ * Pawbis's TrueType fonts on 1.8.9, which can't load TTF fonts itself. Glyphs are rasterised with Java's font engine
  * into atlas textures and placed the way newer Minecraft versions place them (4x oversampling, 1 em = the font size,
  * baseline 7 units down plus the font's shift), so text measures and lines up exactly as on 26.3.
  */
@@ -36,7 +36,7 @@ final class TtfFont {
 	private static final Map<String, Font> FILES = new HashMap<String, Font>();
 	private static int pageCounter;
 
-	/** Font settings from the 26.3 font definitions (assets/polarclient/font/*.json there). */
+	/** Font settings from the 26.3 font definitions (assets/pawbisclient/font/*.json there). */
 	static TtfFont of(UiFont font) {
 		TtfFont f = FONTS.get(font);
 		if (f == null) {
@@ -59,7 +59,7 @@ final class TtfFont {
 	private static Font load(String file) {
 		Font base = FILES.get(file);
 		if (base == null) {
-			try (InputStream in = TtfFont.class.getResourceAsStream("/assets/polarclient/font/" + file + ".ttf")) {
+			try (InputStream in = TtfFont.class.getResourceAsStream("/assets/pawbisclient/font/" + file + ".ttf")) {
 				base = Font.createFont(Font.TRUETYPE_FONT, in);
 			} catch (Exception e) {
 				Log.warn("Couldn't load font " + file + "; using the system font", e);
@@ -80,7 +80,7 @@ final class TtfFont {
 
 	private static final class Page {
 		final NativeImageBackedTexture texture = new NativeImageBackedTexture(ATLAS, ATLAS);
-		final Identifier id = new Identifier("polarclient", "dynamic/font_atlas_" + (pageCounter++));
+		final Identifier id = new Identifier("pawbisclient", "dynamic/font_atlas_" + (pageCounter++));
 		int x = 0, y = 0, rowHeight = 0;
 		boolean dirty, registered;
 

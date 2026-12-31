@@ -7,7 +7,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import ir.pawbis.client.Log;
-import ir.pawbis.client.social.PolarSocial;
+import ir.pawbis.client.social.PawbisSocial;
 import net.fabricmc.loader.api.FabricLoader;
 
 import java.nio.charset.StandardCharsets;
@@ -23,7 +23,7 @@ import java.util.Set;
 import java.util.function.Consumer;
 
 /**
- * What you own and wear, as the Polar server says (it decides prices, what's yours and the coins), plus your saved
+ * What you own and wear, as the Pawbis server says (it decides prices, what's yours and the coins), plus your saved
  * outfits (kept on this PC). The game only asks; buying and wearing are checked again by the server.
  */
 public final class Wardrobe {
@@ -57,7 +57,7 @@ public final class Wardrobe {
 	public static void load(final Runnable done) {
 		if (loading) return;
 		loading = true;
-		PolarSocial.call("GET", "/v1/me", null, r -> {
+		PawbisSocial.call("GET", "/v1/me", null, r -> {
 			loading = false;
 			if (r == null) return;
 			read(r);
@@ -141,7 +141,7 @@ public final class Wardrobe {
 		JsonObject b = new JsonObject();
 		b.add("slots", slots);
 		b.addProperty("hideBadge", hideBadge);
-		PolarSocial.call("PUT", "/v1/me/loadout", b, r -> {
+		PawbisSocial.call("PUT", "/v1/me/loadout", b, r -> {
 			boolean ok = r != null && r.has("loadout");
 			if (ok) {
 				worn = Collections.unmodifiableMap(sent);
@@ -154,13 +154,13 @@ public final class Wardrobe {
 	public static void buy(final String id, final Consumer<Boolean> done) {
 		JsonObject b = new JsonObject();
 		b.addProperty("item", id);
-		PolarSocial.call("POST", "/v1/cosmetics/buy", b, r -> {
+		PawbisSocial.call("POST", "/v1/cosmetics/buy", b, r -> {
 			boolean ok = r != null && !r.has("error");
 			if (ok) {
 				Set<String> o = new HashSet<String>(owned);
 				o.add(id);
 				owned = Collections.unmodifiableSet(o);
-				PolarSocial.refreshSoon();
+				PawbisSocial.refreshSoon();
 			}
 			if (done != null) done.accept(ok);
 		});
@@ -169,7 +169,7 @@ public final class Wardrobe {
 	// ------------------------------------------------------------------ outfits (this PC)
 
 	private static Path file() {
-		return FabricLoader.getInstance().getConfigDir().resolve("polarclient-outfits.json");
+		return FabricLoader.getInstance().getConfigDir().resolve("pawbisclient-outfits.json");
 	}
 
 	@SuppressWarnings("deprecation")

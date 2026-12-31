@@ -1,8 +1,8 @@
 package ir.pawbis.client.impl;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import ir.pawbis.client.Polar;
-import ir.pawbis.client.platform.PolarKey;
+import ir.pawbis.client.Pawbis;
+import ir.pawbis.client.platform.PawbisKey;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.resources.Identifier;
@@ -10,36 +10,36 @@ import net.minecraft.resources.Identifier;
 import java.util.EnumMap;
 import java.util.Map;
 
-/** Polar Client key binds — all rebindable in Options > Controls > Key Binds under "Polar Client". */
+/** Pawbis Client key binds — all rebindable in Options > Controls > Key Binds under "Pawbis Client". */
 public final class Keys {
-	private static final Map<PolarKey, KeyMapping> KEYS = new EnumMap<>(PolarKey.class);
+	private static final Map<PawbisKey, KeyMapping> KEYS = new EnumMap<>(PawbisKey.class);
 
 	private Keys() {
 	}
 
 	static void register() {
-		KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(Polar.MOD_ID, "main"));
-		add(PolarKey.MENU, InputConstants.KEY_RSHIFT, category);
-		add(PolarKey.HUD_EDITOR, InputConstants.UNKNOWN.getValue(), category);
-		add(PolarKey.ZOOM, InputConstants.KEY_C, category);
-		add(PolarKey.FREELOOK, InputConstants.KEY_LALT, category);
-		add(PolarKey.COPY_COORDS, InputConstants.KEY_J, category);
-		add(PolarKey.ADD_WAYPOINT, InputConstants.KEY_B, category);
-		add(PolarKey.WAYPOINTS, InputConstants.UNKNOWN.getValue(), category);
-		add(PolarKey.HITBOXES, InputConstants.KEY_H, category);
-		add(PolarKey.JOIN_INVITE, InputConstants.KEY_Y, category);
-		add(PolarKey.WORLD_MAP, InputConstants.KEY_M, category);
-		add(PolarKey.FRIENDS, InputConstants.KEY_O, category);
-		add(PolarKey.PROFILE, InputConstants.KEY_P, category);
-		add(PolarKey.OUTFITS, InputConstants.KEY_G, category);
-		add(PolarKey.TOGGLE_COSMETICS, InputConstants.UNKNOWN.getValue(), category);
+		KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(Pawbis.MOD_ID, "main"));
+		add(PawbisKey.MENU, InputConstants.KEY_RSHIFT, category);
+		add(PawbisKey.HUD_EDITOR, InputConstants.UNKNOWN.getValue(), category);
+		add(PawbisKey.ZOOM, InputConstants.KEY_C, category);
+		add(PawbisKey.FREELOOK, InputConstants.KEY_LALT, category);
+		add(PawbisKey.COPY_COORDS, InputConstants.KEY_J, category);
+		add(PawbisKey.ADD_WAYPOINT, InputConstants.KEY_B, category);
+		add(PawbisKey.WAYPOINTS, InputConstants.UNKNOWN.getValue(), category);
+		add(PawbisKey.HITBOXES, InputConstants.KEY_H, category);
+		add(PawbisKey.JOIN_INVITE, InputConstants.KEY_Y, category);
+		add(PawbisKey.WORLD_MAP, InputConstants.KEY_M, category);
+		add(PawbisKey.FRIENDS, InputConstants.KEY_O, category);
+		add(PawbisKey.PROFILE, InputConstants.KEY_P, category);
+		add(PawbisKey.OUTFITS, InputConstants.KEY_G, category);
+		add(PawbisKey.TOGGLE_COSMETICS, InputConstants.UNKNOWN.getValue(), category);
 	}
 
-	private static void add(PolarKey key, int defaultKey, KeyMapping.Category category) {
+	private static void add(PawbisKey key, int defaultKey, KeyMapping.Category category) {
 		KEYS.put(key, KeyMappingHelper.registerKeyMapping(new KeyMapping(key.translationKey(), defaultKey, category)));
 	}
 
-	public static KeyMapping get(PolarKey key) {
+	public static KeyMapping get(PawbisKey key) {
 		return KEYS.get(key);
 	}
 }

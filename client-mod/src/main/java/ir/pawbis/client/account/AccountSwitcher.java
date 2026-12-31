@@ -4,7 +4,7 @@ import com.mojang.authlib.exceptions.AuthenticationException;
 import com.mojang.authlib.minecraft.UserApiService;
 import com.mojang.authlib.services.MinecraftServicesDiscoveryService;
 import com.mojang.authlib.services.ProfileResult;
-import ir.pawbis.client.PolarClient;
+import ir.pawbis.client.PawbisClient;
 import ir.pawbis.client.mixin.MinecraftAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.User;
@@ -60,7 +60,7 @@ public final class AccountSwitcher {
 				apply(mc, session);
 				onDone.run();
 			} catch (Throwable t) {
-				PolarClient.LOGGER.warn("Account switch failed", t);
+				PawbisClient.LOGGER.warn("Account switch failed", t);
 				lastError = t.getMessage() == null ? "Couldn't switch accounts." : t.getMessage();
 			} finally {
 				switchingTo = null;
@@ -94,7 +94,7 @@ public final class AccountSwitcher {
 		access.polar$setProfileKeyPairManager(offline ? ProfileKeyPairManager.EMPTY_KEY_MANAGER
 			: ProfileKeyPairManager.create(api, user, mc.gameDirectory.toPath()));
 		access.polar$setReportingContext(ReportingContext.create(ReportEnvironment.local(), api));
-		PolarClient.LOGGER.info("Switched account to {}", s.name());
+		PawbisClient.LOGGER.info("Switched account to {}", s.name());
 	}
 
 	/** Accepts both dashed and undashed UUIDs. */
@@ -111,7 +111,7 @@ public final class AccountSwitcher {
 		Minecraft mc = Minecraft.getInstance();
 		LauncherBridge.accounts().whenComplete((a, err) -> mc.execute(() -> {
 			if (err == null) onLoaded.accept(a);
-			else onError.accept("Couldn't reach the Polar launcher.");
+			else onError.accept("Couldn't reach the Pawbis launcher.");
 		}));
 	}
 }

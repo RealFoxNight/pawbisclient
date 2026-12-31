@@ -1,6 +1,6 @@
 package ir.pawbis.client.impl.mixin;
 
-import ir.pawbis.client.Polar;
+import ir.pawbis.client.Pawbis;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleManager;
 import org.spongepowered.asm.mixin.Mixin;
@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class ParticleManagerMixin {
 	@Inject(method = "addParticle(Lnet/minecraft/client/particle/Particle;)V", at = @At("HEAD"), cancellable = true)
 	private void polar$fewerParticles(Particle particle, CallbackInfo ci) {
-		if (Polar.modules() == null) return;
-		if (Polar.modules().xpBottles.dropParticle() || Polar.modules().particles.isEnabled() && Polar.modules().particles.drop()) ci.cancel();
+		if (Pawbis.modules() == null) return;
+		if (Pawbis.modules().xpBottles.dropParticle() || Pawbis.modules().particles.isEnabled() && Pawbis.modules().particles.drop()) ci.cancel();
 	}
 }

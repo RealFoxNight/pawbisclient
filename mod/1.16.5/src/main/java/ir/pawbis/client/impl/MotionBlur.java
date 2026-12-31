@@ -12,12 +12,12 @@ import net.minecraft.client.renderer.PostChain;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * Motion blur on 1.16.5: Polar's post chain (assets/polarclient/shaders/post/motion_blur.json, using the program
- * minecraft:polar_motion_blur) drawn right after the world and before your hand, so the hand, the HUD and menus stay
+ * Motion blur on 1.16.5: Pawbis's post chain (assets/pawbisclient/shaders/post/motion_blur.json, using the program
+ * minecraft:pawbis_motion_blur) drawn right after the world and before your hand, so the hand, the HUD and menus stay
  * sharp. The camera numbers from {@link CameraBlur} are set on the program's uniforms each frame.
  */
 public final class MotionBlur {
-	private static final ResourceLocation CHAIN = new ResourceLocation("polarclient", "shaders/post/motion_blur.json");
+	private static final ResourceLocation CHAIN = new ResourceLocation("pawbisclient", "shaders/post/motion_blur.json");
 	private static PostChain chain;
 	private static int width = -1;
 	private static int height = -1;

@@ -1,6 +1,6 @@
 package ir.pawbis.client.impl.mixin;
 
-import ir.pawbis.client.Polar;
+import ir.pawbis.client.Pawbis;
 import net.minecraft.client.renderer.LightTexture;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 @Mixin(LightTexture.class)
 public abstract class LightTextureMixin {
 	private static boolean polar$on() {
-		return Polar.modules() != null && Polar.modules().fullbright.isEnabled();
+		return Pawbis.modules() != null && Pawbis.modules().fullbright.isEnabled();
 	}
 
 	@ModifyArg(method = "updateLightTexture", at = @At(value = "INVOKE",

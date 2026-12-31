@@ -1,10 +1,10 @@
 package ir.pawbis.client.gui.ui;
 
-import ir.pawbis.client.PolarClient;
+import ir.pawbis.client.PawbisClient;
 
 /**
  * Material-You style dark palette (pure black surfaces tinted by the accent), derived from one accent colour.
- * The accent is picked in Polar Settings > Accent color.
+ * The accent is picked in Pawbis Settings > Accent color.
  */
 public record Theme(
 	int primary, int onPrimary, int primaryContainer, int onPrimaryContainer,
@@ -19,7 +19,7 @@ public record Theme(
 	private static String cachedKey = "";
 
 	public static Theme current() {
-		var client = PolarClient.modules() == null ? null : PolarClient.modules().client;
+		var client = PawbisClient.modules() == null ? null : PawbisClient.modules().client;
 		String accent = client == null ? "Ice" : client.accent.get();
 		boolean amoled = client == null || client.amoled.on();
 		String key = accent + amoled;

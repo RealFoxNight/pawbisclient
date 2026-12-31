@@ -7,7 +7,7 @@ import ir.pawbis.client.gui.ui.Fonts;
 import ir.pawbis.client.gui.ui.Icon;
 import ir.pawbis.client.gui.ui.Theme;
 import ir.pawbis.client.gui.ui.Ui;
-import ir.pawbis.client.platform.PolarKey;
+import ir.pawbis.client.platform.PawbisKey;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -58,7 +58,7 @@ public class OutfitWheelView extends View {
 
 	@Override
 	public void tick() {
-		int held = p().polarKeyHeldRaw(PolarKey.OUTFITS);
+		int held = p().polarKeyHeldRaw(PawbisKey.OUTFITS);
 		if (held == 1) sawHeld = true;
 		// let go of G: wear what's under the mouse
 		if (held == 0 && sawHeld && !done) choose(hovered);

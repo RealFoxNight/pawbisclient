@@ -1,6 +1,6 @@
 package ir.pawbis.client.impl.mixin;
 
-import ir.pawbis.client.Polar;
+import ir.pawbis.client.Pawbis;
 import ir.pawbis.client.hooks.ChatHooks;
 import ir.pawbis.client.impl.ChatText;
 import net.minecraft.client.MinecraftClient;
@@ -35,11 +35,11 @@ public abstract class ChatHudMixin extends DrawableHelper {
 
 	@Inject(method = "addMessage(Lnet/minecraft/text/Text;)V", at = @At("HEAD"))
 	private void polar$chat(Text message, CallbackInfo ci) {
-		if (Polar.modules() == null || message == null) return;
+		if (Pawbis.modules() == null || message == null) return;
 		// 1.8.9 can't tell server messages from player chat here, so both kinds of mods see every line
 		String text = message.asUnformattedString();
-		Polar.onGameMessage(text, false);
-		Polar.onChatMessage(text);
+		Pawbis.onGameMessage(text, false);
+		Pawbis.onChatMessage(text);
 	}
 
 	@Inject(method = "addMessage(Lnet/minecraft/text/Text;I)V", at = @At("HEAD"), cancellable = true)

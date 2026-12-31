@@ -18,7 +18,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Waypoints for every server and singleplayer world, kept in config/polarclient-waypoints.json. */
+/** Waypoints for every server and singleplayer world, kept in config/pawbisclient-waypoints.json. */
 public final class WaypointStore {
 	public static final int MAX_PER_WORLD = 200;
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
@@ -28,7 +28,7 @@ public final class WaypointStore {
 	}
 
 	private static Path file() {
-		return FabricLoader.getInstance().getConfigDir().resolve("polarclient-waypoints.json");
+		return FabricLoader.getInstance().getConfigDir().resolve("pawbisclient-waypoints.json");
 	}
 
 	private static Map<String, List<Waypoint>> all() {
@@ -100,7 +100,7 @@ public final class WaypointStore {
 		try {
 			Path f = file();
 			Files.createDirectories(f.getParent());
-			Path tmp = f.resolveSibling("polarclient-waypoints.json.tmp");
+			Path tmp = f.resolveSibling("pawbisclient-waypoints.json.tmp");
 			Files.write(tmp, GSON.toJson(root).getBytes(StandardCharsets.UTF_8));
 			Files.move(tmp, f, StandardCopyOption.REPLACE_EXISTING);
 		} catch (Exception e) {

@@ -1,6 +1,6 @@
 package ir.pawbis.client.modules.world;
 
-import ir.pawbis.client.Polar;
+import ir.pawbis.client.Pawbis;
 import ir.pawbis.client.module.Category;
 import ir.pawbis.client.module.TextHudModule;
 
@@ -44,7 +44,7 @@ public class DeathWaypointModule extends TextHudModule {
 			if (d > 8) leftOnce = true;
 			if (leftOnce && d <= 4) arrived = true;
 			// back where you died and away again: the items are yours, the waypoint has done its job
-			if (arrived && d > 24 && Polar.modules().waypoints.removeAfterVisit.on()) has = false;
+			if (arrived && d > 24 && Pawbis.modules().waypoints.removeAfterVisit.on()) has = false;
 		}
 	}
 

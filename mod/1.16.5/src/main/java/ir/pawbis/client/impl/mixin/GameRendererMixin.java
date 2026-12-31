@@ -1,7 +1,7 @@
 package ir.pawbis.client.impl.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import ir.pawbis.client.Polar;
+import ir.pawbis.client.Pawbis;
 import ir.pawbis.client.impl.MotionBlur;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
@@ -32,13 +32,13 @@ public abstract class GameRendererMixin {
 
 	@Inject(method = "getFov", at = @At("RETURN"), cancellable = true)
 	private void polar$zoom(Camera camera, float partialTicks, boolean useFovSetting, CallbackInfoReturnable<Double> cir) {
-		if (Polar.modules() == null || !useFovSetting) return;
-		cir.setReturnValue((double) Polar.modules().zoom.modifyFov((float) cir.getReturnValueD()));
+		if (Pawbis.modules() == null || !useFovSetting) return;
+		cir.setReturnValue((double) Pawbis.modules().zoom.modifyFov((float) cir.getReturnValueD()));
 	}
 
 	@ModifyConstant(method = "bobHurt", constant = @Constant(floatValue = 14.0f))
 	private float polar$hurtShake(float degrees) {
-		return Polar.modules() == null ? degrees : degrees * Polar.modules().noHurtCam.shakeScale();
+		return Pawbis.modules() == null ? degrees : degrees * Pawbis.modules().noHurtCam.shakeScale();
 	}
 
 	@Inject(method = "renderLevel", at = @At(value = "INVOKE",

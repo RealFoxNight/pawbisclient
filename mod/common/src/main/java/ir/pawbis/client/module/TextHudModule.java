@@ -2,7 +2,7 @@ package ir.pawbis.client.module;
 
 import ir.pawbis.client.gui.ui.Ui;
 
-import ir.pawbis.client.Polar;
+import ir.pawbis.client.Pawbis;
 import ir.pawbis.client.gfx.Gfx;
 import ir.pawbis.client.gfx.UiFont;
 import ir.pawbis.client.platform.Platform;
@@ -78,9 +78,9 @@ public abstract class TextHudModule extends HudModule {
 		return out;
 	}
 
-	/** Custom Font mod: HUD text in Polar's smooth font instead of Minecraft's. */
+	/** Custom Font mod: HUD text in Pawbis's smooth font instead of Minecraft's. */
 	protected static boolean smoothFont() {
-		ModuleManager m = Polar.modules();
+		ModuleManager m = Pawbis.modules();
 		return m != null && m.customFont.isEnabled();
 	}
 

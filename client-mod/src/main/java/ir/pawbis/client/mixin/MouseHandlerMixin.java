@@ -1,6 +1,6 @@
 package ir.pawbis.client.mixin;
 
-import ir.pawbis.client.PolarClient;
+import ir.pawbis.client.PawbisClient;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
 import org.spongepowered.asm.mixin.Mixin;
@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class MouseHandlerMixin {
 	@Inject(method = "onScroll", at = @At("HEAD"), cancellable = true)
 	private void polar$zoomScroll(long handle, double xoffset, double yoffset, CallbackInfo ci) {
-		if (PolarClient.modules() == null || Minecraft.getInstance().gui.screen() != null) return;
-		if (PolarClient.modules().zoom.onScroll(yoffset)) ci.cancel();
+		if (PawbisClient.modules() == null || Minecraft.getInstance().gui.screen() != null) return;
+		if (PawbisClient.modules().zoom.onScroll(yoffset)) ci.cancel();
 	}
 }

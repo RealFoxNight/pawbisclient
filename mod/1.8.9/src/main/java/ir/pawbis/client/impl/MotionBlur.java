@@ -12,12 +12,12 @@ import net.minecraft.client.gl.ShaderEffect;
 import net.minecraft.util.Identifier;
 
 /**
- * Motion blur on 1.8.9: Polar's shader effect (assets/polarclient/shaders/post/motion_blur.json, using the program
- * minecraft:polar_motion_blur) drawn right after the world and before your hand, so the hand, the HUD and menus stay
+ * Motion blur on 1.8.9: Pawbis's shader effect (assets/pawbisclient/shaders/post/motion_blur.json, using the program
+ * minecraft:pawbis_motion_blur) drawn right after the world and before your hand, so the hand, the HUD and menus stay
  * sharp. The camera numbers from {@link CameraBlur} are set on the program's uniforms each frame.
  */
 public final class MotionBlur {
-	private static final Identifier CHAIN = new Identifier("polarclient", "shaders/post/motion_blur.json");
+	private static final Identifier CHAIN = new Identifier("pawbisclient", "shaders/post/motion_blur.json");
 	private static ShaderEffect chain;
 	private static int width = -1;
 	private static int height = -1;

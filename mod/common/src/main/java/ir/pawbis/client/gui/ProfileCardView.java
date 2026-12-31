@@ -8,7 +8,7 @@ import ir.pawbis.client.gui.ui.Fonts;
 import ir.pawbis.client.gui.ui.Icon;
 import ir.pawbis.client.gui.ui.Theme;
 import ir.pawbis.client.gui.ui.Ui;
-import ir.pawbis.client.social.PolarSocial;
+import ir.pawbis.client.social.PawbisSocial;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 
-/** A player's Polar profile card (P while looking at them, or a click on a name): who they are and what to do. */
+/** A player's Pawbis profile card (P while looking at them, or a click on a name): who they are and what to do. */
 public class ProfileCardView extends View {
 	private static final float W = 230, H = 162;
 	private static final int ACCENT = 0xFF5AD8FF, MUTED = 0xFF93A8C6, GOOD = 0xFF5FE3A1, WARN = 0xFFFFC15E, BAD = 0xFFFF6B6B;
@@ -44,7 +44,7 @@ public class ProfileCardView extends View {
 			failed = true;
 			return;
 		}
-		PolarSocial.call("POST", "/v1/social/profile", b, r -> {
+		PawbisSocial.call("POST", "/v1/social/profile", b, r -> {
 			if (r == null) failed = true;
 			else profile = r;
 		});
@@ -101,12 +101,12 @@ public class ProfileCardView extends View {
 			return;
 		}
 		if (!profile.has("polar") || !profile.get("polar").isJsonPrimitive() || !profile.get("polar").getAsBoolean()) {
-			Ui.textMid(g, "Not on Polar Client", tx, y + 36, MUTED, Fonts.BODY);
-			Ui.textMid(g, "They don't use Polar, so there's", tx, y + 52, 0xFF7C8DA6, Fonts.SMALL);
+			Ui.textMid(g, "Not on Pawbis Client", tx, y + 36, MUTED, Fonts.BODY);
+			Ui.textMid(g, "They don't use Pawbis, so there's", tx, y + 52, 0xFF7C8DA6, Fonts.SMALL);
 			Ui.textMid(g, "no profile to show.", tx, y + 61, 0xFF7C8DA6, Fonts.SMALL);
 			return;
 		}
-		// the PolarTag they show, and what it means
+		// the PawbisTag they show, and what it means
 		float ly = y + 33;
 		JsonObject tag = activeTag();
 		if (tag != null) {
@@ -133,7 +133,7 @@ public class ProfileCardView extends View {
 		ly += 11;
 		long since = profile.has("since") && profile.get("since").isJsonPrimitive() ? profile.get("since").getAsLong() : 0;
 		if (since > 0) {
-			Ui.textMid(g, "Polar player since " + new SimpleDateFormat("MMMM yyyy", Locale.ENGLISH).format(new Date(since)), tx, ly, MUTED, Fonts.SMALL);
+			Ui.textMid(g, "Pawbis player since " + new SimpleDateFormat("MMMM yyyy", Locale.ENGLISH).format(new Date(since)), tx, ly, MUTED, Fonts.SMALL);
 			ly += 11;
 		}
 		List<String> wearing = new ArrayList<String>();
@@ -147,8 +147,8 @@ public class ProfileCardView extends View {
 		final String theirId = s(profile, "uuid");
 		float by = y + H - 42, bw3 = (W - 36) / 3f;
 		if (!me && !theirId.isEmpty()) {
-			// quiet links: Mute (their messages and invites don't reach you) and Report (to Polar staff)
-			final boolean muted = PolarSocial.muted(theirId);
+			// quiet links: Mute (their messages and invites don't reach you) and Report (to Pawbis staff)
+			final boolean muted = PawbisSocial.muted(theirId);
 			float ly2 = y + H - 11;
 			String ml = muted ? "Unmute" : "Mute", rl = "Report";
 			float rw = Fonts.width(rl, Fonts.SMALL), mw = Fonts.width(ml, Fonts.SMALL);
@@ -157,7 +157,7 @@ public class ProfileCardView extends View {
 			Ui.textMid(g, ml, mxl, ly2, mh ? 0xFFFFFFFF : 0xFF7C8DA6, Fonts.SMALL);
 			Ui.textMid(g, rl, rx, ly2, rh ? 0xFFFF8F8F : 0xFF7C8DA6, Fonts.SMALL);
 			hit(mxl - 2, ly2 - 6, mw + 4, 12, () -> {
-				PolarSocial.setMuted(theirId, !muted);
+				PawbisSocial.setMuted(theirId, !muted);
 				ir.pawbis.client.social.SocialToasts.show(ir.pawbis.client.social.SocialToasts.Kind.INFO, s(profile, "name"),
 						muted ? "is unmuted" : "is muted: their messages and invites won't reach you", null);
 			});
@@ -179,12 +179,12 @@ public class ProfileCardView extends View {
 			else button(g, "Invite", x + 18 + bw3, by, bw3, mx, my, false, () -> {
 				JsonObject b = new JsonObject();
 				b.addProperty("uuid", theirId);
-				PolarSocial.friendAction("invite", b);
+				PawbisSocial.friendAction("invite", b);
 			});
 			button(g, "Party invite", x + 24 + 2 * bw3, by, bw3, mx, my, false, () -> {
 				JsonObject b = new JsonObject();
 				b.addProperty("uuid", theirId);
-				PolarSocial.partyAction("invite", b);
+				PawbisSocial.partyAction("invite", b);
 			});
 		} else if ("out".equals(friend)) {
 			button(g, "Friend request sent", x + 12, by, W - 24, mx, my, false, () -> { });
@@ -193,17 +193,17 @@ public class ProfileCardView extends View {
 				JsonObject b = new JsonObject();
 				if ("in".equals(friend)) {
 					b.addProperty("uuid", theirId);
-					PolarSocial.friendAction("accept", b);
+					PawbisSocial.friendAction("accept", b);
 				} else {
 					b.addProperty("name", s(profile, "name"));
-					PolarSocial.friendAction("add", b);
+					PawbisSocial.friendAction("add", b);
 				}
 				profile.addProperty("friend", "in".equals(friend) ? "friends" : "out");
 			});
 		}
 	}
 
-	/** Over the bottom of the card: why are you reporting them? Sends it to Polar staff. */
+	/** Over the bottom of the card: why are you reporting them? Sends it to Pawbis staff. */
 	private void reportPicker(Gfx g, float x, float y, int mx, int my, final String theirId) {
 		float py = y + 80;
 		Ui.rect(g, x + 6, py - 4, W - 12, H - 80, 6, 0xF5091328);
@@ -232,9 +232,9 @@ public class ProfileCardView extends View {
 		b.addProperty("reason", reason);
 		String server = p().serverAddress();
 		if (server != null && !p().hideServerAddresses()) b.addProperty("server", server);
-		PolarSocial.call("POST", "/v1/report", b, r -> ir.pawbis.client.social.SocialToasts.show(ir.pawbis.client.social.SocialToasts.Kind.INFO,
+		PawbisSocial.call("POST", "/v1/report", b, r -> ir.pawbis.client.social.SocialToasts.show(ir.pawbis.client.social.SocialToasts.Kind.INFO,
 				r == null ? "Report not sent" : "Report sent",
-				r == null ? "Try again in a moment" : s(r, "message").isEmpty() ? "Polar staff will look at it" : s(r, "message"), null));
+				r == null ? "Try again in a moment" : s(r, "message").isEmpty() ? "Pawbis staff will look at it" : s(r, "message"), null));
 	}
 
 	private JsonObject activeTag() {
@@ -253,11 +253,11 @@ public class ProfileCardView extends View {
 
 	private static String meaning(String id) {
 		switch (id) {
-			case "dev": return "Makes Polar Client";
-			case "staff": return "Polar staff";
+			case "dev": return "Makes Pawbis Client";
+			case "staff": return "Pawbis staff";
 			case "partner": return "Runs a partner server";
 			case "og": return "One of the first players";
-			case "vip": return "Polar VIP";
+			case "vip": return "Pawbis VIP";
 			default: return "";
 		}
 	}

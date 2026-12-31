@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Polar's partner servers, from the copy of partners.json the launcher keeps (.polarclient/partners-cache.json,
+ * Pawbis's partner servers, from the copy of partners.json the launcher keeps (.pawbisclient/partners-cache.json,
  * two folders above the game folder). Read once; empty when the game wasn't started from the launcher.
  */
 public final class Partners {

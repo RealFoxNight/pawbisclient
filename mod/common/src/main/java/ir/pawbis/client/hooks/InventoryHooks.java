@@ -1,6 +1,6 @@
 package ir.pawbis.client.hooks;
 
-import ir.pawbis.client.Polar;
+import ir.pawbis.client.Pawbis;
 import ir.pawbis.client.gfx.Gfx;
 import ir.pawbis.client.gui.KeyInput;
 import ir.pawbis.client.gui.ui.TextField;
@@ -31,12 +31,12 @@ public final class InventoryHooks {
 	}
 
 	private static boolean searchOn() {
-		ModuleManager m = Polar.modules();
+		ModuleManager m = Pawbis.modules();
 		return m != null && m.inventorySearch.isEnabled();
 	}
 
 	private static boolean previewOn() {
-		ModuleManager m = Polar.modules();
+		ModuleManager m = Pawbis.modules();
 		return m != null && m.shulkerPreview.isEnabled() && m.shulkerPreview.unavailableReason() == null;
 	}
 
@@ -48,7 +48,7 @@ public final class InventoryHooks {
 			ItemView hovered, int mouseX, int mouseY) {
 		boolean search = searchOn(), preview = previewOn() && hovered != null;
 		String box = Platform.get().boxKind();
-		boolean sort = box != null && Polar.modules().client.chestSort.on();
+		boolean sort = box != null && Pawbis.modules().client.chestSort.on();
 		if (!search && !preview && !sort && box == null) return;
 		g.nextLayer();
 		if (current != sortScreen) {
@@ -67,7 +67,7 @@ public final class InventoryHooks {
 			if (current != screen) {
 				screen = current;
 				FIELD.setFocused(false);
-				if (!Polar.modules().inventorySearch.keep.on()) {
+				if (!Pawbis.modules().inventorySearch.keep.on()) {
 					FIELD.setValue("");
 					query = "";
 				}
@@ -164,7 +164,7 @@ public final class InventoryHooks {
 		Platform p = Platform.get();
 		String name = p.itemName(item);
 		if (name != null && name.toLowerCase(Locale.ROOT).contains(query)) return true;
-		if (Polar.modules().inventorySearch.insideShulkers.on()) {
+		if (Pawbis.modules().inventorySearch.insideShulkers.on()) {
 			List<ItemView> inside = p.containerContents(item);
 			if (inside != null) {
 				for (ItemView in : inside) {

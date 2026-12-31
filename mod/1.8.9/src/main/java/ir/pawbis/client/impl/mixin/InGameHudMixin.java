@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Polar's HUD (drawn just under chat), the custom crosshair and the vanilla pieces it can hide. */
+/** Pawbis's HUD (drawn just under chat), the custom crosshair and the vanilla pieces it can hide. */
 @Mixin(InGameHud.class)
 public abstract class InGameHudMixin {
 	@Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/hud/ChatHud;render(I)V"))
@@ -33,7 +33,7 @@ public abstract class InGameHudMixin {
 		GlStateManager.disableAlphaTest();
 	}
 
-	/** The vanilla crosshair is drawn right after this check; Polar's replaces it when it's on. */
+	/** The vanilla crosshair is drawn right after this check; Pawbis's replaces it when it's on. */
 	@Inject(method = "showCrosshair", at = @At("RETURN"), cancellable = true)
 	private void polar$crosshair(CallbackInfoReturnable<Boolean> cir) {
 		if (!cir.getReturnValueZ()) return;

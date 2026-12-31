@@ -1,8 +1,8 @@
 package ir.pawbis.client.impl.mixin;
 
 import ir.pawbis.client.cosmetics.Cosmetics;
-import ir.pawbis.client.impl.PolarCosmeticsLayer;
-import ir.pawbis.client.impl.PolarSkins;
+import ir.pawbis.client.impl.PawbisCosmeticsLayer;
+import ir.pawbis.client.impl.PawbisSkins;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
@@ -18,12 +18,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class AvatarRendererMixin {
 	@Inject(method = "<init>", at = @At("TAIL"))
 	private void polar$addLayer(EntityRendererProvider.Context context, boolean slim, CallbackInfo ci) {
-		((LivingEntityRendererInvoker) this).polar$addLayer(new PolarCosmeticsLayer((PlayerRenderer) (Object) this));
+		((LivingEntityRendererInvoker) this).polar$addLayer(new PawbisCosmeticsLayer((PlayerRenderer) (Object) this));
 	}
 
 	@Inject(method = "extractRenderState(Lnet/minecraft/client/player/AbstractClientPlayer;Lnet/minecraft/client/renderer/entity/state/PlayerRenderState;F)V", at = @At("TAIL"))
 	private void polar$cape(AbstractClientPlayer entity, PlayerRenderState state, float partialTicks, CallbackInfo ci) {
-		state.skin = PolarSkins.apply(entity.getUUID(), state.skin);
+		state.skin = PawbisSkins.apply(entity.getUUID(), state.skin);
 		Object tex = Cosmetics.capeTexture(entity.getUUID());
 		if (!(tex instanceof ResourceLocation id)) return;
 		PlayerSkin s = state.skin;

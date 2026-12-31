@@ -1,6 +1,6 @@
 package ir.pawbis.client.impl.mixin;
 
-import ir.pawbis.client.Polar;
+import ir.pawbis.client.Pawbis;
 import net.minecraft.client.renderer.debug.EntityHitboxDebugRenderer;
 import net.minecraft.gizmos.GizmoProperties;
 import net.minecraft.gizmos.Gizmos;
@@ -21,22 +21,22 @@ public abstract class EntityHitboxDebugRendererMixin {
 
 	@Inject(method = "showHitboxes", at = @At("HEAD"), cancellable = true)
 	private void polar$playersOnly(Entity entity, float partialTicks, boolean serverEntity, CallbackInfo ci) {
-		if (Polar.modules() != null && Polar.modules().hitboxes.skips(entity instanceof Player)) ci.cancel();
+		if (Pawbis.modules() != null && Pawbis.modules().hitboxes.skips(entity instanceof Player)) ci.cancel();
 	}
 
 	@ModifyArg(method = "showHitboxes", at = @At(value = "INVOKE", target = "Lnet/minecraft/gizmos/GizmoStyle;stroke(I)Lnet/minecraft/gizmos/GizmoStyle;"))
 	private int polar$boxColor(int color) {
-		return color == WHITE && Polar.modules() != null ? Polar.modules().hitboxes.boxColor(color) : color;
+		return color == WHITE && Pawbis.modules() != null ? Pawbis.modules().hitboxes.boxColor(color) : color;
 	}
 
 	@ModifyArg(method = "showHitboxes", at = @At(value = "INVOKE", target = "Lnet/minecraft/gizmos/Gizmos;point(Lnet/minecraft/world/phys/Vec3;IF)Lnet/minecraft/gizmos/GizmoProperties;"), index = 1)
 	private int polar$pointColor(int color) {
-		return color == WHITE && Polar.modules() != null ? Polar.modules().hitboxes.boxColor(color) : color;
+		return color == WHITE && Pawbis.modules() != null ? Pawbis.modules().hitboxes.boxColor(color) : color;
 	}
 
 	@Redirect(method = "showHitboxes", at = @At(value = "INVOKE", target = "Lnet/minecraft/gizmos/Gizmos;arrow(Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/Vec3;I)Lnet/minecraft/gizmos/GizmoProperties;"))
 	private GizmoProperties polar$lookLine(Vec3 from, Vec3 to, int color) {
-		if (color == LOOK_BLUE && Polar.modules() != null && Polar.modules().hitboxes.hidesLook()) return null;
+		if (color == LOOK_BLUE && Pawbis.modules() != null && Pawbis.modules().hitboxes.hidesLook()) return null;
 		return Gizmos.arrow(from, to, color);
 	}
 }

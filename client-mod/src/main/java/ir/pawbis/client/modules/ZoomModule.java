@@ -1,6 +1,6 @@
 package ir.pawbis.client.modules;
 
-import ir.pawbis.client.PolarKeys;
+import ir.pawbis.client.PawbisKeys;
 import ir.pawbis.client.module.Category;
 import ir.pawbis.client.module.Module;
 import ir.pawbis.client.setting.BooleanSetting;
@@ -27,7 +27,7 @@ public class ZoomModule extends Module {
 
 	@Override
 	public void tick(Minecraft mc) {
-		boolean want = isEnabled() && mc.player != null && PolarKeys.ZOOM.isDown();
+		boolean want = isEnabled() && mc.player != null && PawbisKeys.ZOOM.isDown();
 		if (want && !zooming) scrollMultiplier = 1f;
 		zooming = want;
 		if (zooming && cinematic.on()) {

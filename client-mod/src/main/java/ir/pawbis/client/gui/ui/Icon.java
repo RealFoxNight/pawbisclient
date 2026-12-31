@@ -1,6 +1,6 @@
 package ir.pawbis.client.gui.ui;
 
-/** Material Symbols (Rounded) code points, drawn through the polarclient:icon_* fonts. Generated. */
+/** Material Symbols (Rounded) code points, drawn through the pawbisclient:icon_* fonts. Generated. */
 public final class Icon {
 	private Icon() {
 	}

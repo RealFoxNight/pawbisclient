@@ -1,6 +1,6 @@
 package ir.pawbis.client.hud;
 
-import ir.pawbis.client.Polar;
+import ir.pawbis.client.Pawbis;
 import ir.pawbis.client.gfx.Gfx;
 import ir.pawbis.client.gui.HudEditorView;
 import ir.pawbis.client.module.HudModule;
@@ -13,8 +13,8 @@ import ir.pawbis.client.util.FrameStats;
 import ir.pawbis.client.util.Popups;
 
 /**
- * Draws Polar's HUD mods. Each version calls {@link #render} from its HUD hook (just under chat), and asks the
- * {@code hide*} methods before drawing the vanilla pieces Polar can replace or hide.
+ * Draws Pawbis's HUD mods. Each version calls {@link #render} from its HUD hook (just under chat), and asks the
+ * {@code hide*} methods before drawing the vanilla pieces Pawbis can replace or hide.
  */
 public final class HudRenderer {
 	private HudRenderer() {
@@ -23,7 +23,7 @@ public final class HudRenderer {
 	public static void render(Gfx g) {
 		ClickTracker.update();
 		FrameStats.frame();
-		ModuleManager modules = Polar.modules();
+		ModuleManager modules = Pawbis.modules();
 		Platform p = Platform.get();
 		if (modules == null || p == null) return;
 		if (p.currentView() instanceof HudEditorView) return; // the editor draws previews itself
@@ -59,47 +59,47 @@ public final class HudRenderer {
 		Popups.show(module.name() + " hit a problem and was switched off", 0xFFFF6B6B, 4000);
 	}
 
-	/** Polar's Tab List, drawn in place of the game's player list (each version calls this from that spot). */
+	/** Pawbis's Tab List, drawn in place of the game's player list (each version calls this from that spot). */
 	public static void renderTabList(Gfx g) {
-		ModuleManager m = Polar.modules();
+		ModuleManager m = Pawbis.modules();
 		if (m == null || Platform.get() == null || !m.tabList.isEnabled()) return;
 		if (m.client.hideHudInDebug.on() && Platform.get().debugScreenOpen()) return;
 		m.tabList.render(g, g.width(), g.height(), false);
 	}
 
-	/** Draws Polar's crosshair instead of the vanilla one when it returns true. */
+	/** Draws Pawbis's crosshair instead of the vanilla one when it returns true. */
 	public static boolean drawCrosshair(Gfx g) {
-		ModuleManager m = Polar.modules();
+		ModuleManager m = Pawbis.modules();
 		if (m == null || !m.crosshair.shouldDraw()) return false;
 		m.crosshair.draw(g);
 		return true;
 	}
 
 	private static HudTweaksModule tweaks() {
-		return Polar.modules() == null ? null : Polar.modules().hudTweaks;
+		return Pawbis.modules() == null ? null : Pawbis.modules().hudTweaks;
 	}
 
 	public static boolean hideVanillaEffects() {
 		HudTweaksModule t = tweaks();
-		return t != null && t.hides(t.hideVanillaEffects) && Polar.modules().byId("potion_effects").isEnabled();
+		return t != null && t.hides(t.hideVanillaEffects) && Pawbis.modules().byId("potion_effects").isEnabled();
 	}
 
-	/** The game's sidebar is hidden (HUD Tweaks) or drawn by Polar's Scoreboard mod instead. */
+	/** The game's sidebar is hidden (HUD Tweaks) or drawn by Pawbis's Scoreboard mod instead. */
 	public static boolean hideScoreboard() {
 		HudTweaksModule t = tweaks();
 		if (t == null) return false;
-		return t.hides(t.hideScoreboard) || Polar.modules().scoreboard.isEnabled();
+		return t.hides(t.hideScoreboard) || Pawbis.modules().scoreboard.isEnabled();
 	}
 
 	public static boolean hideBossBar() {
 		HudTweaksModule t = tweaks();
 		if (t == null) return false;
-		return t.hides(t.hideBossBar) || Polar.modules().bossBar.isEnabled();
+		return t.hides(t.hideBossBar) || Pawbis.modules().bossBar.isEnabled();
 	}
 
-	/** Polar's Tab List mod draws the player list instead of the game. */
+	/** Pawbis's Tab List mod draws the player list instead of the game. */
 	public static boolean hideTabList() {
-		ModuleManager m = Polar.modules();
+		ModuleManager m = Pawbis.modules();
 		return m != null && m.tabList.isEnabled();
 	}
 

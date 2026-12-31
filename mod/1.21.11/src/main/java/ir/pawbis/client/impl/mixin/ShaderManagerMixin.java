@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * When a post effect fails to load, the game assumes a resource pack broke it and turns packs off (or leaves the
- * world). If Polar's motion blur fails on some graphics driver, only the module switches off instead.
+ * world). If Pawbis's motion blur fails on some graphics driver, only the module switches off instead.
  */
 @Mixin(ShaderManager.class)
 public abstract class ShaderManagerMixin {

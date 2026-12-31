@@ -1,13 +1,13 @@
 package ir.pawbis.client.compat;
 
-import ir.pawbis.client.Polar;
+import ir.pawbis.client.Pawbis;
 import ir.pawbis.client.module.ModuleManager;
 
 import java.util.function.BooleanSupplier;
 
 /**
  * BadOptimizations (in the launcher's performance pack) keeps the lightmap from one tick to the next and only redoes
- * it when it sees something change. Polar's Fullbright and Time &amp; Weather change it in ways it can't see, so this
+ * it when it sees something change. Pawbis's Fullbright and Time &amp; Weather change it in ways it can't see, so this
  * tells it: true (redo it now) right after either one changes. It asks at most once a tick. Named in fabric.mod.json
  * under "badoptimizations:cache_hooks" (as the lightmap hook); never loaded without BadOptimizations.
  */
@@ -19,7 +19,7 @@ public final class BadOptimizationsHook implements BooleanSupplier {
 
 	@Override
 	public boolean getAsBoolean() {
-		ModuleManager m = Polar.modules();
+		ModuleManager m = Pawbis.modules();
 		if (m == null) return false;
 		long now = m.fullbright.isEnabled() ? 1 : 0;
 		now = now * 31 + m.timeWeather.dayTime();

@@ -1,6 +1,6 @@
 package ir.pawbis.client.impl.mixin;
 
-import ir.pawbis.client.Polar;
+import ir.pawbis.client.Pawbis;
 import ir.pawbis.client.impl.ChatText;
 import ir.pawbis.client.impl.McPlatform;
 import ir.pawbis.client.modules.inventory.ItemDurabilityModule;
@@ -19,9 +19,9 @@ import java.util.List;
 public abstract class ItemStackMixin {
 	@Inject(method = "getTooltip", at = @At("RETURN"))
 	private void polar$durability(PlayerEntity player, boolean advanced, CallbackInfoReturnable<List<String>> cir) {
-		if (Polar.modules() == null) return;
+		if (Pawbis.modules() == null) return;
 		ItemView view = McPlatform.view((ItemStack) (Object) this);
-		String line = Polar.modules().itemDurability.line(view, advanced);
+		String line = Pawbis.modules().itemDurability.line(view, advanced);
 		if (line != null) cir.getReturnValue().add(ChatText.nearest(ItemDurabilityModule.color(view)) + line);
 	}
 }

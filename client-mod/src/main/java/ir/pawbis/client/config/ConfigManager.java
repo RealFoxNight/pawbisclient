@@ -5,7 +5,7 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import ir.pawbis.client.PolarClient;
+import ir.pawbis.client.PawbisClient;
 import ir.pawbis.client.module.Module;
 import ir.pawbis.client.module.ModuleManager;
 import net.fabricmc.loader.api.FabricLoader;
@@ -16,7 +16,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 
-/** Saves module states, settings and HUD positions to config/polarclient.json. */
+/** Saves module states, settings and HUD positions to config/pawbisclient.json. */
 public final class ConfigManager {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 	private static final int VERSION = 1;
@@ -26,7 +26,7 @@ public final class ConfigManager {
 
 	public ConfigManager(ModuleManager modules) {
 		this.modules = modules;
-		this.file = FabricLoader.getInstance().getConfigDir().resolve("polarclient.json");
+		this.file = FabricLoader.getInstance().getConfigDir().resolve("pawbisclient.json");
 	}
 
 	public void load() {
@@ -42,12 +42,12 @@ public final class ConfigManager {
 					try {
 						m.load(e.getAsJsonObject());
 					} catch (RuntimeException ex) {
-						PolarClient.LOGGER.warn("Couldn't read settings for {}; using defaults", m.id(), ex);
+						PawbisClient.LOGGER.warn("Couldn't read settings for {}; using defaults", m.id(), ex);
 					}
 				}
 			}
 		} catch (IOException | RuntimeException e) {
-			PolarClient.LOGGER.error("Couldn't read {}; starting with defaults", file, e);
+			PawbisClient.LOGGER.error("Couldn't read {}; starting with defaults", file, e);
 		}
 	}
 
@@ -59,11 +59,11 @@ public final class ConfigManager {
 		root.add("modules", mods);
 		try {
 			Files.createDirectories(file.getParent());
-			Path tmp = file.resolveSibling("polarclient.json.tmp");
+			Path tmp = file.resolveSibling("pawbisclient.json.tmp");
 			Files.writeString(tmp, GSON.toJson(root), StandardCharsets.UTF_8);
 			Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
 		} catch (IOException e) {
-			PolarClient.LOGGER.error("Couldn't save {}", file, e);
+			PawbisClient.LOGGER.error("Couldn't save {}", file, e);
 		}
 	}
 }

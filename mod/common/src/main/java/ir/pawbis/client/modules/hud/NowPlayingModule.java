@@ -20,7 +20,7 @@ import java.util.concurrent.Executors;
 public class NowPlayingModule extends HudModule {
 	private static final int W = 150, H = 34;
 	private static final ExecutorService IO = Executors.newSingleThreadExecutor(r -> {
-		Thread t = new Thread(r, "Polar now playing");
+		Thread t = new Thread(r, "Pawbis now playing");
 		t.setDaemon(true);
 		return t;
 	});

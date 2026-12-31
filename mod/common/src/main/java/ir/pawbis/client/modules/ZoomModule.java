@@ -2,7 +2,7 @@ package ir.pawbis.client.modules;
 
 import ir.pawbis.client.module.Category;
 import ir.pawbis.client.module.Module;
-import ir.pawbis.client.platform.PolarKey;
+import ir.pawbis.client.platform.PawbisKey;
 import ir.pawbis.client.setting.BooleanSetting;
 import ir.pawbis.client.setting.NumberSetting;
 import ir.pawbis.client.util.Draw;
@@ -26,7 +26,7 @@ public class ZoomModule extends Module {
 
 	@Override
 	public void tick() {
-		boolean want = isEnabled() && p().hasPlayer() && p().polarKeyDown(PolarKey.ZOOM);
+		boolean want = isEnabled() && p().hasPlayer() && p().polarKeyDown(PawbisKey.ZOOM);
 		if (want && !zooming) scrollMultiplier = 1f;
 		zooming = want;
 		if (zooming && cinematic.on()) {

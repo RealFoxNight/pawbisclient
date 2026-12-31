@@ -4,7 +4,7 @@ import ir.pawbis.client.gfx.Gfx;
 import ir.pawbis.client.platform.Platform;
 
 /**
- * A Polar screen, independent of the Minecraft version. Each version wraps it in its own Screen subclass that forwards
+ * A Pawbis screen, independent of the Minecraft version. Each version wraps it in its own Screen subclass that forwards
  * rendering and input. Mouse buttons: 0 = left, 1 = right, 2 = middle.
  */
 public abstract class View {
@@ -33,7 +33,7 @@ public abstract class View {
 	}
 
 	public String title() {
-		return "Polar Client";
+		return "Pawbis Client";
 	}
 
 	/** Background, drawn before {@link #render}. */

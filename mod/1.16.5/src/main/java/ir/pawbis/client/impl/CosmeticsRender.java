@@ -14,10 +14,10 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.resources.ResourceLocation;
 
-/** Draws Polar cosmetics (quads made by {@link ir.pawbis.client.cosmetics.Cosmetics}) and the Polar badge. */
+/** Draws Pawbis cosmetics (quads made by {@link ir.pawbis.client.cosmetics.Cosmetics}) and the Pawbis badge. */
 public final class CosmeticsRender {
-	private static final ResourceLocation BADGE_FONT = new ResourceLocation("polarclient", "badge");
-	private static final ResourceLocation TAGS_FONT = new ResourceLocation("polarclient", "tags");
+	private static final ResourceLocation BADGE_FONT = new ResourceLocation("pawbisclient", "badge");
+	private static final ResourceLocation TAGS_FONT = new ResourceLocation("pawbisclient", "tags");
 	private static final int FULL_BRIGHT = 0xF000F0;
 
 	private CosmeticsRender() {
@@ -50,20 +50,20 @@ public final class CosmeticsRender {
 		}
 	}
 
-	/** The name with the Polar badge (a snowflake from the polarclient:badge font) in front. */
+	/** The name with the Pawbis badge (a snowflake from the pawbisclient:badge font) in front. */
 	public static Component badged(Component name) {
 		MutableComponent badge = new TextComponent("").withStyle(s -> s.withFont(BADGE_FONT).withColor(ChatFormatting.WHITE).withBold(false).withItalic(false));
 		return new TextComponent("").append(badge).append(" ").append(name);
 	}
 
-	/** The player's picked Polar name tag after their name, drawn from the polarclient:tags font (animated). */
+	/** The player's picked Pawbis name tag after their name, drawn from the pawbisclient:tags font (animated). */
 	public static Component tagged(Component name, java.util.UUID uuid) {
 		java.util.List<String> tags = ir.pawbis.client.cosmetics.Cosmetics.tags(uuid);
 		if (tags.isEmpty()) return name;
 		MutableComponent out = name.copy();
 		long now = System.currentTimeMillis();
 		for (String id : tags) {
-			ir.pawbis.client.cosmetics.PolarTags.Def def = ir.pawbis.client.cosmetics.PolarTags.get(id);
+			ir.pawbis.client.cosmetics.PawbisTags.Def def = ir.pawbis.client.cosmetics.PawbisTags.get(id);
 			if (def == null) continue;
 			String glyph = def.frame(now, uuid.hashCode());
 			out.append(new TextComponent(" ").withStyle(s -> s.withBold(false)))

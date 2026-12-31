@@ -29,7 +29,7 @@ import java.util.regex.Pattern;
  * Rewards players who play with Pawbis Client (/pawbisclient).
  *
  * A client's brand and plugin channels are whatever the client says they are, so they prove nothing. Instead the
- * plugin asks the Polar server, which only says yes for a player who is signed in to Pawbis Client, connected, and in
+ * plugin asks the Pawbis server, which only says yes for a player who is signed in to Pawbis Client, connected, and in
  * game on a server right now (and on this server, when server-address is set).
  */
 public final class PawbisPlugin extends JavaPlugin {
@@ -80,7 +80,7 @@ public final class PawbisPlugin extends JavaPlugin {
 				if (!player.isOnline()) return;
 				if (err != null || res.statusCode() != 200) {
 					if (err != null) getLogger().warning("Couldn't reach Pawbis: " + err.getMessage());
-					else getLogger().warning("Polar answered " + res.statusCode());
+					else getLogger().warning("Pawbis answered " + res.statusCode());
 					player.sendMessage(message("unavailable-message", "&cCouldn't reach Pawbis right now. Try again in a minute."));
 					return;
 				}

@@ -22,7 +22,7 @@ import java.util.zip.GZIPOutputStream;
 
 /**
  * What the world map knows: the map colours of every chunk you have been near, kept per world and dimension and saved
- * under config/polarclient-maps. Only chunks the game had loaded around you are recorded, so places you haven't been
+ * under config/pawbisclient-maps. Only chunks the game had loaded around you are recorded, so places you haven't been
  * stay dark (fair on servers).
  */
 public final class WorldMapStore {
@@ -76,7 +76,7 @@ public final class WorldMapStore {
 
 	/** Reading and writing map files happens here, never on the game thread (a big map took a moment to save). */
 	private static final ExecutorService DISK = Executors.newSingleThreadExecutor(r -> {
-		Thread t = new Thread(r, "Polar world map");
+		Thread t = new Thread(r, "Pawbis world map");
 		t.setDaemon(true);
 		t.setPriority(Thread.MIN_PRIORITY);
 		return t;
@@ -191,7 +191,7 @@ public final class WorldMapStore {
 
 	private static Path file(String worldId, String dimension) {
 		String safe = (worldId + "_" + dimension).replaceAll("[^A-Za-z0-9._-]", "_");
-		return FabricLoader.getInstance().getConfigDir().resolve("polarclient-maps").resolve(safe + ".map");
+		return FabricLoader.getInstance().getConfigDir().resolve("pawbisclient-maps").resolve(safe + ".map");
 	}
 
 	private static Map<Long, Tile> load(String worldId, String dimension) {

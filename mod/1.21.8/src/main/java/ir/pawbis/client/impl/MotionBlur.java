@@ -11,19 +11,19 @@ import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * Motion blur on 1.21.10: Polar's post effect (assets/polarclient/post_effect/motion_blur.json) drawn right after the
+ * Motion blur on 1.21.10: Pawbis's post effect (assets/pawbisclient/post_effect/motion_blur.json) drawn right after the
  * world and before your hand, so the hand, the HUD and menus stay sharp. The camera numbers from {@link CameraBlur}
  * reach the shader through a small texture (one float per texel), since a post effect's own settings are fixed.
  */
 public final class MotionBlur {
 	/**
-	 * True while Polar loads its effect. If loading fails, Minecraft would normally treat it as a broken resource pack
-	 * (turn packs off, or even leave the world); {@code ShaderManagerMixin} skips that for Polar's effect.
+	 * True while Pawbis loads its effect. If loading fails, Minecraft would normally treat it as a broken resource pack
+	 * (turn packs off, or even leave the world); {@code ShaderManagerMixin} skips that for Pawbis's effect.
 	 */
 	public static volatile boolean loading;
-	private static final ResourceLocation CHAIN = ResourceLocation.fromNamespaceAndPath("polarclient", "motion_blur");
-	/** The effect reads "polarclient:motion_blur_params", which the game looks up under textures/effect/. */
-	private static final ResourceLocation PARAMS = ResourceLocation.fromNamespaceAndPath("polarclient", "textures/effect/motion_blur_params.png");
+	private static final ResourceLocation CHAIN = ResourceLocation.fromNamespaceAndPath("pawbisclient", "motion_blur");
+	/** The effect reads "pawbisclient:motion_blur_params", which the game looks up under textures/effect/. */
+	private static final ResourceLocation PARAMS = ResourceLocation.fromNamespaceAndPath("pawbisclient", "textures/effect/motion_blur_params.png");
 	private static DynamicTexture params;
 
 	private MotionBlur() {
@@ -39,7 +39,7 @@ public final class MotionBlur {
 		if (!CameraBlur.update(m, camera.getYRot(), camera.getXRot(), tanY * w / h, tanY, h)) return;
 		try {
 			if (params == null) {
-				params = new DynamicTexture(() -> "Polar motion blur", CameraBlur.PARAMS, 1, true);
+				params = new DynamicTexture(() -> "Pawbis motion blur", CameraBlur.PARAMS, 1, true);
 				mc.getTextureManager().register(PARAMS, params);
 			}
 			float[] p = CameraBlur.params();

@@ -1,6 +1,6 @@
 package ir.pawbis.client.impl.mixin;
 
-import ir.pawbis.client.Polar;
+import ir.pawbis.client.Pawbis;
 import ir.pawbis.client.impl.MotionBlur;
 import ir.pawbis.client.modules.FreelookModule;
 import net.minecraft.client.MinecraftClient;
@@ -28,22 +28,22 @@ public abstract class GameRendererMixin {
 
 	@Inject(method = "getFov", at = @At("RETURN"), cancellable = true)
 	private void polar$zoom(float partialTicks, boolean useFovSetting, CallbackInfoReturnable<Float> cir) {
-		if (Polar.modules() == null || !useFovSetting) return;
-		cir.setReturnValue(Polar.modules().zoom.modifyFov(cir.getReturnValueF()));
+		if (Pawbis.modules() == null || !useFovSetting) return;
+		cir.setReturnValue(Pawbis.modules().zoom.modifyFov(cir.getReturnValueF()));
 	}
 
 	@ModifyConstant(method = "bobViewWhenHurt", constant = @Constant(floatValue = 14.0f))
 	private float polar$hurtShake(float degrees) {
-		return Polar.modules() == null ? degrees : degrees * Polar.modules().noHurtCam.shakeScale();
+		return Pawbis.modules() == null ? degrees : degrees * Pawbis.modules().noHurtCam.shakeScale();
 	}
 
 	@Redirect(method = "updateLightmap", at = @At(value = "FIELD", target = "Lnet/minecraft/client/option/GameOptions;gamma:F", opcode = 180))
 	private float polar$gamma(GameOptions options) {
-		return Polar.modules() != null && Polar.modules().fullbright.isEnabled() ? 16.0f : options.gamma;
+		return Pawbis.modules() != null && Pawbis.modules().fullbright.isEnabled() ? 16.0f : options.gamma;
 	}
 
 	private static FreelookModule polar$freelook() {
-		FreelookModule f = Polar.modules() == null ? null : Polar.modules().freelook;
+		FreelookModule f = Pawbis.modules() == null ? null : Pawbis.modules().freelook;
 		return f != null && f.isActive() ? f : null;
 	}
 

@@ -1,4 +1,4 @@
-// Checks every Polar mixin against the real Minecraft classes of one version, without starting the game.
+// Checks every Pawbis mixin against the real Minecraft classes of one version, without starting the game.
 // A hook that names a method Minecraft doesn't have crashes the game at startup (or, with require = 0,
 // silently turns the feature off). The build can't see this; this check can. build.yml and release.yml run it.
 //

@@ -1,7 +1,7 @@
 package ir.pawbis.client.impl.mixin;
 
 import com.mojang.blaze3d.resource.CrossFrameResourcePool;
-import ir.pawbis.client.Polar;
+import ir.pawbis.client.Pawbis;
 import ir.pawbis.client.impl.MotionBlur;
 import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
@@ -29,8 +29,8 @@ public abstract class GameRendererMixin {
 
 	@Inject(method = "getFov", at = @At("RETURN"), cancellable = true)
 	private void polar$zoom(Camera camera, float partialTicks, boolean useFovSetting, CallbackInfoReturnable<Float> cir) {
-		if (Polar.modules() == null || !useFovSetting) return;
-		cir.setReturnValue(Polar.modules().zoom.modifyFov(cir.getReturnValueF()));
+		if (Pawbis.modules() == null || !useFovSetting) return;
+		cir.setReturnValue(Pawbis.modules().zoom.modifyFov(cir.getReturnValueF()));
 	}
 
 	@Inject(method = "renderLevel", at = @At(value = "INVOKE", shift = At.Shift.AFTER,

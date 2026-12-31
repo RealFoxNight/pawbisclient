@@ -1,6 +1,6 @@
 package ir.pawbis.client.impl.mixin;
 
-import ir.pawbis.client.Polar;
+import ir.pawbis.client.Pawbis;
 import ir.pawbis.client.gui.MultiplayerView;
 import ir.pawbis.client.gui.TitleView;
 import ir.pawbis.client.impl.ViewScreen;
@@ -15,21 +15,21 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Polar's title and server list screens, the client tick, saving on exit and the window title. */
+/** Pawbis's title and server list screens, the client tick, saving on exit and the window title. */
 @Mixin(MinecraftClient.class)
 public abstract class MinecraftClientMixin {
 	@ModifyVariable(method = "setScreen", at = @At("HEAD"), argsOnly = true)
 	private Screen polar$replaceScreen(Screen screen) {
-		if (Polar.modules() == null) return screen;
+		if (Pawbis.modules() == null) return screen;
 		MinecraftClient mc = (MinecraftClient) (Object) this;
-		boolean menu = Polar.modules().client.customMainMenu.on();
+		boolean menu = Pawbis.modules().client.customMainMenu.on();
 		if (menu && (screen == null && mc.world == null || screen != null && screen.getClass() == TitleScreen.class)) {
 			// what vanilla does when the title screen opens
 			mc.options.debugEnabled = false;
 			if (mc.inGameHud != null) mc.inGameHud.getChatHud().clear();
 			return new ViewScreen(new TitleView());
 		}
-		if (screen != null && screen.getClass() == MultiplayerScreen.class && Polar.modules().client.customServerList.on()) {
+		if (screen != null && screen.getClass() == MultiplayerScreen.class && Pawbis.modules().client.customServerList.on()) {
 			return new ViewScreen(new MultiplayerView(((MultiplayerScreenAccessor) screen).polar$parent()));
 		}
 		return screen;
@@ -37,19 +37,19 @@ public abstract class MinecraftClientMixin {
 
 	@Inject(method = "tick", at = @At("TAIL"))
 	private void polar$tick(CallbackInfo ci) {
-		Polar.tick();
-		if (Polar.modules() == null) return;
+		Pawbis.tick();
+		if (Pawbis.modules() == null) return;
 		MinecraftClient mc = (MinecraftClient) (Object) this;
-		// a title screen opened before Polar was ready
-		if (mc.currentScreen != null && mc.currentScreen.getClass() == TitleScreen.class && Polar.modules().client.customMainMenu.on()) {
+		// a title screen opened before Pawbis was ready
+		if (mc.currentScreen != null && mc.currentScreen.getClass() == TitleScreen.class && Pawbis.modules().client.customMainMenu.on()) {
 			mc.setScreen(new ViewScreen(new TitleView()));
 		}
-		String title = Polar.modules().client.windowTitle.on() ? "Polar Client 1.8.9" : "Minecraft 1.8.9";
+		String title = Pawbis.modules().client.windowTitle.on() ? "Pawbis Client 1.8.9" : "Minecraft 1.8.9";
 		if (!title.equals(Display.getTitle())) Display.setTitle(title);
 	}
 
 	@Inject(method = "stop", at = @At("HEAD"))
 	private void polar$save(CallbackInfo ci) {
-		Polar.saveConfig();
+		Pawbis.saveConfig();
 	}
 }

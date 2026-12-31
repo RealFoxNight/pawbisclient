@@ -1,7 +1,7 @@
 package ir.pawbis.client.impl.mixin;
 
 import com.mojang.blaze3d.platform.GlStateManager;
-import ir.pawbis.client.Polar;
+import ir.pawbis.client.Pawbis;
 import net.minecraft.client.render.item.HeldItemRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -14,7 +14,7 @@ public abstract class HeldItemRendererMixin {
 	@Inject(method = "renderFireOverlay", at = @At("HEAD"))
 	private void polar$lowerFire(float tickDelta, CallbackInfo ci) {
 		GlStateManager.pushMatrix();
-		if (Polar.modules() != null && Polar.modules().lowFire.isEnabled()) GlStateManager.translate(0f, -Polar.modules().lowFire.offset(), 0f);
+		if (Pawbis.modules() != null && Pawbis.modules().lowFire.isEnabled()) GlStateManager.translate(0f, -Pawbis.modules().lowFire.offset(), 0f);
 	}
 
 	@Inject(method = "renderFireOverlay", at = @At("RETURN"))

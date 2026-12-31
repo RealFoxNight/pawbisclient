@@ -1,6 +1,6 @@
 package ir.pawbis.client.impl;
 
-import ir.pawbis.client.Polar;
+import ir.pawbis.client.Pawbis;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.material.MaterialColor;
 import net.minecraft.client.MinecraftClient;
@@ -58,7 +58,7 @@ final class MapReader {
 	}
 
 	static Object createTexture(String name, int width, int height) {
-		Identifier id = new Identifier(Polar.MOD_ID, "dynamic/" + name + "_" + ++textures);
+		Identifier id = new Identifier(Pawbis.MOD_ID, "dynamic/" + name + "_" + ++textures);
 		MinecraftClient.getInstance().getTextureManager().loadTexture(id, new NativeImageBackedTexture(width, height));
 		return id;
 	}

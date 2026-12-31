@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Polar's own buttons on the death and disconnected screens (Copy, Remove waypoint, Retry), as real buttons. */
+/** Pawbis's own buttons on the death and disconnected screens (Copy, Remove waypoint, Retry), as real buttons. */
 @Mixin({DeathScreen.class, DisconnectedScreen.class})
 public abstract class ScreenSkinInitMixin extends Screen {
 	@Unique

@@ -1,6 +1,6 @@
 package ir.pawbis.client.impl;
 
-import ir.pawbis.client.Polar;
+import ir.pawbis.client.Pawbis;
 import ir.pawbis.client.modules.HealthIndicatorModule;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.Entity;
@@ -36,7 +36,7 @@ public final class HealthTags {
 	}
 
 	private static HealthIndicatorModule module() {
-		HealthIndicatorModule m = Polar.modules() == null ? null : Polar.modules().healthIndicator;
+		HealthIndicatorModule m = Pawbis.modules() == null ? null : Pawbis.modules().healthIndicator;
 		return m != null && m.isEnabled() ? m : null;
 	}
 }

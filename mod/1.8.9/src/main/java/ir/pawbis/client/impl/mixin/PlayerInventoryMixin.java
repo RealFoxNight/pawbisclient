@@ -1,6 +1,6 @@
 package ir.pawbis.client.impl.mixin;
 
-import ir.pawbis.client.Polar;
+import ir.pawbis.client.Pawbis;
 import net.minecraft.entity.player.PlayerInventory;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -12,6 +12,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class PlayerInventoryMixin {
 	@Inject(method = "scrollInHotbar", at = @At("HEAD"), cancellable = true)
 	private void polar$zoomScroll(int amount, CallbackInfo ci) {
-		if (Polar.modules() != null && Polar.modules().zoom.onScroll(amount)) ci.cancel();
+		if (Pawbis.modules() != null && Pawbis.modules().zoom.onScroll(amount)) ci.cancel();
 	}
 }

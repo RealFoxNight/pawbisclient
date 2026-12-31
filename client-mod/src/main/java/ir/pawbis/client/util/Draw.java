@@ -10,7 +10,7 @@ public final class Draw {
 	private Draw() {
 	}
 
-	// Polar palette
+	// Pawbis palette
 	public static final int NAVY = 0xFF0B1426;
 	public static final int NAVY_2 = 0xFF111E38;
 	public static final int NAVY_3 = 0xFF1A2B4C;
@@ -90,9 +90,9 @@ public final class Draw {
 		return (int) Math.round(r - Math.sqrt(Math.max(0, r * r - dy * dy)));
 	}
 
-	public static final Identifier MARK = Identifier.fromNamespaceAndPath("polarclient", "textures/gui/mark.png");
-	public static final Identifier MARK_LARGE = Identifier.fromNamespaceAndPath("polarclient", "textures/gui/mark_large.png");
-	public static final Identifier WORDMARK = Identifier.fromNamespaceAndPath("polarclient", "textures/gui/wordmark.png");
+	public static final Identifier MARK = Identifier.fromNamespaceAndPath("pawbisclient", "textures/gui/mark.png");
+	public static final Identifier MARK_LARGE = Identifier.fromNamespaceAndPath("pawbisclient", "textures/gui/mark_large.png");
+	public static final Identifier WORDMARK = Identifier.fromNamespaceAndPath("pawbisclient", "textures/gui/wordmark.png");
 	/** Wordmark texture aspect ratio (width / height). */
 	public static final float WORDMARK_ASPECT = 1196f / 384f;
 

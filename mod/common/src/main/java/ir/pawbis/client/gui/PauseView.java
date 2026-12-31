@@ -1,6 +1,6 @@
 package ir.pawbis.client.gui;
 
-import ir.pawbis.client.Polar;
+import ir.pawbis.client.Pawbis;
 import ir.pawbis.client.gfx.Gfx;
 import ir.pawbis.client.gui.ui.Fonts;
 import ir.pawbis.client.gui.ui.Icon;
@@ -22,7 +22,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Polar's pause menu (Esc). Left: the logo, where you are, Back to game, the vanilla screens, leave, and quick
+ * Pawbis's pause menu (Esc). Left: the logo, where you are, Back to game, the vanilla screens, leave, and quick
  * tiles. Right: cards for the server or world, this session's numbers. The world stays visible behind, blurred
  * and darker on the left. Drawn in design units (a 640x360 reference) scaled to whole screen pixels.
  */
@@ -84,9 +84,9 @@ public class PauseView extends View {
 		return true;
 	}
 
-	/** Called by each version's screen swap: the Polar pause menu replaces vanilla's when this returns true. */
+	/** Called by each version's screen swap: the Pawbis pause menu replaces vanilla's when this returns true. */
 	public static boolean replaces(Object pauseScreen) {
-		return Polar.modules() != null && Polar.modules().client.customPauseMenu.on() && p().hasPolarPauseMenu() && showsMenu(pauseScreen);
+		return Pawbis.modules() != null && Pawbis.modules().client.customPauseMenu.on() && p().hasPawbisPauseMenu() && showsMenu(pauseScreen);
 	}
 
 	@Override
@@ -129,7 +129,7 @@ public class PauseView extends View {
 			float mid = dw * 0.45f;
 			Ui.hGradient(g, 0, 0, mid, dh, Theme.alpha(0xFF030814, 0.78f * k), Theme.alpha(0xFF030814, 0.45f * k));
 			Ui.hGradient(g, mid, 0, dw - mid, dh, Theme.alpha(0xFF030814, 0.45f * k), Theme.alpha(0xFF030814, 0.55f * k));
-			if (Polar.modules().client.snow.on()) drawSnow(g, dt, k);
+			if (Pawbis.modules().client.snow.on()) drawSnow(g, dt, k);
 			drawLeft(g, mx, my, k);
 			drawRight(g, mx, my, age, k);
 			drawToast(g);
@@ -206,7 +206,7 @@ public class PauseView extends View {
 		bigButton(g, "back", Icon.PLAY, "Back to game", lx, y, LW, true, false, mx, my, this::onClose);
 		y += BH + GAP;
 		bigButton(g, "options", Icon.SETTINGS, "Options", lx, y, half, false, false, mx, my, () -> p().openOptions(me));
-		bigButton(g, "mods", Icon.MODS, "Polar mods", lx + half + GAP, y, half, false, false, mx, my, () -> p().open(new PolarMenuView(me)));
+		bigButton(g, "mods", Icon.MODS, "Pawbis mods", lx + half + GAP, y, half, false, false, mx, my, () -> p().open(new PawbisMenuView(me)));
 		y += BH + GAP;
 		bigButton(g, "adv", Icon.TROPHY, "Advancements", lx, y, half, false, false, mx, my, () -> {
 			if (!p().openAdvancements(me)) say("Advancements aren't available here");
@@ -229,7 +229,7 @@ public class PauseView extends View {
 				{Icon.CAMERA, "Screenshots", "Shots"}, {Icon.GROUPS, "Friends", "Friends"}};
 		int n = tiles.length;
 		float tw = (LW - GAP * (n - 1)) / n, th = 40;
-		int online = ir.pawbis.client.social.PolarSocial.onlineFriends();
+		int online = ir.pawbis.client.social.PawbisSocial.onlineFriends();
 		for (int i = 0; i < n; i++) {
 			float x = lx + i * (tw + GAP);
 			float hv = hov("tile" + i, mx, my, x, y, tw, th);

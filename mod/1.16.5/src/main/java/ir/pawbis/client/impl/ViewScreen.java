@@ -3,12 +3,12 @@ package ir.pawbis.client.impl;
 import com.mojang.blaze3d.vertex.PoseStack;
 import ir.pawbis.client.gui.KeyInput;
 import ir.pawbis.client.gui.View;
-import ir.pawbis.client.platform.PolarKey;
+import ir.pawbis.client.platform.PawbisKey;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.TextComponent;
 import org.lwjgl.glfw.GLFW;
 
-/** Shows a Polar {@link View} as a 1.16.5 screen, forwarding drawing and input. */
+/** Shows a Pawbis {@link View} as a 1.16.5 screen, forwarding drawing and input. */
 public final class ViewScreen extends Screen {
 	public final View view;
 
@@ -31,7 +31,7 @@ public final class ViewScreen extends Screen {
 		g.end();
 	}
 
-	/** GLFW buttons (0 left, 1 right, 2 middle) are Polar's numbers already. */
+	/** GLFW buttons (0 left, 1 right, 2 middle) are Pawbis's numbers already. */
 	@Override
 	public boolean mouseClicked(double x, double y, int button) {
 		return ir.pawbis.client.gui.View.clickSafely(view, x, y, button);
@@ -78,7 +78,7 @@ public final class ViewScreen extends Screen {
 			case GLFW.GLFW_KEY_F: k = KeyInput.Key.F; break;
 			default: k = KeyInput.Key.OTHER;
 		}
-		return new KeyInput(k, hasShiftDown(), hasControlDown(), Keys.get(PolarKey.MENU).matches(code, scanCode));
+		return new KeyInput(k, hasShiftDown(), hasControlDown(), Keys.get(PawbisKey.MENU).matches(code, scanCode));
 	}
 
 	@Override

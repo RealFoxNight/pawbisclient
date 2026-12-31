@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** The Polar badge in front of the names of players on Polar (their name tags). Client-side players only. */
+/** The Pawbis badge in front of the names of players on Pawbis (their name tags). Client-side players only. */
 @Mixin(PlayerEntity.class)
 public abstract class PlayerEntityMixin {
 	@Inject(method = "getName", at = @At("RETURN"), cancellable = true)

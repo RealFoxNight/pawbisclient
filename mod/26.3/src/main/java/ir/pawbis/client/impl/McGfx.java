@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-/** Polar's drawing calls on top of 26.3's GuiGraphicsExtractor. One instance, re-pointed at each frame's graphics. */
+/** Pawbis's drawing calls on top of 26.3's GuiGraphicsExtractor. One instance, re-pointed at each frame's graphics. */
 public final class McGfx implements Gfx {
 	private static final McGfx INSTANCE = new McGfx();
 	/** Virtual texture size for sub-pixel UVs: blit() takes texel offsets, so 0..1 UVs are scaled up to this. */
@@ -46,12 +46,12 @@ public final class McGfx implements Gfx {
 	}
 
 	static Identifier texture(String path) {
-		return TEXTURES.computeIfAbsent(path, p -> Identifier.fromNamespaceAndPath("polarclient", p));
+		return TEXTURES.computeIfAbsent(path, p -> Identifier.fromNamespaceAndPath("pawbisclient", p));
 	}
 
 	static Component styled(String s, UiFont font) {
 		if (font == UiFont.VANILLA) return Component.literal(s);
-		FontDescription d = FONTS.computeIfAbsent(font.id(ir.pawbis.client.gui.ui.Ui.scale()), k -> new FontDescription.Resource(Identifier.fromNamespaceAndPath("polarclient", k)));
+		FontDescription d = FONTS.computeIfAbsent(font.id(ir.pawbis.client.gui.ui.Ui.scale()), k -> new FontDescription.Resource(Identifier.fromNamespaceAndPath("pawbisclient", k)));
 		return Component.literal(s).withStyle(style -> style.withFont(d));
 	}
 
@@ -215,7 +215,7 @@ public final class McGfx implements Gfx {
 	@Override
 	public void playerHead(UUID id, String name, float x, float y, float size) {
 		if (id == null) return; // the game can't draw a head without an id
-		Object polar = ir.pawbis.client.cosmetics.Cosmetics.headTexture(id); // offline profiles: their Polar skin
+		Object polar = ir.pawbis.client.cosmetics.Cosmetics.headTexture(id); // offline profiles: their Pawbis skin
 		if (polar != null) {
 			blitHandle(polar, x, y, size, size);
 			return;

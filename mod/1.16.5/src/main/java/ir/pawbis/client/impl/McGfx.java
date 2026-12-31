@@ -39,7 +39,7 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * Polar's drawing calls on 1.16.5's immediate-mode renderer. Flat and gradient rectangles are collected into one
+ * Pawbis's drawing calls on 1.16.5's immediate-mode renderer. Flat and gradient rectangles are collected into one
  * vertex buffer and drawn together (the menus draw thousands of them); anything else flushes that batch first.
  * Call {@link #end()} when a frame's drawing is done.
  */
@@ -72,7 +72,7 @@ public final class McGfx implements Gfx {
 
 	static ResourceLocation texture(String path) {
 		ResourceLocation id = TEXTURES.get(path);
-		if (id == null) TEXTURES.put(path, id = new ResourceLocation("polarclient", path));
+		if (id == null) TEXTURES.put(path, id = new ResourceLocation("pawbisclient", path));
 		return id;
 	}
 
@@ -80,7 +80,7 @@ public final class McGfx implements Gfx {
 		if (font == UiFont.VANILLA) return new TextComponent(s);
 		String key = font.id(ir.pawbis.client.gui.ui.Ui.scale());
 		ResourceLocation id = FONTS.get(key);
-		if (id == null) FONTS.put(key, id = new ResourceLocation("polarclient", key));
+		if (id == null) FONTS.put(key, id = new ResourceLocation("pawbisclient", key));
 		final ResourceLocation fontId = id;
 		return new TextComponent(s).withStyle(style -> style.withFont(fontId));
 	}
@@ -354,7 +354,7 @@ public final class McGfx implements Gfx {
 	@Override
 	public void playerHead(UUID id, String name, float x, float y, float size) {
 		if (id == null) return; // the game can't draw a head without an id
-		Object polar = ir.pawbis.client.cosmetics.Cosmetics.headTexture(id); // offline profiles: their Polar skin
+		Object polar = ir.pawbis.client.cosmetics.Cosmetics.headTexture(id); // offline profiles: their Pawbis skin
 		if (polar != null) {
 			blitHandle(polar, x, y, size, size);
 			return;
@@ -386,6 +386,6 @@ public final class McGfx implements Gfx {
 
 	@Override
 	public void blurBackground() {
-		// 1.16.5 has no menu blur; Polar's menus darken the background instead
+		// 1.16.5 has no menu blur; Pawbis's menus darken the background instead
 	}
 }

@@ -1,6 +1,6 @@
 package ir.pawbis.client.mixin;
 
-import ir.pawbis.client.PolarClient;
+import ir.pawbis.client.PawbisClient;
 import net.minecraft.client.renderer.LightmapRenderStateExtractor;
 import net.minecraft.client.renderer.state.LightmapRenderState;
 import org.spongepowered.asm.mixin.Mixin;
@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class LightmapRenderStateExtractorMixin {
 	@Inject(method = "extract", at = @At("TAIL"))
 	private void polar$fullbright(LightmapRenderState renderState, float partialTicks, CallbackInfo ci) {
-		if (PolarClient.modules() != null && PolarClient.modules().fullbright.isEnabled()) {
+		if (PawbisClient.modules() != null && PawbisClient.modules().fullbright.isEnabled()) {
 			renderState.brightness = 1.0f;
 			renderState.nightVisionEffectIntensity = 1.0f;
 		}

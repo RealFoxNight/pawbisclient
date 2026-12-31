@@ -1,6 +1,6 @@
 package ir.pawbis.client.impl.mixin;
 
-import ir.pawbis.client.Polar;
+import ir.pawbis.client.Pawbis;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.world.World;
 import net.minecraft.world.dimension.Dimension;
@@ -18,18 +18,18 @@ public abstract class WorldMixin {
 
 	@Inject(method = "getSkyAngle", at = @At("HEAD"), cancellable = true)
 	private void polar$time(float tickDelta, CallbackInfoReturnable<Float> cir) {
-		if (!((Object) this instanceof ClientWorld) || Polar.modules() == null || dimension.getType() != 0) return;
-		long fixed = Polar.modules().timeWeather.dayTime();
+		if (!((Object) this instanceof ClientWorld) || Pawbis.modules() == null || dimension.getType() != 0) return;
+		long fixed = Pawbis.modules().timeWeather.dayTime();
 		if (fixed >= 0) cir.setReturnValue(dimension.getSkyAngle(fixed, 0f));
 	}
 
 	@Inject(method = "getRainGradient", at = @At("RETURN"), cancellable = true)
 	private void polar$rain(float delta, CallbackInfoReturnable<Float> cir) {
-		if ((Object) this instanceof ClientWorld && Polar.modules() != null) cir.setReturnValue(Polar.modules().timeWeather.rain(cir.getReturnValue()));
+		if ((Object) this instanceof ClientWorld && Pawbis.modules() != null) cir.setReturnValue(Pawbis.modules().timeWeather.rain(cir.getReturnValue()));
 	}
 
 	@Inject(method = "getThunderGradient", at = @At("RETURN"), cancellable = true)
 	private void polar$thunder(float delta, CallbackInfoReturnable<Float> cir) {
-		if ((Object) this instanceof ClientWorld && Polar.modules() != null) cir.setReturnValue(Polar.modules().timeWeather.thunder(cir.getReturnValue()));
+		if ((Object) this instanceof ClientWorld && Pawbis.modules() != null) cir.setReturnValue(Pawbis.modules().timeWeather.thunder(cir.getReturnValue()));
 	}
 }

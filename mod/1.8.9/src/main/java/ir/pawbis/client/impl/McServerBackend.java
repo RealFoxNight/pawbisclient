@@ -33,11 +33,11 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 
-/** 1.8.9's servers.dat, server pinger and LAN discovery, for Polar's server list. */
+/** 1.8.9's servers.dat, server pinger and LAN discovery, for Pawbis's server list. */
 final class McServerBackend implements ServerBackend {
 	private static final AtomicInteger THREADS = new AtomicInteger();
 	private static final ExecutorService PINGERS = Executors.newFixedThreadPool(5, r -> {
-		Thread t = new Thread(r, "Polar Server Pinger #" + THREADS.incrementAndGet());
+		Thread t = new Thread(r, "Pawbis Server Pinger #" + THREADS.incrementAndGet());
 		t.setDaemon(true);
 		return t;
 	});
@@ -70,7 +70,7 @@ final class McServerBackend implements ServerBackend {
 
 		Entry(ServerInfo data) {
 			this.data = data;
-			this.iconLocation = new Identifier("polarclient", "servers/" + Integer.toHexString(data.address.hashCode()) + "/icon");
+			this.iconLocation = new Identifier("pawbisclient", "servers/" + Integer.toHexString(data.address.hashCode()) + "/icon");
 		}
 
 		void startPing() {

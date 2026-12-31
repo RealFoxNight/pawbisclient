@@ -6,7 +6,7 @@ import ir.pawbis.client.platform.ItemView;
 import java.util.UUID;
 
 /**
- * Everything Polar's screens and HUD draw with, for one frame. Each Minecraft version implements it on top of that
+ * Everything Pawbis's screens and HUD draw with, for one frame. Each Minecraft version implements it on top of that
  * version's own GUI renderer. Coordinates are GUI units in the current transform (push/translate/scale/pop).
  */
 public interface Gfx {
@@ -40,7 +40,7 @@ public interface Gfx {
 	void gradient(int x0, int y0, int x1, int y1, int top, int bottom);
 
 	/**
-	 * Draws part of a texture (assets/polarclient/&lt;path&gt;) stretched into the box, tinted ARGB.
+	 * Draws part of a texture (assets/pawbisclient/&lt;path&gt;) stretched into the box, tinted ARGB.
 	 * UVs are 0..1; swapping u0/u1 or v0/v1 mirrors the image.
 	 */
 	void blit(String texture, float x, float y, float w, float h, float u0, float v0, float u1, float v1, int argb);

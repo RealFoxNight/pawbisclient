@@ -2,7 +2,7 @@ package ir.pawbis.client.impl;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import ir.pawbis.client.cosmetics.RenderBatch;
-import ir.pawbis.client.cosmetics.PolarTags;
+import ir.pawbis.client.cosmetics.PawbisTags;
 import ir.pawbis.client.cosmetics.WingPose;
 import java.util.List;
 import net.minecraft.ChatFormatting;
@@ -20,10 +20,10 @@ import net.minecraft.world.item.Items;
 
 import java.util.UUID;
 
-/** Draws Polar cosmetics (quads made by {@link ir.pawbis.client.cosmetics.Cosmetics}) and the Polar badge. */
+/** Draws Pawbis cosmetics (quads made by {@link ir.pawbis.client.cosmetics.Cosmetics}) and the Pawbis badge. */
 public final class CosmeticsRender {
-	private static final FontDescription BADGE_FONT = new FontDescription.Resource(ResourceLocation.fromNamespaceAndPath("polarclient", "badge"));
-	private static final FontDescription TAGS_FONT = new FontDescription.Resource(ResourceLocation.fromNamespaceAndPath("polarclient", "tags")); 
+	private static final FontDescription BADGE_FONT = new FontDescription.Resource(ResourceLocation.fromNamespaceAndPath("pawbisclient", "badge"));
+	private static final FontDescription TAGS_FONT = new FontDescription.Resource(ResourceLocation.fromNamespaceAndPath("pawbisclient", "tags")); 
 	private static final int FULL_BRIGHT = 0xF000F0;
 
 	private CosmeticsRender() {
@@ -85,20 +85,20 @@ public final class CosmeticsRender {
 		});
 	}
 
-	/** The name with the Polar badge (a snowflake from the polarclient:badge font) in front. */
+	/** The name with the Pawbis badge (a snowflake from the pawbisclient:badge font) in front. */
 	public static Component badged(Component name) {
 		Component badge = Component.literal("\uE000").withStyle(s -> s.withFont(BADGE_FONT).withColor(ChatFormatting.WHITE).withBold(false).withItalic(false));
 		return Component.empty().append(badge).append(" ").append(name);
 	}
 
-	/** Polar name tags after the name: animated badges from the polarclient:tags font (PolarTags). */
+	/** Pawbis name tags after the name: animated badges from the pawbisclient:tags font (PawbisTags). */
 	public static Component tagged(Component name, UUID uuid) {
 		List<String> tags = ir.pawbis.client.cosmetics.Cosmetics.tags(uuid);
 		if (tags.isEmpty()) return name;
 		Component out = name.copy();
 		long now = System.currentTimeMillis();
 		for (String id : tags) {
-			PolarTags.Def def = PolarTags.get(id);
+			PawbisTags.Def def = PawbisTags.get(id);
 			if (def == null) continue;
 			String glyph = def.frame(now, uuid.hashCode());
 			out = out.copy().append(Component.literal(" ").withStyle(s -> s.withBold(false)))

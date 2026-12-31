@@ -1,6 +1,6 @@
 package ir.pawbis.client.hud;
 
-import ir.pawbis.client.PolarClient;
+import ir.pawbis.client.PawbisClient;
 import ir.pawbis.client.gui.HudEditorScreen;
 import ir.pawbis.client.module.HudModule;
 import ir.pawbis.client.module.ModuleManager;
@@ -14,7 +14,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 
-/** Draws Polar HUD modules and wraps a few vanilla HUD layers so modules can replace or hide them. */
+/** Draws Pawbis HUD modules and wraps a few vanilla HUD layers so modules can replace or hide them. */
 public final class HudRenderer {
 	private HudRenderer() {
 	}
@@ -22,9 +22,9 @@ public final class HudRenderer {
 	public static void register() {
 		// Our layer sits just under chat, so chat and the tab list still draw on top of mods.
 		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
-			Identifier.fromNamespaceAndPath(PolarClient.MOD_ID, "hud"), HudRenderer::render);
+			Identifier.fromNamespaceAndPath(PawbisClient.MOD_ID, "hud"), HudRenderer::render);
 
-		ModuleManager m = PolarClient.modules();
+		ModuleManager m = PawbisClient.modules();
 		HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, original -> (g, dt) -> {
 			if (m.crosshair.shouldDraw()) m.crosshair.draw(g);
 			else original.extractRenderState(g, dt);
@@ -45,7 +45,7 @@ public final class HudRenderer {
 	private static void render(GuiGraphicsExtractor g, DeltaTracker deltaTracker) {
 		ClickTracker.update();
 		Minecraft mc = Minecraft.getInstance();
-		ModuleManager modules = PolarClient.modules();
+		ModuleManager modules = PawbisClient.modules();
 		if (mc.gui.screen() instanceof HudEditorScreen) return; // the editor draws previews itself
 		if (modules.client.hideHudInDebug.on() && mc.getDebugOverlay().showDebugScreen()) return;
 

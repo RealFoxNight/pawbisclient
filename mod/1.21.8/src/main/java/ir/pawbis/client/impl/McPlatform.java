@@ -16,7 +16,7 @@ import ir.pawbis.client.platform.GameKey;
 import ir.pawbis.client.platform.ItemKind;
 import ir.pawbis.client.platform.ItemView;
 import ir.pawbis.client.platform.Platform;
-import ir.pawbis.client.platform.PolarKey;
+import ir.pawbis.client.platform.PawbisKey;
 import ir.pawbis.client.platform.ServerBackend;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.SharedConstants;
@@ -60,7 +60,7 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.server.packs.repository.Pack;
 
-/** The game, as Polar's shared code sees it, on Minecraft 1.21.10. */
+/** The game, as Pawbis's shared code sees it, on Minecraft 1.21.10. */
 public final class McPlatform extends Platform {
 	private static final EquipmentSlot[] ARMOR = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 	private final Map<ItemKind, ItemView> kindIcons = new EnumMap<>(ItemKind.class);
@@ -172,7 +172,7 @@ public final class McPlatform extends Platform {
 
 	@Override
 	public void openMultiplayer(Object parent) {
-		// Polar's list replaces the vanilla one (GuiMixin) when it's turned on in Polar Settings
+		// Pawbis's list replaces the vanilla one (GuiMixin) when it's turned on in Pawbis Settings
 		Screen p = (Screen) parent;
 		mc().setScreen(mc().options.skipMultiplayerWarning ? new JoinMultiplayerScreen(p) : new SafetyScreen(p));
 	}
@@ -439,12 +439,12 @@ public final class McPlatform extends Platform {
 	}
 
 	@Override
-	public boolean polarKeyDown(PolarKey key) {
+	public boolean polarKeyDown(PawbisKey key) {
 		return Keys.get(key).isDown();
 	}
 
 	@Override
-	public boolean consumePolarKey(PolarKey key) {
+	public boolean consumePawbisKey(PawbisKey key) {
 		return Keys.get(key).consumeClick();
 	}
 
@@ -851,7 +851,7 @@ public final class McPlatform extends Platform {
 		MapReader.destroy(texture);
 	}
 
-	// ---- Polar cosmetics and friends
+	// ---- Pawbis cosmetics and friends
 
 	@Override
 	public List<UUID> worldPlayerIds() {
@@ -896,7 +896,7 @@ public final class McPlatform extends Platform {
 	}
 
 	@Override
-	public String polarKeyName(PolarKey key) {
+	public String polarKeyName(PawbisKey key) {
 		KeyMapping k = Keys.get(key);
 		return k.isUnbound() ? null : k.getTranslatedKeyMessage().getString();
 	}
@@ -904,7 +904,7 @@ public final class McPlatform extends Platform {
 	// ------------------------------------------------------------------ pause menu
 
 	@Override
-	public boolean hasPolarPauseMenu() {
+	public boolean hasPawbisPauseMenu() {
 		return true;
 	}
 
@@ -1021,7 +1021,7 @@ public final class McPlatform extends Platform {
 	}
 
 	@Override
-	public int polarKeyHeldRaw(ir.pawbis.client.platform.PolarKey key) {
+	public int polarKeyHeldRaw(ir.pawbis.client.platform.PawbisKey key) {
 		net.minecraft.client.KeyMapping m = Keys.get(key);
 		if (m == null) return -1;
 		InputConstants.Key k = net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper.getBoundKeyOf(m);

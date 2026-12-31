@@ -1,6 +1,6 @@
 package ir.pawbis.client.impl.mixin;
 
-import ir.pawbis.client.Polar;
+import ir.pawbis.client.Pawbis;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.world.entity.Entity;
@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class EntityRendererHitboxMixin {
 	@Inject(method = "extractHitboxes(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/client/renderer/entity/state/EntityRenderState;F)V", at = @At("HEAD"), cancellable = true)
 	private void polar$playersOnly(Entity entity, EntityRenderState state, float partialTicks, CallbackInfo ci) {
-		if (Polar.modules() != null && Polar.modules().hitboxes.skips(entity instanceof Player)) {
+		if (Pawbis.modules() != null && Pawbis.modules().hitboxes.skips(entity instanceof Player)) {
 			state.hitboxesRenderState = null;
 			state.serverHitboxesRenderState = null;
 			ci.cancel();

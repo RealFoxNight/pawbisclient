@@ -1,6 +1,6 @@
 package ir.pawbis.client.gui;
 
-import ir.pawbis.client.Polar;
+import ir.pawbis.client.Pawbis;
 import ir.pawbis.client.gfx.Gfx;
 import ir.pawbis.client.gui.ui.Fonts;
 import ir.pawbis.client.gui.ui.Icon;
@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Polar main menu: animated snowy night (see {@link MenuBackground}), glowing logo, three wide buttons,
+ * Pawbis main menu: animated snowy night (see {@link MenuBackground}), glowing logo, three wide buttons,
  * round shortcuts with labels, an account card and a live Minecraft-services status. In season it wears the
  * {@link Christmas} dress: ice-glass buttons, baubles on a pine bough, a Santa hat on the logo.
  */
@@ -62,12 +62,12 @@ public class TitleView extends View {
 		buttons.add(new Action(Icon.TRIANGLE, "Singleplayer", () -> p().openSingleplayer(p().currentScreen())));
 		buttons.add(new Action(Icon.GROUPS, "Multiplayer", () -> p().openMultiplayer(p().currentScreen())));
 		buttons.add(new Action(Icon.CLOUD, "Realms", () -> p().openRealms(p().currentScreen())));
-		shortcuts.add(new Action(Icon.MODS, "Mods", () -> p().open(new PolarMenuView(p().currentScreen()))));
+		shortcuts.add(new Action(Icon.MODS, "Mods", () -> p().open(new PawbisMenuView(p().currentScreen()))));
 		shortcuts.add(new Action(Icon.BRUSH, "Cosmetics", () -> p().openSkinOptions(p().currentScreen())));
 		shortcuts.add(new Action(Icon.SETTINGS, "Settings", () -> p().openOptions(p().currentScreen())));
 		shortcuts.add(new Action(Icon.POWER, "Exit", () -> p().quit()));
 		account = new AccountCard(Arrays.asList(
-			new AccountCard.Shortcut(Icon.MODS, "Polar Mods", () -> p().open(new PolarMenuView(p().currentScreen()))),
+			new AccountCard.Shortcut(Icon.MODS, "Pawbis Mods", () -> p().open(new PawbisMenuView(p().currentScreen()))),
 			new AccountCard.Shortcut(Icon.EDIT, "Edit HUD", () -> p().open(new HudEditorView(p().currentScreen()))),
 			new AccountCard.Shortcut(Icon.BRUSH, "Skin layers", () -> p().openSkinOptions(p().currentScreen()))),
 			() -> {
@@ -91,7 +91,7 @@ public class TitleView extends View {
 			} catch (Exception e) {
 				status = Status.OFFLINE;
 			}
-		}, "Polar Services Check");
+		}, "Pawbis Services Check");
 		t.setDaemon(true);
 		t.start();
 	}
@@ -299,7 +299,7 @@ public class TitleView extends View {
 	private void drawFooter(Gfx g, float t) {
 		float by = height - 12;
 		Ui.vline(g, 12, by - 20, 20, 2, 0x99CFE5FF);
-		Ui.textSpaced(g, ("Polar Client " + Polar.version()).toUpperCase(Locale.ROOT), 18, by - 14.5f, 0xFFFFFFFF, Fonts.BOLD, 1.1f);
+		Ui.textSpaced(g, ("Pawbis Client " + Pawbis.version()).toUpperCase(Locale.ROOT), 18, by - 14.5f, 0xFFFFFFFF, Fonts.BOLD, 1.1f);
 		Ui.textSpaced(g, ("Minecraft " + p().minecraftVersion()).toUpperCase(Locale.ROOT), 18, by - 4.5f, 0xFF9DB4D6, Fonts.SMALL, 1.0f);
 
 		Status st = status;

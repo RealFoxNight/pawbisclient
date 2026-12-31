@@ -1,7 +1,7 @@
 package ir.pawbis.client.impl.mixin;
 
 import com.mojang.blaze3d.platform.GlStateManager;
-import ir.pawbis.client.Polar;
+import ir.pawbis.client.Pawbis;
 import ir.pawbis.client.impl.Render3d;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.MinecraftClient;
@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class WorldRenderMixin {
 	@Inject(method = "renderFog", at = @At("TAIL"))
 	private void polar$clearWater(int pass, float tickDelta, CallbackInfo ci) {
-		if (Polar.modules() == null || !Polar.modules().clearWater.isEnabled()) return;
+		if (Pawbis.modules() == null || !Pawbis.modules().clearWater.isEnabled()) return;
 		MinecraftClient mc = MinecraftClient.getInstance();
 		Entity camera = mc.getCameraEntity();
 		if (mc.world == null || camera == null) return;

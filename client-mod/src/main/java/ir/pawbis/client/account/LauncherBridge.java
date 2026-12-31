@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * Talks to the Polar launcher that started the game (a localhost-only endpoint it opens for this game session).
+ * Talks to the Pawbis launcher that started the game (a localhost-only endpoint it opens for this game session).
  * The address and secret arrive in the POLAR_BRIDGE environment variable; without it (e.g. a dev run) there's no bridge.
  */
 public final class LauncherBridge {
@@ -50,13 +50,13 @@ public final class LauncherBridge {
 	private LauncherBridge() {
 	}
 
-	/** True when the game was started by the Polar launcher. */
+	/** True when the game was started by the Pawbis launcher. */
 	public static boolean available() {
 		return BASE != null;
 	}
 
 	public static CompletableFuture<Accounts> accounts() {
-		if (!available()) return CompletableFuture.failedFuture(new IllegalStateException("Not started from the Polar launcher"));
+		if (!available()) return CompletableFuture.failedFuture(new IllegalStateException("Not started from the Pawbis launcher"));
 		HttpRequest req = HttpRequest.newBuilder(URI.create(BASE + "/accounts"))
 			.timeout(Duration.ofSeconds(5)).header("x-polar-token", SECRET).GET().build();
 		return HTTP.sendAsync(req, HttpResponse.BodyHandlers.ofString()).thenApply(res -> {
@@ -75,7 +75,7 @@ public final class LauncherBridge {
 
 	/** Asks the launcher for a fresh session (it refreshes Microsoft tokens as needed) and marks the account selected. */
 	public static CompletableFuture<Session> session(String uuid) {
-		if (!available()) return CompletableFuture.failedFuture(new IllegalStateException("Not started from the Polar launcher"));
+		if (!available()) return CompletableFuture.failedFuture(new IllegalStateException("Not started from the Pawbis launcher"));
 		JsonObject body = new JsonObject();
 		body.addProperty("uuid", uuid);
 		HttpRequest req = HttpRequest.newBuilder(URI.create(BASE + "/session"))

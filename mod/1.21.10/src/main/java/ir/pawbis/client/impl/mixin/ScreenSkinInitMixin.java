@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Polar's own buttons on the death and disconnected screens (Copy, Remove waypoint, Retry), as real buttons. */
+/** Pawbis's own buttons on the death and disconnected screens (Copy, Remove waypoint, Retry), as real buttons. */
 @Mixin({DeathScreen.class, DisconnectedScreen.class})
 public abstract class ScreenSkinInitMixin extends Screen {
 	@Unique
@@ -44,7 +44,7 @@ public abstract class ScreenSkinInitMixin extends Screen {
 		}
 	}
 
-	/** Some screens only move their buttons when the window resizes: move Polar's with them. */
+	/** Some screens only move their buttons when the window resizes: move Pawbis's with them. */
 	@Inject(method = "repositionElements", at = @At("TAIL"), require = 0)
 	private void polar$moved(CallbackInfo ci) {
 		for (Button b : polar$extras) removeWidget(b);

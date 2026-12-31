@@ -2,7 +2,7 @@ package ir.pawbis.client.impl.mixin;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
-import ir.pawbis.client.Polar;
+import ir.pawbis.client.Pawbis;
 import ir.pawbis.client.hud.HudRenderer;
 import ir.pawbis.client.impl.McGfx;
 import net.minecraft.Util;
@@ -19,7 +19,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.UUID;
 
-/** Polar's HUD (drawn just under chat), the custom crosshair, the vanilla pieces it can hide, and chat for AutoGG. */
+/** Pawbis's HUD (drawn just under chat), the custom crosshair, the vanilla pieces it can hide, and chat for AutoGG. */
 @Mixin(Gui.class)
 public abstract class GuiMixin {
 	@Inject(method = "render", at = @At(value = "INVOKE",
@@ -71,8 +71,8 @@ public abstract class GuiMixin {
 	/** Messages from the server itself (not players), like the game-over lines AutoGG listens for. */
 	@Inject(method = "handleChat", at = @At("HEAD"))
 	private void polar$chat(ChatType type, Component message, UUID sender, CallbackInfo ci) {
-		if (Polar.modules() == null || type == ChatType.GAME_INFO) return;
-		if (type == ChatType.SYSTEM || Util.NIL_UUID.equals(sender)) Polar.onGameMessage(message.getString(), false);
-		else if (type == ChatType.CHAT) Polar.onChatMessage(message.getString());
+		if (Pawbis.modules() == null || type == ChatType.GAME_INFO) return;
+		if (type == ChatType.SYSTEM || Util.NIL_UUID.equals(sender)) Pawbis.onGameMessage(message.getString(), false);
+		else if (type == ChatType.CHAT) Pawbis.onChatMessage(message.getString());
 	}
 }

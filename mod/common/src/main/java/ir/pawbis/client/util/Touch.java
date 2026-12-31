@@ -1,8 +1,8 @@
 package ir.pawbis.client.util;
 
 /**
- * Whether the game is played with touch: started from Polar PE or another PojavLauncher-based Android launcher
- * (they all set pojav.path.minecraft). Polar's screens make small handles bigger for fingers then.
+ * Whether the game is played with touch: started from Pawbis PE or another PojavLauncher-based Android launcher
+ * (they all set pojav.path.minecraft). Pawbis's screens make small handles bigger for fingers then.
  */
 public final class Touch {
 	private static Boolean touch;

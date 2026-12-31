@@ -1,6 +1,6 @@
 package ir.pawbis.client.impl.mixin;
 
-import ir.pawbis.client.Polar;
+import ir.pawbis.client.Pawbis;
 import net.minecraft.client.ClientClockManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Holder;
@@ -16,10 +16,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class ClientClockInstanceMixin {
 	@Inject(method = "getTotalTicks", at = @At("RETURN"), cancellable = true)
 	private void polar$time(Holder<WorldClock> clock, CallbackInfoReturnable<Long> cir) {
-		if (Polar.modules() == null) return;
+		if (Pawbis.modules() == null) return;
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.level == null || mc.level.dimension() != Level.OVERWORLD) return;
-		long fixed = Polar.modules().timeWeather.dayTime();
+		long fixed = Pawbis.modules().timeWeather.dayTime();
 		if (fixed >= 0) cir.setReturnValue(Math.floorDiv(cir.getReturnValue(), 24000L) * 24000L + fixed);
 	}
 }

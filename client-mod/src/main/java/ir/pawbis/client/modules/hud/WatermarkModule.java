@@ -1,6 +1,6 @@
 package ir.pawbis.client.modules.hud;
 
-import ir.pawbis.client.PolarClient;
+import ir.pawbis.client.PawbisClient;
 import ir.pawbis.client.module.HudModule;
 import ir.pawbis.client.setting.BooleanSetting;
 import ir.pawbis.client.setting.ColorSetting;
@@ -13,11 +13,11 @@ public class WatermarkModule extends HudModule {
 	private final BooleanSetting background = add(new BooleanSetting("background", "Background", true));
 
 	public WatermarkModule() {
-		super("watermark", "Watermark", "Polar Client logo in the corner of your screen.", true, 4, 4);
+		super("watermark", "Watermark", "Pawbis Client logo in the corner of your screen.", true, 4, 4);
 	}
 
 	private String label() {
-		return showVersion.on() ? "Polar Client " + PolarClient.version() : "Polar Client";
+		return showVersion.on() ? "Pawbis Client " + PawbisClient.version() : "Pawbis Client";
 	}
 
 	@Override

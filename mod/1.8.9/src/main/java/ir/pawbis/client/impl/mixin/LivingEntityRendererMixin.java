@@ -21,7 +21,7 @@ import java.nio.FloatBuffer;
 import java.util.List;
 
 /**
- * Hit Colour: the red, green, blue and strength of the hurt flash (the first four values the game writes). Polar
+ * Hit Colour: the red, green, blue and strength of the hurt flash (the first four values the game writes). Pawbis
  * auras: drawn where the player stands, before the player's own turning is applied.
  */
 @Mixin(LivingEntityRenderer.class)

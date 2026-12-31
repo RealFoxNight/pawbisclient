@@ -127,7 +127,7 @@ public final class ModuleManager {
 	public final HitColorModule hitColor;
 	public final GlintColorModule glintColor;
 	public final HitboxesModule hitboxes;
-	public final ir.pawbis.client.cosmetics.PolarCosmeticsModule cosmetics;
+	public final ir.pawbis.client.cosmetics.PawbisCosmeticsModule cosmetics;
 	public final HideFarEntitiesModule hideFarEntities;
 	public final XpBottleOptimizerModule xpBottles;
 	public final HealthIndicatorModule healthIndicator;
@@ -196,7 +196,7 @@ public final class ModuleManager {
 		hitColor = add(new HitColorModule());
 		glintColor = add(new GlintColorModule());
 		hitboxes = add(new HitboxesModule());
-		cosmetics = add(new ir.pawbis.client.cosmetics.PolarCosmeticsModule());
+		cosmetics = add(new ir.pawbis.client.cosmetics.PawbisCosmeticsModule());
 		// combat
 		add(new HitIndicatorModule());
 		healthIndicator = add(new HealthIndicatorModule());

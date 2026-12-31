@@ -1,6 +1,6 @@
 package ir.pawbis.client.impl.mixin;
 
-import ir.pawbis.client.Polar;
+import ir.pawbis.client.Pawbis;
 import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class WaterFogEnvironmentMixin {
 	@Inject(method = "setupFog", at = @At("TAIL"))
 	private void polar$clearWater(FogData fog, Camera camera, ClientLevel level, float renderDistance, DeltaTracker deltaTracker, CallbackInfo ci) {
-		if (Polar.modules() == null || !Polar.modules().clearWater.isEnabled()) return;
+		if (Pawbis.modules() == null || !Pawbis.modules().clearWater.isEnabled()) return;
 		fog.environmentalStart = renderDistance * 0.4f;
 		fog.environmentalEnd = renderDistance;
 		fog.skyEnd = renderDistance;

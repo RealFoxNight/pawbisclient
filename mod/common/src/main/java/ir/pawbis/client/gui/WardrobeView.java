@@ -1,6 +1,6 @@
 package ir.pawbis.client.gui;
 
-import ir.pawbis.client.Polar;
+import ir.pawbis.client.Pawbis;
 import ir.pawbis.client.cosmetics.Cosmetics;
 import ir.pawbis.client.cosmetics.Wardrobe;
 import ir.pawbis.client.gfx.Gfx;
@@ -8,7 +8,7 @@ import ir.pawbis.client.gui.ui.Fonts;
 import ir.pawbis.client.gui.ui.Icon;
 import ir.pawbis.client.gui.ui.Theme;
 import ir.pawbis.client.gui.ui.Ui;
-import ir.pawbis.client.social.PolarSocial;
+import ir.pawbis.client.social.PawbisSocial;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -119,13 +119,13 @@ public class WardrobeView extends View {
 			Ui.icon(g, Icon.CHECKROOM, x + 18, y + 20, ACCENT, Fonts.ICON_M);
 			Ui.textMid(g, "Wardrobe", x + 32, y + 20, 0xFFFFFFFF, Fonts.BOLD);
 			if (ir.pawbis.client.account.LauncherBridge.launcher()) {
-				Ui.textMid(g, "Sign in to Polar in the launcher, then start", x + 14, y + 40, MUTED, Fonts.SMALL);
+				Ui.textMid(g, "Sign in to Pawbis in the launcher, then start", x + 14, y + 40, MUTED, Fonts.SMALL);
 				Ui.textMid(g, "the game from it to pick your cosmetics.", x + 14, y + 50, MUTED, Fonts.SMALL);
 			} else if (Cosmetics.signInError() != null) {
-				Ui.textMid(g, "Couldn't sign in to Polar yet.", x + 14, y + 40, MUTED, Fonts.SMALL);
+				Ui.textMid(g, "Couldn't sign in to Pawbis yet.", x + 14, y + 40, MUTED, Fonts.SMALL);
 				Ui.textMid(g, "Trying again in a moment.", x + 14, y + 50, MUTED, Fonts.SMALL);
 			} else {
-				Ui.textMid(g, "Signing in to Polar...", x + 14, y + 40, MUTED, Fonts.SMALL);
+				Ui.textMid(g, "Signing in to Pawbis...", x + 14, y + 40, MUTED, Fonts.SMALL);
 				Ui.textMid(g, "This takes a few seconds.", x + 14, y + 50, MUTED, Fonts.SMALL);
 			}
 			return;
@@ -145,7 +145,7 @@ public class WardrobeView extends View {
 		panel(g, x, y, LW, h);
 		Ui.icon(g, Icon.CHECKROOM, x + 12, y + 13, ACCENT, Fonts.ICON_M);
 		Ui.textMid(g, "Wardrobe", x + 22, y + 13, 0xFFFFFFFF, Fonts.BOLD);
-		int coins = PolarSocial.coins();
+		int coins = PawbisSocial.coins();
 		Ui.icon(g, Icon.TOKEN, x + 12, y + 29, GOLD, Fonts.ICON_S);
 		Ui.textMid(g, coins >= 0 ? coins + " coins" : "Coins: ...", x + 20, y + 29, 0xFFFFE6A8, Fonts.SMALL);
 		Ui.textMid(g, "Outfits", x + 8, y + 46, DIM, Fonts.SMALL);
@@ -189,7 +189,7 @@ public class WardrobeView extends View {
 		// footer: other players' cosmetics
 		float fy = y + h - 30;
 		Ui.textMid(g, "Other players' cosmetics", x + 8, fy + 4, DIM, Fonts.SMALL);
-		ir.pawbis.client.cosmetics.PolarCosmeticsModule cm = Polar.modules().cosmetics;
+		ir.pawbis.client.cosmetics.PawbisCosmeticsModule cm = Pawbis.modules().cosmetics;
 		String mode = cm.othersMode.get();
 		boolean hv = Ui.inside(mx, my, x + 6, fy + 10, LW - 12, 14);
 		Ui.rect(g, x + 6, fy + 10, LW - 12, 14, 4, hv ? 0xE01E3868 : 0xD00C1A38);
@@ -267,9 +267,9 @@ public class WardrobeView extends View {
 			float by = top - scroll + contentH + 4;
 			Ui.rect(g, x + 6, by, RW - 12, 40, 5, 0x22FFD36B);
 			Ui.textMid(g, "Earning coins", x + 12, by + 8, GOLD, Fonts.SMALL);
-			Ui.textMid(g, "You get coins for time played with Polar,", x + 12, by + 19, 0xFFDCEBFF, Fonts.SMALL);
+			Ui.textMid(g, "You get coins for time played with Pawbis,", x + 12, by + 19, 0xFFDCEBFF, Fonts.SMALL);
 			Ui.textMid(g, "and from events. Your balance is kept safe", x + 12, by + 27, 0xFFDCEBFF, Fonts.SMALL);
-			Ui.textMid(g, "on the Polar server.", x + 12, by + 35, 0xFFDCEBFF, Fonts.SMALL);
+			Ui.textMid(g, "on the Pawbis server.", x + 12, by + 35, 0xFFDCEBFF, Fonts.SMALL);
 			contentH += 48;
 		}
 		g.endScissor();
@@ -355,7 +355,7 @@ public class WardrobeView extends View {
 
 	private void tryBar(Gfx g, int mx, int my) {
 		if (trying == null) return;
-		int coins = PolarSocial.coins(), price = Wardrobe.price(trying);
+		int coins = PawbisSocial.coins(), price = Wardrobe.price(trying);
 		float w = RW - 12, x = width - RW, y = height - 12 - 32;
 		Ui.rect(g, x, y, w, 26, 5, 0xF0102040);
 		Ui.ring(g, x, y, w, 26, 5, 0x80FFD36B, 1f);
@@ -380,13 +380,13 @@ public class WardrobeView extends View {
 
 	private void confirm(Gfx g, int mx, int my) {
 		g.fill(0, 0, width, height, 0x88020814);
-		int coins = PolarSocial.coins(), price = Wardrobe.price(trying);
+		int coins = PawbisSocial.coins(), price = Wardrobe.price(trying);
 		float w = 230, h = 84, x = width / 2f - w / 2, y = height / 2f - h / 2;
 		Ui.rect(g, x, y, w, h, 8, 0xFA091328);
 		Ui.ring(g, x, y, w, h, 8, 0x995AD8FF, 1f);
 		Ui.textMid(g, "Buy " + nameOf(trying) + "?", x + 12, y + 14, 0xFFFFFFFF, Fonts.BOLD);
 		Ui.textMid(g, price + " coins. You'll have " + Math.max(0, coins - price) + " left.", x + 12, y + 30, 0xFFFFE6A8, Fonts.SMALL);
-		Ui.textMid(g, "It's yours on every Polar PC.", x + 12, y + 40, MUTED, Fonts.SMALL);
+		Ui.textMid(g, "It's yours on every Pawbis PC.", x + 12, y + 40, MUTED, Fonts.SMALL);
 		final String id = trying, slot = tryingSlot;
 		button(g, "Cancel", x + w - 132, y + h - 24, 56, mx, my, false, () -> confirmBuy = false);
 		button(g, "Buy", x + w - 70, y + h - 24, 58, mx, my, true, () -> {

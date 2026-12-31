@@ -1,6 +1,6 @@
 package ir.pawbis.client.impl.mixin;
 
-import ir.pawbis.client.Polar;
+import ir.pawbis.client.Pawbis;
 import net.minecraft.world.entity.ExperienceOrb;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -12,8 +12,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class ExperienceOrbMixin {
 	@Inject(method = "getIcon", at = @At("RETURN"), cancellable = true)
 	private void polar$mergedIcon(CallbackInfoReturnable<Integer> cir) {
-		if (Polar.modules() == null) return;
-		int icon = Polar.modules().xpBottles.orbIcon(((ExperienceOrb) (Object) this).getId(), cir.getReturnValueI());
+		if (Pawbis.modules() == null) return;
+		int icon = Pawbis.modules().xpBottles.orbIcon(((ExperienceOrb) (Object) this).getId(), cir.getReturnValueI());
 		if (icon != cir.getReturnValueI()) cir.setReturnValue(icon);
 	}
 }

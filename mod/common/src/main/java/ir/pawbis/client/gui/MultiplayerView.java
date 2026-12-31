@@ -15,8 +15,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Polar's server list (replaces Minecraft's Multiplayer screen): saved servers as cards with icon, MOTD, players and
- * ping, LAN worlds below, Polar buttons, and the account card for switching accounts before joining.
+ * Pawbis's server list (replaces Minecraft's Multiplayer screen): saved servers as cards with icon, MOTD, players and
+ * ping, LAN worlds below, Pawbis buttons, and the account card for switching accounts before joining.
  */
 public class MultiplayerView extends View {
 	private static final float HEADER_H = 46, FOOTER_H = 40, CARD_H = 38, LAN_H = 30, GAP = 4, BTN_H = 22;
@@ -72,7 +72,7 @@ public class MultiplayerView extends View {
 			if (e.address().equals(keepIp)) selected = e;
 		}
 		account = new AccountCard(Arrays.asList(
-			new AccountCard.Shortcut(Icon.MODS, "Polar Mods", () -> p().open(new PolarMenuView(p().currentScreen()))),
+			new AccountCard.Shortcut(Icon.MODS, "Pawbis Mods", () -> p().open(new PawbisMenuView(p().currentScreen()))),
 			new AccountCard.Shortcut(Icon.BRUSH, "Skin layers", () -> p().openSkinOptions(p().currentScreen()))),
 			this::refreshAll);
 		buttons.clear();

@@ -5,7 +5,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
 import net.minecraft.resources.Identifier;
 
-/** Smooth TTF fonts shipped in assets/polarclient/font (Poppins for text, Material Symbols for icons). */
+/** Smooth TTF fonts shipped in assets/pawbisclient/font (Poppins for text, Material Symbols for icons). */
 public final class Fonts {
 	private Fonts() {
 	}
@@ -22,7 +22,7 @@ public final class Fonts {
 	public static final FontDescription ICON_L = res("icon_l");
 
 	private static FontDescription res(String id) {
-		return new FontDescription.Resource(Identifier.fromNamespaceAndPath("polarclient", id));
+		return new FontDescription.Resource(Identifier.fromNamespaceAndPath("pawbisclient", id));
 	}
 
 	public static Component text(String s, FontDescription font) {

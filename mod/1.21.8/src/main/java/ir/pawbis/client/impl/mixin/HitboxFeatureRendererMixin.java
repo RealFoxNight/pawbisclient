@@ -2,7 +2,7 @@ package ir.pawbis.client.impl.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import ir.pawbis.client.Polar;
+import ir.pawbis.client.Pawbis;
 import net.minecraft.client.renderer.ShapeRenderer;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.world.phys.Vec3;
@@ -17,8 +17,8 @@ public abstract class HitboxFeatureRendererMixin {
 
 	@Redirect(method = "renderHitbox", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ShapeRenderer;renderLineBox(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;DDDDDDFFFF)V"))
 	private static void polar$boxColor(PoseStack pose, VertexConsumer buffer, double x0, double y0, double z0, double x1, double y1, double z1, float r, float g, float b, float a) {
-		if (r == 1f && g == 1f && b == 1f && Polar.modules() != null && Polar.modules().hitboxes.isEnabled()) {
-			int c = Polar.modules().hitboxes.boxColor(-1);
+		if (r == 1f && g == 1f && b == 1f && Pawbis.modules() != null && Pawbis.modules().hitboxes.isEnabled()) {
+			int c = Pawbis.modules().hitboxes.boxColor(-1);
 			r = (c >> 16 & 255) / 255f;
 			g = (c >> 8 & 255) / 255f;
 			b = (c & 255) / 255f;
@@ -29,7 +29,7 @@ public abstract class HitboxFeatureRendererMixin {
 
 	@Redirect(method = "renderHitboxesAndViewVector", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ShapeRenderer;renderVector(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;Lorg/joml/Vector3f;Lnet/minecraft/world/phys/Vec3;I)V"))
 	private static void polar$lookLine(PoseStack pose, VertexConsumer buffer, Vector3f from, Vec3 direction, int color) {
-		if (color == LOOK_BLUE && Polar.modules() != null && Polar.modules().hitboxes.hidesLook()) return;
+		if (color == LOOK_BLUE && Pawbis.modules() != null && Pawbis.modules().hitboxes.hidesLook()) return;
 		ShapeRenderer.renderVector(pose, buffer, from, direction, color);
 	}
 }

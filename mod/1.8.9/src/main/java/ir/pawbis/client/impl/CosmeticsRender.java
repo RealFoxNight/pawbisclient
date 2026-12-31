@@ -12,22 +12,22 @@ import org.lwjgl.opengl.GL11;
 
 import java.util.List;
 
-/** Draws Polar cosmetics (quads made by {@link ir.pawbis.client.cosmetics.Cosmetics}) with the 1.8.9 renderer. */
+/** Draws Pawbis cosmetics (quads made by {@link ir.pawbis.client.cosmetics.Cosmetics}) with the 1.8.9 renderer. */
 public final class CosmeticsRender {
-	/** The Polar badge: a snowflake from the game's own unicode font, in Polar ice blue. */
+	/** The Pawbis badge: a snowflake from the game's own unicode font, in Pawbis ice blue. */
 	public static final String BADGE = "§b❄§r ";
 
 	private CosmeticsRender() {
 	}
 
-	/** The player's picked Polar name tags as coloured text to put after their name ("" for none). */
+	/** The player's picked Pawbis name tags as coloured text to put after their name ("" for none). */
 	public static String tags(java.util.UUID uuid) {
 		java.util.List<String> tags = ir.pawbis.client.cosmetics.Cosmetics.tags(uuid);
 		if (tags.isEmpty()) return "";
 		StringBuilder out = new StringBuilder();
 		long now = System.currentTimeMillis();
 		for (String id : tags) {
-			ir.pawbis.client.cosmetics.PolarTags.Def def = ir.pawbis.client.cosmetics.PolarTags.get(id);
+			ir.pawbis.client.cosmetics.PawbisTags.Def def = ir.pawbis.client.cosmetics.PawbisTags.get(id);
 			if (def != null) out.append(' ').append(def.legacyText(now, uuid.hashCode()));
 		}
 		return out.toString();

@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** The Polar badge in front of the name tags of players on Polar, and Health Indicator's health after them. */
+/** The Pawbis badge in front of the name tags of players on Pawbis, and Health Indicator's health after them. */
 @Mixin(EntityRenderer.class)
 public abstract class EntityRendererMixin {
 	@Inject(method = "getNameTag", at = @At("RETURN"), cancellable = true)

@@ -1,6 +1,6 @@
 package ir.pawbis.client.impl.mixin;
 
-import ir.pawbis.client.Polar;
+import ir.pawbis.client.Pawbis;
 import ir.pawbis.client.modules.FreelookModule;
 import net.minecraft.client.Camera;
 import org.spongepowered.asm.mixin.Mixin;
@@ -12,13 +12,13 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 public abstract class CameraMixin {
 	@ModifyVariable(method = "setRotation", at = @At("HEAD"), argsOnly = true, ordinal = 0)
 	private float polar$freelookYaw(float yRot) {
-		FreelookModule f = Polar.modules() == null ? null : Polar.modules().freelook;
+		FreelookModule f = Pawbis.modules() == null ? null : Pawbis.modules().freelook;
 		return f != null && f.isActive() ? f.yaw() : yRot;
 	}
 
 	@ModifyVariable(method = "setRotation", at = @At("HEAD"), argsOnly = true, ordinal = 1)
 	private float polar$freelookPitch(float xRot) {
-		FreelookModule f = Polar.modules() == null ? null : Polar.modules().freelook;
+		FreelookModule f = Pawbis.modules() == null ? null : Pawbis.modules().freelook;
 		return f != null && f.isActive() ? f.pitch() : xRot;
 	}
 }

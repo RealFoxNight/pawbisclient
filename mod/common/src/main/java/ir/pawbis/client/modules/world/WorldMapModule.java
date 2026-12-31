@@ -3,7 +3,7 @@ package ir.pawbis.client.modules.world;
 import ir.pawbis.client.gui.WorldMapView;
 import ir.pawbis.client.module.Category;
 import ir.pawbis.client.module.Module;
-import ir.pawbis.client.platform.PolarKey;
+import ir.pawbis.client.platform.PawbisKey;
 import ir.pawbis.client.setting.BooleanSetting;
 
 /** A map of everywhere you've been (press M), built from the chunks the game showed you. */
@@ -17,7 +17,7 @@ public class WorldMapModule extends Module {
 
 	@Override
 	public void tick() {
-		while (p().consumePolarKey(PolarKey.WORLD_MAP)) {
+		while (p().consumePawbisKey(PawbisKey.WORLD_MAP)) {
 			if (isEnabled() && p().inWorld() && !p().screenOpen()) p().open(new WorldMapView(null));
 		}
 	}

@@ -2,7 +2,7 @@ package ir.pawbis.client.impl.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Matrix4f;
-import ir.pawbis.client.Polar;
+import ir.pawbis.client.Pawbis;
 import ir.pawbis.client.impl.Render3d;
 import ir.pawbis.client.modules.perf.XpBottleOptimizerModule;
 import net.minecraft.client.Camera;
@@ -32,11 +32,11 @@ public abstract class LevelRendererMixin {
 
 	@Inject(method = "levelEvent", at = @At("HEAD"))
 	private void polar$splashStart(Player player, int type, BlockPos pos, int data, CallbackInfo ci) {
-		if (Polar.modules() != null) Polar.modules().xpBottles.splashStart(type == 2002 && (data & 0xFFFFFF) == XpBottleOptimizerModule.XP_SPLASH_COLOR);
+		if (Pawbis.modules() != null) Pawbis.modules().xpBottles.splashStart(type == 2002 && (data & 0xFFFFFF) == XpBottleOptimizerModule.XP_SPLASH_COLOR);
 	}
 
 	@Inject(method = "levelEvent", at = @At("RETURN"))
 	private void polar$splashEnd(Player player, int type, BlockPos pos, int data, CallbackInfo ci) {
-		if (Polar.modules() != null) Polar.modules().xpBottles.splashEnd();
+		if (Pawbis.modules() != null) Pawbis.modules().xpBottles.splashEnd();
 	}
 }

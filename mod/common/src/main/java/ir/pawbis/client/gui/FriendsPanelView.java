@@ -8,7 +8,7 @@ import ir.pawbis.client.gui.ui.Icon;
 import ir.pawbis.client.gui.ui.TextField;
 import ir.pawbis.client.gui.ui.Theme;
 import ir.pawbis.client.gui.ui.Ui;
-import ir.pawbis.client.social.PolarSocial;
+import ir.pawbis.client.social.PawbisSocial;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -17,7 +17,7 @@ import java.util.UUID;
 
 /**
  * Friends, messages and your party, docked on the right so the game stays in view (press O). Everything comes from the
- * Polar server through the launcher; nothing here decides who is online or who is friends with whom.
+ * Pawbis server through the launcher; nothing here decides who is online or who is friends with whom.
  */
 public class FriendsPanelView extends View {
 	private static final float W = 172;
@@ -55,8 +55,8 @@ public class FriendsPanelView extends View {
 		super(parent);
 		this.tab = tab;
 		for (TextField f : new TextField[] {search, dm, partyChat}) f.setTextColor(0xFFFFFFFF);
-		PolarSocial.panelOpen = true;
-		PolarSocial.refreshSoon();
+		PawbisSocial.panelOpen = true;
+		PawbisSocial.refreshSoon();
 	}
 
 	/** Opens straight on a conversation. */
@@ -78,8 +78,8 @@ public class FriendsPanelView extends View {
 
 	@Override
 	public void removed() {
-		PolarSocial.panelOpen = false;
-		PolarSocial.openThread = null;
+		PawbisSocial.panelOpen = false;
+		PawbisSocial.openThread = null;
 	}
 
 	@Override
@@ -107,7 +107,7 @@ public class FriendsPanelView extends View {
 		Ui.ring(g, x, y, W, h, 7, 0x479CC9FF, 1f);
 		if (!ir.pawbis.client.account.LauncherBridge.available()) {
 			Ui.icon(g, Icon.GROUPS, x + W / 2, y + h / 2 - 16, MUTED, Fonts.ICON_L);
-			Ui.textCentered(g, "Start the game from the Polar launcher", x + W / 2, y + h / 2 + 4, 0xFFFFFFFF, Fonts.SMALL);
+			Ui.textCentered(g, "Start the game from the Pawbis launcher", x + W / 2, y + h / 2 + 4, 0xFFFFFFFF, Fonts.SMALL);
 			Ui.textCentered(g, "to see your friends here.", x + W / 2, y + h / 2 + 14, MUTED, Fonts.SMALL);
 			return;
 		}
@@ -123,12 +123,12 @@ public class FriendsPanelView extends View {
 		UUID me = p().userId();
 		g.playerHead(me != null ? me : headId(null, p().userName()), p().userName(), x + 9, y + 9, 20);
 		Ui.textMid(g, Fonts.ellipsize(p().userName(), Fonts.BOLD, (int) (W - 70)), x + 35, y + 15, 0xFFFFFFFF, Fonts.BOLD);
-		String st = PolarSocial.myStatus();
+		String st = PawbisSocial.myStatus();
 		int si = indexOf(st);
 		boolean hv = Ui.inside(mx, my, x + 33, y + 21, W - 60, 11);
 		Ui.circle(g, x + 38, y + 26.5f, 2.5f, statusColor(st));
 		Ui.textMid(g, STATUS_NAMES[si] + (hv ? "  (change)" : ""), x + 44, y + 26.5f, hv ? 0xFFFFFFFF : MUTED, Fonts.SMALL);
-		hits.add(new Hit(x + 33, y + 21, W - 60, 11, () -> PolarSocial.setStatus(STATUSES[(si + 1) % STATUSES.length])));
+		hits.add(new Hit(x + 33, y + 21, W - 60, 11, () -> PawbisSocial.setStatus(STATUSES[(si + 1) % STATUSES.length])));
 		boolean ch = Ui.inside(mx, my, x + W - 22, y + 8, 14, 14);
 		Ui.icon(g, Icon.CLOSE, x + W - 15, y + 15, ch ? 0xFFFFFFFF : MUTED, Fonts.ICON_S);
 		hits.add(new Hit(x + W - 22, y + 8, 14, 14, this::onClose));
@@ -162,9 +162,9 @@ public class FriendsPanelView extends View {
 	}
 
 	private void tabs(Gfx g, float x, float y, int mx, int my) {
-		PolarSocial.Party party = PolarSocial.party();
+		PawbisSocial.Party party = PawbisSocial.party();
 		String[] names = {"Friends", "Messages", "Party"};
-		int[] counts = {PolarSocial.onlineFriends(), PolarSocial.unreadTotal(), party == null ? PolarSocial.partyInvites().size() : party.members.size()};
+		int[] counts = {PawbisSocial.onlineFriends(), PawbisSocial.unreadTotal(), party == null ? PawbisSocial.partyInvites().size() : party.members.size()};
 		float tw = (W - 12) / 3f;
 		for (int i = 0; i < 3; i++) {
 			final int t = i;
@@ -227,10 +227,10 @@ public class FriendsPanelView extends View {
 		g.scissor(Math.round(x), Math.round(y0), Math.round(x + W), Math.round(bottom));
 		float y = y0 - scroll;
 		boolean inside = my >= y0 && my < bottom;
-		List<PolarSocial.Request> in = PolarSocial.incoming();
+		List<PawbisSocial.Request> in = PawbisSocial.incoming();
 		if (!in.isEmpty()) {
 			y = groupTitle(g, "Friend requests", x, y);
-			for (final PolarSocial.Request r : in) {
+			for (final PawbisSocial.Request r : in) {
 				g.playerHead(headId(r.uuid, r.name), r.name, x + 9, y + 3, 11);
 				Ui.textMid(g, Fonts.ellipsize(r.name, Fonts.BODY, 70), x + 25, y + 8.5f, 0xFFFFFFFF, Fonts.BODY);
 				if (inside) {
@@ -240,9 +240,9 @@ public class FriendsPanelView extends View {
 				y += 18;
 			}
 		}
-		List<PolarSocial.Friend> here = new ArrayList<PolarSocial.Friend>(), online = new ArrayList<PolarSocial.Friend>(), offline = new ArrayList<PolarSocial.Friend>();
+		List<PawbisSocial.Friend> here = new ArrayList<PawbisSocial.Friend>(), online = new ArrayList<PawbisSocial.Friend>(), offline = new ArrayList<PawbisSocial.Friend>();
 		String mine = myServer();
-		for (PolarSocial.Friend f : PolarSocial.friends()) {
+		for (PawbisSocial.Friend f : PawbisSocial.friends()) {
 			if (!q.isEmpty() && !f.name.toLowerCase(Locale.ROOT).contains(q)) continue;
 			if (!f.online) offline.add(f);
 			else if (mine != null && f.server != null && f.server.equalsIgnoreCase(mine)) here.add(f);
@@ -250,11 +250,11 @@ public class FriendsPanelView extends View {
 		}
 		if (!here.isEmpty()) {
 			y = groupTitle(g, "Here with you", x, y);
-			for (PolarSocial.Friend f : here) y = friendRow(g, f, x, y, mx, my, inside, true);
+			for (PawbisSocial.Friend f : here) y = friendRow(g, f, x, y, mx, my, inside, true);
 		}
 		if (!online.isEmpty()) {
 			y = groupTitle(g, "Online", x, y);
-			for (PolarSocial.Friend f : online) y = friendRow(g, f, x, y, mx, my, inside, false);
+			for (PawbisSocial.Friend f : online) y = friendRow(g, f, x, y, mx, my, inside, false);
 		}
 		if (!offline.isEmpty()) {
 			boolean open = offlineOpen || !q.isEmpty();
@@ -262,18 +262,18 @@ public class FriendsPanelView extends View {
 			Ui.textMid(g, "Offline (" + offline.size() + ")", x + 18, y + 5, DIM, Fonts.SMALL);
 			if (inside) hits.add(new Hit(x + 4, y, W - 8, 11, () -> offlineOpen = !offlineOpen));
 			y += 12;
-			if (open) for (PolarSocial.Friend f : offline) y = friendRow(g, f, x, y, mx, my, inside, false);
+			if (open) for (PawbisSocial.Friend f : offline) y = friendRow(g, f, x, y, mx, my, inside, false);
 		}
-		if (PolarSocial.friends().isEmpty() && in.isEmpty()) {
-			Ui.textCentered(g, PolarSocial.friendsKnown() ? "No friends yet" : "Loading friends...", x + W / 2, y + 14, 0xFFFFFFFF, Fonts.BODY);
-			if (PolarSocial.friendsKnown()) Ui.textCentered(g, "Type a name above and press Enter.", x + W / 2, y + 26, MUTED, Fonts.SMALL);
+		if (PawbisSocial.friends().isEmpty() && in.isEmpty()) {
+			Ui.textCentered(g, PawbisSocial.friendsKnown() ? "No friends yet" : "Loading friends...", x + W / 2, y + 14, 0xFFFFFFFF, Fonts.BODY);
+			if (PawbisSocial.friendsKnown()) Ui.textCentered(g, "Type a name above and press Enter.", x + W / 2, y + 26, MUTED, Fonts.SMALL);
 			y += 34;
 		} else if (!q.isEmpty() && here.isEmpty() && online.isEmpty() && offline.isEmpty()) {
 			Ui.textCentered(g, "Press Enter to add " + search.value().trim(), x + W / 2, y + 12, MUTED, Fonts.SMALL);
 			y += 24;
 		}
-		for (PolarSocial.Request r : PolarSocial.outgoing()) {
-			if (r == PolarSocial.outgoing().get(0)) y = groupTitle(g, "Waiting for them", x, y);
+		for (PawbisSocial.Request r : PawbisSocial.outgoing()) {
+			if (r == PawbisSocial.outgoing().get(0)) y = groupTitle(g, "Waiting for them", x, y);
 			Ui.textMid(g, r.name, x + 12, y + 6, MUTED, Fonts.SMALL);
 			final String u = r.uuid;
 			if (inside) smallButton(g, null, "Cancel", x + W - 44, y, 36, mx, my, MUTED, () -> act("remove", u));
@@ -283,7 +283,7 @@ public class FriendsPanelView extends View {
 		clampScroll(y + scroll - y0, bottom - y0);
 	}
 
-	private float friendRow(Gfx g, final PolarSocial.Friend f, float x, float y, int mx, int my, boolean inside, boolean hereWithYou) {
+	private float friendRow(Gfx g, final PawbisSocial.Friend f, float x, float y, int mx, int my, boolean inside, boolean hereWithYou) {
 		float h = 20;
 		boolean hv = inside && Ui.inside(mx, my, x + 4, y, W - 8, h);
 		if (hv) Ui.rect(g, x + 4, y, W - 8, h, 4, 0x22FFFFFF);
@@ -340,7 +340,7 @@ public class FriendsPanelView extends View {
 		JsonObject b = new JsonObject();
 		b.addProperty("uuid", uuid);
 		if ("invite".equals(action) && myServer() != null) b.addProperty("server", myServer());
-		PolarSocial.friendAction(action, b);
+		PawbisSocial.friendAction(action, b);
 	}
 
 	private void clampScroll(float contentH, float viewH) {
@@ -353,15 +353,15 @@ public class FriendsPanelView extends View {
 		tab = 1;
 		thread = uuid;
 		threadName = name;
-		PolarSocial.openThread = uuid;
-		PolarSocial.loadThread(uuid, null);
+		PawbisSocial.openThread = uuid;
+		PawbisSocial.loadThread(uuid, null);
 		dm.setValue("");
 		dm.setFocused(true);
 	}
 
 	private void closeThread() {
 		thread = null;
-		PolarSocial.openThread = null;
+		PawbisSocial.openThread = null;
 		dm.setFocused(false);
 	}
 
@@ -370,12 +370,12 @@ public class FriendsPanelView extends View {
 			threadView(g, x, top, bottom, mx, my);
 			return;
 		}
-		List<PolarSocial.Friend> list = new ArrayList<PolarSocial.Friend>(PolarSocial.friends());
+		List<PawbisSocial.Friend> list = new ArrayList<PawbisSocial.Friend>(PawbisSocial.friends());
 		java.util.Collections.sort(list, (a, b) -> a.unread != b.unread ? b.unread - a.unread : Boolean.compare(b.online, a.online));
 		g.scissor(Math.round(x), Math.round(top), Math.round(x + W), Math.round(bottom));
 		float y = top - scroll;
 		boolean inside = my >= top && my < bottom;
-		for (final PolarSocial.Friend f : list) {
+		for (final PawbisSocial.Friend f : list) {
 			boolean hv = inside && Ui.inside(mx, my, x + 4, y, W - 8, 18);
 			if (hv) Ui.rect(g, x + 4, y, W - 8, 18, 4, 0x22FFFFFF);
 			g.playerHead(headId(f.uuid, f.name), f.name, x + 9, y + 3, 12);
@@ -404,7 +404,7 @@ public class FriendsPanelView extends View {
 		hits.add(new Hit(x + 4, top - 2, W - 8, 14, this::closeThread));
 		float listTop = top + 14, inputY = bottom - 14;
 		field(g, dm, "Message " + threadName, x + 6, inputY, W - 12);
-		List<PolarSocial.Message> msgs = PolarSocial.thread(thread);
+		List<PawbisSocial.Message> msgs = PawbisSocial.thread(thread);
 		g.scissor(Math.round(x), Math.round(listTop), Math.round(x + W), Math.round(inputY - 4));
 		if (msgs == null) {
 			Ui.textCentered(g, "Loading...", x + W / 2, listTop + 20, MUTED, Fonts.SMALL);
@@ -413,9 +413,9 @@ public class FriendsPanelView extends View {
 			Ui.textCentered(g, "Messages work on any server.", x + W / 2, listTop + 31, DIM, Fonts.SMALL);
 		} else {
 			// newest at the bottom, just above the box (and above "... is typing")
-			float y = inputY - 6 + scroll - (PolarSocial.isTyping(thread) ? 10 : 0);
+			float y = inputY - 6 + scroll - (PawbisSocial.isTyping(thread) ? 10 : 0);
 			for (int i = msgs.size() - 1; i >= 0 && y > listTop - 40; i--) {
-				PolarSocial.Message m = msgs.get(i);
+				PawbisSocial.Message m = msgs.get(i);
 				List<String> lines = wrap(m.text, Fonts.SMALL, 104);
 				float bw = 0;
 				for (String l : lines) bw = Math.max(bw, Fonts.width(l, Fonts.SMALL));
@@ -429,7 +429,7 @@ public class FriendsPanelView extends View {
 			}
 		}
 		g.endScissor();
-		if (PolarSocial.isTyping(thread)) {
+		if (PawbisSocial.isTyping(thread)) {
 			// "Frosty is typing" with three dots taking turns
 			String t = Fonts.ellipsize(threadName, Fonts.SMALL, (int) (W - 70)) + " is typing";
 			float tx = x + 9, ty = inputY - 8;
@@ -473,25 +473,25 @@ public class FriendsPanelView extends View {
 	// ------------------------------------------------------------------ party
 
 	private void partyTab(Gfx g, float x, float top, float bottom, int mx, int my) {
-		PolarSocial.Party party = PolarSocial.party();
+		PawbisSocial.Party party = PawbisSocial.party();
 		float chatY = bottom - 14;
 		float listBottom = party != null ? chatY - 4 : bottom;
 		g.scissor(Math.round(x), Math.round(top), Math.round(x + W), Math.round(listBottom));
 		float y = top - scroll;
 		boolean inside = my >= top && my < listBottom;
-		for (final PolarSocial.PartyInvite inv : PolarSocial.partyInvites()) {
+		for (final PawbisSocial.PartyInvite inv : PawbisSocial.partyInvites()) {
 			Ui.rect(g, x + 6, y, W - 12, 30, 5, 0x30FFD36B);
 			Ui.textMid(g, Fonts.ellipsize(inv.from + " invited you", Fonts.BODY, (int) (W - 24)), x + 12, y + 8, 0xFFFFE6A8, Fonts.BODY);
 			if (inside) {
 				smallButton(g, null, "Join party", x + 12, y + 15, 60, mx, my, GOLD, () -> {
 					JsonObject b = new JsonObject();
 					b.addProperty("party", inv.party);
-					PolarSocial.partyAction("join", b);
+					PawbisSocial.partyAction("join", b);
 				});
 				smallButton(g, null, "No thanks", x + 76, y + 15, 56, mx, my, MUTED, () -> {
 					JsonObject b = new JsonObject();
 					b.addProperty("party", inv.party);
-					PolarSocial.partyAction("decline", b);
+					PawbisSocial.partyAction("decline", b);
 				});
 			}
 			y += 35;
@@ -508,7 +508,7 @@ public class FriendsPanelView extends View {
 			Ui.textMid(g, "Party", x + 9, y + 6, 0xFFFFFFFF, Fonts.BOLD);
 			Ui.textRight(g, party.members.size() + " of 8", x + W - 10, y + 6, MUTED, Fonts.SMALL);
 			y += 14;
-			for (final PolarSocial.Member m : party.members) {
+			for (final PawbisSocial.Member m : party.members) {
 				boolean hv = inside && Ui.inside(mx, my, x + 4, y, W - 8, 18);
 				if (hv) Ui.rect(g, x + 4, y, W - 8, 18, 4, 0x22FFFFFF);
 				g.playerHead(headId(m.uuid, m.name), m.name, x + 9, y + 3, 12);
@@ -522,12 +522,12 @@ public class FriendsPanelView extends View {
 					smallButton(g, null, "Kick", x + W - 38, y + 3, 30, mx, my, BAD, () -> {
 						JsonObject b = new JsonObject();
 						b.addProperty("uuid", m.uuid);
-						PolarSocial.partyAction("kick", b);
+						PawbisSocial.partyAction("kick", b);
 					});
 				}
 				y += 19;
 			}
-			for (PolarSocial.Request r : party.pending) {
+			for (PawbisSocial.Request r : party.pending) {
 				Ui.textMid(g, r.name, x + 26, y + 6, DIM, Fonts.SMALL);
 				Ui.textRight(g, "Invited", x + W - 10, y + 6, DIM, Fonts.SMALL);
 				y += 13;
@@ -541,13 +541,13 @@ public class FriendsPanelView extends View {
 				if (inside) hits.add(new Hit(x + 6, y, W - 12, 16, () -> {
 					JsonObject b = new JsonObject();
 					b.addProperty("server", server);
-					PolarSocial.partyAction("warp", b);
+					PawbisSocial.partyAction("warp", b);
 				}));
 				y += 20;
 			}
 			if (inside) {
 				if (leader) smallButton(g, null, inviteOpen ? "Done inviting" : "Invite friends", x + 6, y, (W - 16) / 2, mx, my, ACCENT, () -> inviteOpen = !inviteOpen);
-				smallButton(g, null, "Leave party", leader ? x + 10 + (W - 16) / 2 : x + 6, y, leader ? (W - 16) / 2 : W - 12, mx, my, BAD, () -> PolarSocial.partyAction("leave", null));
+				smallButton(g, null, "Leave party", leader ? x + 10 + (W - 16) / 2 : x + 6, y, leader ? (W - 16) / 2 : W - 12, mx, my, BAD, () -> PawbisSocial.partyAction("leave", null));
 			}
 			y += 18;
 			if (inviteOpen && leader) y = inviteList(g, x, y, mx, my, inside, party);
@@ -557,14 +557,14 @@ public class FriendsPanelView extends View {
 		if (party != null) field(g, partyChat, "Message the party", x + 6, chatY, W - 12);
 	}
 
-	private float inviteList(Gfx g, float x, float y, int mx, int my, boolean inside, PolarSocial.Party party) {
+	private float inviteList(Gfx g, float x, float y, int mx, int my, boolean inside, PawbisSocial.Party party) {
 		int shown = 0;
-		for (final PolarSocial.Friend f : PolarSocial.friends()) {
+		for (final PawbisSocial.Friend f : PawbisSocial.friends()) {
 			if (!f.online) continue;
 			if (party != null) {
 				boolean in = false;
-				for (PolarSocial.Member m : party.members) if (m.uuid.equalsIgnoreCase(f.uuid)) in = true;
-				for (PolarSocial.Request r : party.pending) if (r.uuid.equalsIgnoreCase(f.uuid)) in = true;
+				for (PawbisSocial.Member m : party.members) if (m.uuid.equalsIgnoreCase(f.uuid)) in = true;
+				for (PawbisSocial.Request r : party.pending) if (r.uuid.equalsIgnoreCase(f.uuid)) in = true;
 				if (in) continue;
 			}
 			g.playerHead(headId(f.uuid, f.name), f.name, x + 9, y + 3, 12);
@@ -572,7 +572,7 @@ public class FriendsPanelView extends View {
 			if (inside) smallButton(g, null, "Invite", x + W - 44, y + 3, 36, mx, my, GOOD, () -> {
 				JsonObject b = new JsonObject();
 				b.addProperty("uuid", f.uuid);
-				PolarSocial.partyAction("invite", b);
+				PawbisSocial.partyAction("invite", b);
 			});
 			y += 19;
 			shown++;
@@ -589,7 +589,7 @@ public class FriendsPanelView extends View {
 	private TextField active() {
 		if (tab == 0) return search;
 		if (tab == 1 && thread != null) return dm;
-		if (tab == 2 && PolarSocial.party() != null) return partyChat;
+		if (tab == 2 && PawbisSocial.party() != null) return partyChat;
 		return null;
 	}
 
@@ -651,7 +651,7 @@ public class FriendsPanelView extends View {
 		TextField f = active();
 		if (f != null && !f.focused() && c != ' ' && tab == 0) f.setFocused(true);
 		boolean used = f != null && f.focused() && f.charTyped(c);
-		if (used && f == dm && thread != null) PolarSocial.typing(thread); // "you're typing", at most every 3 s
+		if (used && f == dm && thread != null) PawbisSocial.typing(thread); // "you're typing", at most every 3 s
 		return used;
 	}
 
@@ -659,17 +659,17 @@ public class FriendsPanelView extends View {
 		String text = f.value().trim();
 		if (text.isEmpty()) return;
 		if (f == search) {
-			for (PolarSocial.Friend fr : PolarSocial.friends()) if (fr.name.equalsIgnoreCase(text)) return;
+			for (PawbisSocial.Friend fr : PawbisSocial.friends()) if (fr.name.equalsIgnoreCase(text)) return;
 			JsonObject b = new JsonObject();
 			b.addProperty("name", text);
-			PolarSocial.friendAction("add", b);
+			PawbisSocial.friendAction("add", b);
 			search.setValue("");
 		} else if (f == dm && thread != null) {
-			PolarSocial.sendMessage(thread, text);
+			PawbisSocial.sendMessage(thread, text);
 			dm.setValue("");
 			scroll = 0;
 		} else if (f == partyChat) {
-			PolarSocial.partyChat(text);
+			PawbisSocial.partyChat(text);
 			partyChat.setValue("");
 		}
 	}

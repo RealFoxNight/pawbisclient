@@ -2,7 +2,7 @@ package ir.pawbis.client.modules.world;
 
 import ir.pawbis.client.module.Category;
 import ir.pawbis.client.module.Module;
-import ir.pawbis.client.platform.PolarKey;
+import ir.pawbis.client.platform.PawbisKey;
 import ir.pawbis.client.setting.BooleanSetting;
 import ir.pawbis.client.setting.ModeSetting;
 import ir.pawbis.client.setting.TextSetting;
@@ -22,7 +22,7 @@ public class CopyCoordsModule extends Module {
 
 	@Override
 	public void tick() {
-		while (p().consumePolarKey(PolarKey.COPY_COORDS)) {
+		while (p().consumePawbisKey(PawbisKey.COPY_COORDS)) {
 			if (isEnabled() && p().hasPlayer()) run();
 		}
 	}

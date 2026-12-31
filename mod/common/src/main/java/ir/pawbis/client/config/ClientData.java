@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
-/** Favourite mods and saved mod profiles, kept in polarclient.json next to the module settings. */
+/** Favourite mods and saved mod profiles, kept in pawbisclient.json next to the module settings. */
 public final class ClientData {
 	/** A saved setup: which mods are on, their settings and the HUD layout. */
 	public static final class Profile {

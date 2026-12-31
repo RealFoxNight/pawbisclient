@@ -11,7 +11,7 @@ import ir.pawbis.client.platform.GameKey;
 import ir.pawbis.client.platform.ItemKind;
 import ir.pawbis.client.platform.ItemView;
 import ir.pawbis.client.platform.Platform;
-import ir.pawbis.client.platform.PolarKey;
+import ir.pawbis.client.platform.PawbisKey;
 import ir.pawbis.client.platform.ServerBackend;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.Screen;
@@ -48,7 +48,7 @@ import java.util.UUID;
 import net.minecraft.client.resource.ResourcePackLoader;
 import org.lwjgl.opengl.Display;
 
-/** The game, as Polar's shared code sees it, on Minecraft 1.8.9. */
+/** The game, as Pawbis's shared code sees it, on Minecraft 1.8.9. */
 public final class McPlatform extends Platform {
 	private final Map<ItemKind, ItemView> kindIcons = new EnumMap<ItemKind, ItemView>(ItemKind.class);
 
@@ -159,7 +159,7 @@ public final class McPlatform extends Platform {
 
 	@Override
 	public void openMultiplayer(Object parent) {
-		// Polar's list replaces the vanilla one (MinecraftClientMixin) when it's turned on in Polar Settings
+		// Pawbis's list replaces the vanilla one (MinecraftClientMixin) when it's turned on in Pawbis Settings
 		mc().setScreen(new MultiplayerScreen((Screen) parent));
 	}
 
@@ -429,12 +429,12 @@ public final class McPlatform extends Platform {
 	}
 
 	@Override
-	public boolean polarKeyDown(PolarKey key) {
+	public boolean polarKeyDown(PawbisKey key) {
 		return Keys.get(key).isPressed();
 	}
 
 	@Override
-	public boolean consumePolarKey(PolarKey key) {
+	public boolean consumePawbisKey(PawbisKey key) {
 		return Keys.get(key).wasPressed();
 	}
 
@@ -811,7 +811,7 @@ public final class McPlatform extends Platform {
 		MapReader.destroy(texture);
 	}
 
-	// ---- Polar cosmetics and friends
+	// ---- Pawbis cosmetics and friends
 
 	@Override
 	public List<UUID> worldPlayerIds() {
@@ -858,7 +858,7 @@ public final class McPlatform extends Platform {
 	}
 
 	@Override
-	public String polarKeyName(PolarKey key) {
+	public String polarKeyName(PawbisKey key) {
 		int code = Keys.get(key).getCode();
 		return code == 0 ? null : net.minecraft.client.option.GameOptions.getFormattedNameForKeyCode(code);
 	}

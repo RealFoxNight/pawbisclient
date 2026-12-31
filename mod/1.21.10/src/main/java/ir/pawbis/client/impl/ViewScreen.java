@@ -10,7 +10,7 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
-/** Shows a Polar {@link View} as a 1.21.10 screen, forwarding drawing and input. */
+/** Shows a Pawbis {@link View} as a 1.21.10 screen, forwarding drawing and input. */
 public final class ViewScreen extends Screen {
 	public final View view;
 
@@ -34,7 +34,7 @@ public final class ViewScreen extends Screen {
 		ir.pawbis.client.gui.View.renderSafely(view, McGfx.of(g), mouseX, mouseY, a);
 	}
 
-	/** GLFW buttons (0 left, 1 right, 2 middle) to Polar's (the same numbers). */
+	/** GLFW buttons (0 left, 1 right, 2 middle) to Pawbis's (the same numbers). */
 	private static int button(int glfw) {
 		switch (glfw) {
 			case InputConstants.MOUSE_BUTTON_LEFT: return View.LEFT;
@@ -88,7 +88,7 @@ public final class ViewScreen extends Screen {
 		else if (code == InputConstants.KEY_G) k = KeyInput.Key.G;
 		else if (code == InputConstants.KEY_F) k = KeyInput.Key.F;
 		else k = KeyInput.Key.OTHER;
-		return new KeyInput(k, e.hasShiftDown(), e.hasControlDown(), Keys.get(ir.pawbis.client.platform.PolarKey.MENU).matches(e));
+		return new KeyInput(k, e.hasShiftDown(), e.hasControlDown(), Keys.get(ir.pawbis.client.platform.PawbisKey.MENU).matches(e));
 	}
 
 	@Override

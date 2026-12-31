@@ -34,7 +34,7 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * Polar's drawing calls on 1.8.9's fixed-function OpenGL. Transforms go on the GL matrix (and are mirrored here to
+ * Pawbis's drawing calls on 1.8.9's fixed-function OpenGL. Transforms go on the GL matrix (and are mirrored here to
  * place scissor rectangles); flat and gradient rectangles are batched into one draw. Call {@link #end()} when a
  * frame's drawing is done.
  */
@@ -74,7 +74,7 @@ public final class McGfx implements Gfx {
 
 	static Identifier texture(String path) {
 		Identifier id = TEXTURES.get(path);
-		if (id == null) TEXTURES.put(path, id = new Identifier("polarclient", path));
+		if (id == null) TEXTURES.put(path, id = new Identifier("pawbisclient", path));
 		return id;
 	}
 
@@ -351,7 +351,7 @@ public final class McGfx implements Gfx {
 	@Override
 	public void playerHead(UUID id, String name, float x, float y, float size) {
 		if (id == null) return; // the game can't draw a head without an id
-		Object polar = ir.pawbis.client.cosmetics.Cosmetics.headTexture(id); // offline profiles: their Polar skin
+		Object polar = ir.pawbis.client.cosmetics.Cosmetics.headTexture(id); // offline profiles: their Pawbis skin
 		if (polar != null) {
 			blitHandle(polar, x, y, size, size);
 			return;
@@ -381,6 +381,6 @@ public final class McGfx implements Gfx {
 
 	@Override
 	public void blurBackground() {
-		// 1.8.9 has no menu blur; Polar's menus darken the background instead
+		// 1.8.9 has no menu blur; Pawbis's menus darken the background instead
 	}
 }

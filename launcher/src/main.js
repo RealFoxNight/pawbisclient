@@ -19,7 +19,7 @@ const news = require('./core/news');
 const partners = require('./core/partners');
 const { SkinLibrary, checkSkin, pngFromDataUrl } = require('./core/skins');
 const { DiscordPresence, activityFor } = require('./core/discord');
-const { PolarService } = require('./core/polar');
+const { PolarService } = require('./core/pawbis');
 const { Profiles, COLORS: PROFILE_COLORS } = require('./core/profiles');
 const { request } = require('./core/http');
 
@@ -61,7 +61,7 @@ const store = new Store(ROOT, {
   decrypt: (s) => (s.startsWith('enc:') ? safeStorage.decryptString(Buffer.from(s.slice(4), 'base64')) : s.replace(/^raw:/, '')),
 });
 
-const polar = new PolarService({
+const polar = new PawbisService({
   serverUrl: SERVER_URL,
   cacheDir: path.join(ROOT, 'cache', 'cosmetics'),
   account: async () => {

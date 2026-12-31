@@ -19,7 +19,7 @@ public final class Ui {
 
 	static {
 		for (int i = 0; i < CORNER_SIZES.length; i++) {
-			CORNERS[i] = Identifier.fromNamespaceAndPath("polarclient", "textures/gui/shape/corner_" + CORNER_SIZES[i] + ".png");
+			CORNERS[i] = Identifier.fromNamespaceAndPath("pawbisclient", "textures/gui/shape/corner_" + CORNER_SIZES[i] + ".png");
 		}
 	}
 
@@ -209,7 +209,7 @@ public final class Ui {
 		g.pose().popMatrix();
 	}
 
-	private static final Identifier GLOW = Identifier.fromNamespaceAndPath("polarclient", "textures/gui/menu/glow.png");
+	private static final Identifier GLOW = Identifier.fromNamespaceAndPath("pawbisclient", "textures/gui/menu/glow.png");
 
 	/** Soft round glow centred on (cx, cy) with radii rx, ry (GUI units), tinted ARGB. */
 	public static void glow(GuiGraphicsExtractor g, float cx, float cy, float rx, float ry, int argb) {

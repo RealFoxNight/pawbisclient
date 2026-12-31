@@ -1,6 +1,6 @@
 package ir.pawbis.client.hooks;
 
-import ir.pawbis.client.Polar;
+import ir.pawbis.client.Pawbis;
 import ir.pawbis.client.module.ModuleManager;
 
 /**
@@ -30,7 +30,7 @@ public final class ChatHooks {
 
 	/** Null when no chat mod is on (show the line as it is). {@code plain} is the text without formatting. */
 	public static Line incoming(String plain) {
-		ModuleManager m = Polar.modules();
+		ModuleManager m = Pawbis.modules();
 		if (m == null || plain == null) return null;
 		boolean filter = m.chatFilter.isEnabled(), stamps = m.chatTimestamps.isEnabled(), copy = m.copyChat.isEnabled(), compact = m.compactChat.isEnabled();
 		if (!filter && !stamps && !copy && !compact) {
@@ -62,7 +62,7 @@ public final class ChatHooks {
 	}
 
 	public static boolean customBackground() {
-		ModuleManager m = Polar.modules();
+		ModuleManager m = Pawbis.modules();
 		return m != null && m.chatBackground.isEnabled();
 	}
 
@@ -71,7 +71,7 @@ public final class ChatHooks {
 	 * {@code fullAlpha} is the alpha (0-255) the game's background has while a line is fully visible.
 	 */
 	public static int background(int vanillaArgb, float fullAlpha) {
-		int c = Polar.modules().chatBackground.color.argb();
+		int c = Pawbis.modules().chatBackground.color.argb();
 		float fade = fullAlpha > 0.5f ? Math.min(1f, (vanillaArgb >>> 24) / fullAlpha) : 1f;
 		int a = Math.round((c >>> 24) * fade);
 		return (a << 24) | (c & 0xFFFFFF);
