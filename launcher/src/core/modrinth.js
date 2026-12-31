@@ -12,7 +12,7 @@ const { findModrinthFile, OPTIONAL_MODS } = require('./mods');
 
 const API = 'https://api.modrinth.com/v2';
 const STATE_FILE = '.polar-browser.json';
-const MANAGED_FILE = '.polar-managed.json';
+const MANAGED_FILE = '.pawbis-managed.json';
 const SORTS = ['relevance', 'downloads', 'follows', 'newest', 'updated'];
 /** Modrinth's mod categories offered as filters, with the label shown in the launcher. */
 const CATEGORIES = [
