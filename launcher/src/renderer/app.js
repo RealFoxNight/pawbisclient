@@ -25,7 +25,7 @@ function updateAdminAccess() {
 const LINKS = [
   { icon: 'i-link', label: 'Website', url: '' },
   { icon: 'i-chat', label: 'Discord', url: '' },
-  { icon: 'i-code', label: 'GitHub', url: 'https://github.com/PolarClientMC/polar-client' },
+  { icon: 'i-code', label: 'GitHub', url: 'https://github.com/RealFoxNight/pawbisclient' },
 ];
 
 const BUILT_IN = {
@@ -37,16 +37,16 @@ const BUILT_IN = {
   Social: ['Chat Timestamps', 'Chat Filter', 'Copy Chat', 'Compact Chat', 'Chat Background', 'Mention Alerts', 'Discord Status'],
   Performance: ['FPS Limiter', 'Frame Time', 'CPU Monitor', 'Stutter Monitor', 'Hide Far Entities', 'XP Bottle Optimizer'],
   Accessibility: ['Toggle Sprint', 'Screen Shake Control', 'Sensitivity Profiles'],
-  Customization: ['Custom Font', 'Polar Cosmetics'],
+  Customization: ['Custom Font', 'Pawbis Cosmetics'],
 };
 const CAT_ICON = { HUD: 'i-layers', Combat: 'i-bolt', Visual: 'i-sun', World: 'i-globe', Inventory: 'i-cube', Social: 'i-chat', Performance: 'i-bolt', Accessibility: 'i-user', Customization: 'i-edit' };
 
 const FEATURES = [
   { title: 'Right Shift Menu', text: 'All your features in one place.', icon: 'i-menu', img: 'assets/features/menu.webp',
-    long: 'Press Right Shift in game to open the Polar menu: search every mod, switch it on or off with a click, and open its settings.',
-    points: ['Search, categories and favourites-style cards', 'Per-mod settings: colours, sizes, keybinds', 'Pick an accent colour in Polar Settings'] },
+    long: 'Press Right Shift in game to open the Pawbis menu: search every mod, switch it on or off with a click, and open its settings.',
+    points: ['Search, categories and favourites-style cards', 'Per-mod settings: colours, sizes, keybinds', 'Pick an accent colour in Pawbis Settings'] },
   { title: 'Drag-and-drop HUD', text: 'Move and resize HUD elements.', icon: 'i-cube', img: 'assets/features/hud.webp',
-    long: 'Open the HUD editor from the Polar menu and drag FPS, CPS, keystrokes, armor and more wherever you like. They snap to edges and to each other.',
+    long: 'Open the HUD editor from the Pawbis menu and drag FPS, CPS, keystrokes, armor and more wherever you like. They snap to edges and to each other.',
     points: ['Scroll over an element to resize it', 'Right-click an element for its settings', 'Reset puts everything back'] },
   { title: 'Zoom & Freelook', text: 'Zoom and look around freely.', icon: 'i-search', img: 'assets/features/zoom.webp',
     long: 'Hold C to zoom (scroll while holding for more). Hold Left Alt to look around without turning your player.',
@@ -354,12 +354,12 @@ function idleSub() {
   const v = currentVersion();
   const p = currentProfile();
   const who = p && !p.builtIn ? `${p.name} · ` : '';
-  return q ? `${who}Minecraft ${v.id} · joins ${q} on start` : `${who}Minecraft ${v.id} · ${v.loaderName}${v.polar ? ' · Polar' : ''}`;
+  return q ? `${who}Minecraft ${v.id} · joins ${q} on start` : `${who}Minecraft ${v.id} · ${v.loaderName}${v.polar ? ' · Pawbis' : ''}`;
 }
 const runningSub = () => {
   const v = state.versions.versions.find((x) => x.id === state.runningVersion);
-  if (!v) return 'Right Shift → Polar Menu';
-  return v.polar ? 'Right Shift → Polar Menu' : `Minecraft ${v.id} · ${v.loaderName}`;
+  if (!v) return 'Right Shift → Pawbis Menu';
+  return v.polar ? 'Right Shift → Pawbis Menu' : `Minecraft ${v.id} · ${v.loaderName}`;
 };
 function resetPlay() {
   state.launching = false;
@@ -461,7 +461,7 @@ function renderVersionMenu() {
     const current = `v-${v.id}` === selected;
     menu.append(h('button', { class: `menu-row version-row${current ? ' current' : ''}`, role: 'option', 'aria-selected': current ? 'true' : 'false', onclick: () => selectProfile(`v-${v.id}`) },
       versionIcon(v),
-      h('span', { class: 'grow' }, h('b', {}, `Minecraft ${v.id}`, v.polar ? h('span', { class: 'ver-tag', text: 'POLAR' }) : null), h('small', { text: v.summary })),
+      h('span', { class: 'grow' }, h('b', {}, `Minecraft ${v.id}`, v.polar ? h('span', { class: 'ver-tag', text: 'PAWBIS' }) : null), h('small', { text: v.summary })),
       current ? icon('i-check', 'check') : v.installed ? h('span', { class: 'ver-state ready', text: 'Installed' }) : null));
   }
   menu.append(h('div', { class: 'menu-sep' }),
