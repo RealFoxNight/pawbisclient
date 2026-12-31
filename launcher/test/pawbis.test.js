@@ -317,6 +317,50 @@ test('settings sync: newer copies come down before playing, changes go up after'
   assert.match(net.sync.data.versions['1.21.11'].files['pawbisclient.json'], /false/);
 });
 
+test('the bridge forwards only allowlisted Pawbis API calls with the launcher session', async () => {
+  const calls = [];
+  const bridge = await startBridge({
+    listAccounts: () => ({ selected: UUID, accounts: [ACC] }),
+    session: async (uuid) => ({ uuid, name: 'Frosty', type: 'msa', accessToken: 'mc-token', xuid: '0' }),
+    pawbis: {
+      state: async () => ({ configured: true, signedIn: true, uuid: UUID, name: 'Frosty', online: true }),
+      file: async () => Buffer.from('{}'),
+      lookup: async () => ({}),
+      events: () => [],
+      api: async (method, path, body) => {
+        calls.push({ method, path, body });
+        return { ok: true, method, path, body };
+      },
+    },
+  });
+  const base = 'http://127.0.0.1:' + bridge.port;
+  const h = { 'x-pawbis-token': bridge.token, 'Content-Type': 'application/json' };
+  try {
+    const ok = await fetch(base + '/pawbis/api', {
+      method: 'POST', headers: h,
+      body: JSON.stringify({ method: 'GET', path: '/v1/me' }),
+    });
+    assert.equal(ok.status, 200);
+    assert.deepEqual((await ok.json()).path, '/v1/me');
+    assert.deepEqual(calls[0], { method: 'GET', path: '/v1/me', body: undefined });
+
+    const denied = await fetch(base + '/pawbis/api', {
+      method: 'POST', headers: h,
+      body: JSON.stringify({ method: 'DELETE', path: '/v1/admin/users' }),
+    });
+    assert.equal(denied.status, 403);
+    assert.equal(calls.length, 1, 'the launcher must reject non-allowlisted routes before reaching the server');
+
+    const wrongSecret = await fetch(base + '/pawbis/api', {
+      method: 'POST', headers: { ...h, 'x-pawbis-token': 'wrong' },
+      body: JSON.stringify({ method: 'GET', path: '/v1/me' }),
+    });
+    assert.equal(wrongSecret.status, 403);
+  } finally {
+    await bridge.close();
+  }
+});
+
 test('the bridge gives the game the Pawbis state, files, lookups and events', async () => {
   const bridge = await startBridge({
     listAccounts: () => ({ selected: null, accounts: [] }),
