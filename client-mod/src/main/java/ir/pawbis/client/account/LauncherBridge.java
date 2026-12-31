@@ -36,7 +36,7 @@ public final class LauncherBridge {
 	private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3)).build();
 
 	static {
-		String env = System.getenv("POLAR_BRIDGE");
+		String env = System.getenv("PAWBIS_BRIDGE");
 		int colon = env == null ? -1 : env.indexOf(':');
 		if (colon > 0 && env.substring(0, colon).matches("\\d{1,5}")) {
 			BASE = "http://127.0.0.1:" + env.substring(0, colon);
@@ -79,7 +79,7 @@ public final class LauncherBridge {
 		JsonObject body = new JsonObject();
 		body.addProperty("uuid", uuid);
 		HttpRequest req = HttpRequest.newBuilder(URI.create(BASE + "/session"))
-			.timeout(Duration.ofSeconds(30)).header("x-polar-token", SECRET).header("Content-Type", "application/json")
+			.timeout(Duration.ofSeconds(30)).header("x-pawbis-token", SECRET).header("Content-Type", "application/json")
 			.POST(HttpRequest.BodyPublishers.ofString(body.toString())).build();
 		return HTTP.sendAsync(req, HttpResponse.BodyHandlers.ofString()).thenApply(res -> {
 			JsonObject o = check(res);
