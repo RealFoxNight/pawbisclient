@@ -1,6 +1,6 @@
 'use strict';
 // Keyframe clips, state blending and springs for cosmetic models (src/renderer/keyframes.js), the wardrobe's copy of
-// the mod's dev.polarclient.cosmetics.Keyframes.
+// the mod's ir.pawbis.client.cosmetics.Keyframes.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const KF = require('../src/renderer/keyframes');
