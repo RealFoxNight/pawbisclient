@@ -106,7 +106,7 @@
     if (cards) {
       cards.replaceChildren(...shown.map(card),
         el('div', { class: 'partner-slot' }, el('span', { class: 'plus' }, icon('i-plus')), el('b', {}, 'Your server could be here'),
-          el('span', {}, 'Partner servers show up here and on Home for every Polar player.')));
+          el('span', {}, 'Partner servers show up here and on Home for every Pawbis player.')));
       document.body.classList.toggle('has-partners', shown.length > 0);
     }
   }
