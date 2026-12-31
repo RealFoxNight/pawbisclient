@@ -1,4 +1,4 @@
-<p align="center"><img src="branding/png/polar-wordmark.png" width="420" alt="Pawbis Client"></p>
+<p align="center"><img src="branding/pawbis-wordmark.svg" width="420" alt="Pawbis Client"></p>
 
 # Pawbis Client
 
@@ -10,7 +10,7 @@ Pawbis Client only includes features that are allowed on normal servers (no chea
 |---|---|
 | `mod/` | The Pawbis Client mod: `mod/common/` is the shared code (menus, HUD mods, settings, accounts — written once), and `mod/26.3`, `mod/26.2`, `mod/1.21.11`, `mod/1.21.10`, `mod/1.21.8`, `mod/1.16.5`, `mod/1.8.9` are one small Gradle project per Minecraft version that connects it to that version |
 | `launcher/` | The Pawbis Client desktop launcher (Electron): Microsoft sign-in, installs Java, Minecraft, Fabric, the mod and a performance pack |
-| `branding/` | The Pawbis logo assets and exports: full logo and wordmark cut-outs, badge PNGs 16–1024 px, `polar.ico`, `polar.icns` |
+| `branding/` | The Pawbis logo assets and exports: full logo and wordmark cut-outs, badge PNGs 16–1024 px, `pawbis.ico`, `pawbis.icns` |
 | `tools/menu-background/` | Renders the main-menu background layers (voxel world ray tracer + post-processing) |
 | `.github/workflows/` | `build.yml` checks that the mod and the installers build on every push; `release.yml` builds and publishes a release when you run `release.bat` |
 | `publish.bat`, `release.bat` | Upload the project to GitHub, and release a launcher update (see *GitHub* below; both run `tools/github.js`) |
@@ -171,7 +171,7 @@ The News on the launcher's home page comes from `news.json` at the top of this r
 
 ## Before a public release
 
-- **Microsoft sign-in app ID.** The launcher uses the client ID that other open-source launchers use for testing. For a public release, register your own app in Azure and apply for Minecraft API access at <https://aka.ms/mce-reviewappid>, then set `POLAR_MSA_CLIENT_ID` (and `POLAR_MSA_REDIRECT` if needed) in `launcher/src/core/auth.js`.
+- **Microsoft sign-in app ID.** The launcher uses the client ID that other open-source launchers use for testing. For a public release, register your own app in Azure and apply for Minecraft API access at <https://aka.ms/mce-reviewappid>, then set `PAWBIS_MSA_CLIENT_ID` (and `PAWBIS_MSA_REDIRECT` if needed) in `launcher/src/core/auth.js`.
 - **Discord application.** Create an application at <https://discord.com/developers/applications> named **Pawbis Client** (that name is what Discord shows after "Playing"), add a Rich Presence art asset called `logo` (the Pawbis paw, 512×512 or larger), and put the application's id in `pawbis.discordClientId` in `launcher/package.json`. Until then the Discord switch in Settings is greyed out.
 - **Code signing.** Unsigned installers show SmartScreen/Gatekeeper warnings ("Windows protected your PC" → *More info* → *Run anyway*), on the first install and on each update. Add a Windows code-signing certificate and an Apple Developer ID to the release workflow's secrets.
 - **Branding rules.** Keep "Not an official Minecraft product" visible (it's on the main menu) and don't use Mojang/Microsoft logos (see the [Minecraft Usage Guidelines](https://www.minecraft.net/usage-guidelines)).
