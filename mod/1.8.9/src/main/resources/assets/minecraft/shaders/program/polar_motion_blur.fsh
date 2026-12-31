@@ -1,8 +1,8 @@
 #version 120
 
-// Polar Client motion blur: while the camera turns, each pixel is blurred along the path it moves on screen during
+// Pawbis Client motion blur: while the camera turns, each pixel is blurred along the path it moves on screen during
 // the camera's "shutter" (all inside this one frame, so no ghost copies of old frames). Numbers from
-// dev.polarclient.render.CameraBlur: Turn* is the rotation (columns) from a view direction now to where it pointed when
+// ir.pawbis.client.render.CameraBlur: Turn* is the rotation (columns) from a view direction now to where it pointed when
 // the shutter opened; Lens is (tangent of half the horizontal / vertical field of view, longest blur, unused).
 uniform sampler2D DiffuseSampler;
 
