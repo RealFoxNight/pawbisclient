@@ -9,8 +9,8 @@ const { pipeline } = require('node:stream/promises');
 
 // names the launcher and where it lives, as Modrinth and other APIs ask; both come from package.json
 const PKG = require('../../package.json');
-const HOME = PKG.polar && PKG.polar.updateRepo ? ` (+https://github.com/${PKG.polar.updateRepo})` : '';
-const USER_AGENT = `polar-client-launcher/${PKG.version}${HOME}`;
+const HOME = PKG.pawbis && PKG.pawbis.updateRepo ? ` (+https://github.com/${PKG.pawbis.updateRepo})` : '';
+const USER_AGENT = `pawbis-client-launcher/${PKG.version}${HOME}`;
 
 function sleep(ms) {
   return new Promise((r) => setTimeout(r, ms));
