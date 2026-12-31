@@ -16,7 +16,7 @@ import java.util.concurrent.CompletableFuture;
 
 /**
  * Talks to the Pawbis launcher that started the game (a localhost-only endpoint it opens for this game session).
- * The address and secret arrive in the POLAR_BRIDGE environment variable; without it (e.g. a dev run) there's no bridge.
+ * The address and secret arrive in the PAWBIS_BRIDGE environment variable; without it (e.g. a dev run) there's no bridge.
  */
 public final class LauncherBridge {
 	public record Account(String uuid, String name, String type) {
@@ -58,7 +58,7 @@ public final class LauncherBridge {
 	public static CompletableFuture<Accounts> accounts() {
 		if (!available()) return CompletableFuture.failedFuture(new IllegalStateException("Not started from the Pawbis launcher"));
 		HttpRequest req = HttpRequest.newBuilder(URI.create(BASE + "/accounts"))
-			.timeout(Duration.ofSeconds(5)).header("x-polar-token", SECRET).GET().build();
+			.timeout(Duration.ofSeconds(5)).header("x-pawbis-token", SECRET).GET().build();
 		return HTTP.sendAsync(req, HttpResponse.BodyHandlers.ofString()).thenApply(res -> {
 			JsonObject o = check(res);
 			List<Account> list = new ArrayList<>();
