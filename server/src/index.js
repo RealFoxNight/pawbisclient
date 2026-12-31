@@ -9,6 +9,20 @@ import { verifyDiscord } from './discord/verify.js';
 
 export { Hub, Bot };
 
+const STATIC_REPO = 'https://raw.githubusercontent.com/RealFoxNight/pawbisclient/rebrand/pawbis-client/server/public';
+const STATIC_ALLOWED = /^\/(?:cosmetics|admin)(?:\/|$)/;
+
+async function staticAsset(request, env, url) {
+  if (env.ASSETS) return env.ASSETS.fetch(request);
+  if (!STATIC_ALLOWED.test(url.pathname)) return new Response('Not found', { status: 404 });
+  const upstream = await fetch(STATIC_REPO + url.pathname);
+  if (upstream.status === 404) return new Response('Not found', { status: 404 });
+  const headers = new Headers(upstream.headers);
+  headers.set('Cache-Control', 'public, max-age=300');
+  headers.delete('Set-Cookie');
+  return new Response(upstream.body, { status: upstream.status, headers });
+}
+
 const bot = (env) => env.BOT.get(env.BOT.idFromName('polar-bot'));
 
 async function discord(request, env, url) {
@@ -39,6 +53,6 @@ export default {
       headers.set('X-Polar-Site', url.origin);
       return bot(env).fetch(new Request(`https://bot${url.pathname}`, { method: request.method, headers, body: request.method === 'GET' ? undefined : await request.text() }));
     }
-    return env.ASSETS.fetch(request);
+    return staticAsset(request, env, url);
   },
 };
