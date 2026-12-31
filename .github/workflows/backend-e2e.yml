@@ -62,7 +62,7 @@ jobs:
             body: JSON.stringify({ name: 'PawbisE2E' }),
           }, 200);
           assert(typeof challenge?.challenge === 'string' && challenge.challenge.length >= 16, 'invalid auth challenge');
-          assert(Number.isFinite(challenge?.expires), 'challenge expiry missing');
+          assert(Number.isFinite(challenge?.expiresIn) && challenge.expiresIn > 0, 'challenge expiry missing');
 
           const suffix = Math.random().toString(36).slice(2, 8);
           const name = ('E2E' + suffix).slice(0, 16);
