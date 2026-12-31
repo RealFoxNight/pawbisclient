@@ -1,6 +1,6 @@
 {
 	"required": true,
-	"package": "dev.polarclient.impl.mixin",
+	"package": "ir.pawbis.client.impl.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"client": [
 		"AbstractClientPlayerMixin",

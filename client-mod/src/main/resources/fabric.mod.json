@@ -16,7 +16,7 @@
 	"environment": "client",
 	"entrypoints": {
 		"client": [
-			"dev.polarclient.PolarClient"
+			"ir.pawbis.client.PolarClient"
 		]
 	},
 	"mixins": [

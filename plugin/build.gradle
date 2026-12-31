@@ -2,7 +2,7 @@ plugins {
     id 'java'
 }
 
-group = 'dev.polarclient'
+group = 'ir.pawbis.client'
 version = '1.1.0'
 
 repositories {

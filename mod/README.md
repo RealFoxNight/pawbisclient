@@ -41,7 +41,7 @@ into the launcher, which installs the right jar for the version you play.
   you are for the Discord status
 - `src/main/resources` — textures, fonts (TTF), language
 
-## Each version folder (`src/main/java/dev/polarclient/impl`)
+## Each version folder (`src/main/java/ir/pawbis/client/impl`)
 
 - `PolarMod` — entrypoint: `Polar.init(new McPlatform())`, key binds, HUD and event hooks
 - `McPlatform` — the `Platform` for that version; `McGfx` — the `Gfx` on that version's renderer;

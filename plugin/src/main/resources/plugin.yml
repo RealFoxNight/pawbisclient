@@ -1,6 +1,6 @@
 name: PolarClient
 version: '${version}'
-main: dev.polarclient.plugin.PolarPlugin
+main: ir.pawbis.client.plugin.PolarPlugin
 api-version: '1.21'
 author: Polar Client
 description: Rewards players who play with Polar Client.

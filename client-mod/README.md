@@ -7,7 +7,7 @@ Minecraft 26.3 · Fabric Loader 0.20.1+ · Fabric API 0.165.0+26.3 · Java 25
 ./gradlew runClient   # test in a dev client
 ```
 
-Layout (`src/main/java/dev/polarclient`):
+Layout (`src/main/java/ir/pawbis/client`):
 
 - `PolarClient` — entrypoint: config, key binds, HUD, events
 - `module/` — `Module`, `HudModule` (draggable, edge-anchored), `TextHudModule`, `ModuleManager`
