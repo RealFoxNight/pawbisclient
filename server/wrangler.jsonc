@@ -1,17 +1,14 @@
-// Cloudflare settings for the Polar Client server. deploy-server.bat (tools/server.js) uploads it with Wrangler.
+// Cloudflare settings for the Pawbis server.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "polar-client",
+  "name": "pawbis",
   "main": "src/index.js",
   "compatibility_date": "2026-10-15",
-  // the cosmetics' textures and models and the admin page; Cloudflare serves these for free
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
     "run_worker_first": ["/v1/*", "/discord/*"]
   },
-  // one Hub keeps all the data (its own SQLite database) and the live connections; the Bot is Polar Bot on Discord
-  // (its cases, tickets, giveaways and settings, in its own SQLite database)
   "durable_objects": {
     "bindings": [{ "name": "HUB", "class_name": "Hub" }, { "name": "BOT", "class_name": "Bot" }]
   },
