@@ -30,30 +30,30 @@ function fakeModrinth(versions) {
 }
 
 test('installs, updates and cleans up only launcher-managed mods', async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'polar-mods-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pawbis-mods-'));
   const modsDir = path.join(dir, 'mods');
   fs.mkdirSync(modsDir);
   fs.writeFileSync(path.join(modsDir, 'my-own-mod.jar'), 'mine');
-  const bundled = path.join(dir, 'polarclient.jar');
+  const bundled = path.join(dir, 'pawbisclient.jar');
   fs.writeFileSync(bundled, 'polar');
 
   fakeModrinth({ 'fabric-api': '0.165.0', sodium: '0.8.0', lithium: '0.17.0' });
   let res = await syncMods({ gameDir: dir, gameVersion: '26.3', enabledOptional: ['sodium', 'lithium', 'modmenu'], bundledJar: bundled });
   let files = fs.readdirSync(modsDir).sort();
-  assert.deepEqual(files, ['.polar-managed.json', 'fabric-api-0.165.0.jar', 'lithium-0.17.0.jar', 'my-own-mod.jar', 'polarclient.jar', 'sodium-0.8.0.jar']);
+  assert.deepEqual(files, ['.pawbis-managed.json', 'fabric-api-0.165.0.jar', 'lithium-0.17.0.jar', 'my-own-mod.jar', 'pawbisclient.jar', 'sodium-0.8.0.jar']);
   assert.ok(res.skipped.includes('Mod Menu'), 'mods without a 26.3 build are skipped, not fatal');
 
   // update sodium, drop lithium
   fakeModrinth({ 'fabric-api': '0.165.0', sodium: '0.8.1' });
   res = await syncMods({ gameDir: dir, gameVersion: '26.3', enabledOptional: ['sodium'], bundledJar: bundled });
   files = fs.readdirSync(modsDir).sort();
-  assert.deepEqual(files, ['.polar-managed.json', 'fabric-api-0.165.0.jar', 'my-own-mod.jar', 'polarclient.jar', 'sodium-0.8.1.jar']);
+  assert.deepEqual(files, ['.pawbis-managed.json', 'fabric-api-0.165.0.jar', 'my-own-mod.jar', 'pawbisclient.jar', 'sodium-0.8.1.jar']);
   assert.equal(fs.readFileSync(path.join(modsDir, 'my-own-mod.jar'), 'utf8'), 'mine');
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
 test('required dependencies come along once, by Modrinth project id', async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'polar-mods-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pawbis-mods-'));
   const ids = { 'fabric-api': 'P7dR8mSH', sodium: 'AANobbMI', iris: 'YL57xq9U' };
   const deps = { iris: ['AANobbMI', 'P7dR8mSH'] };
   global.fetch = async (url) => {
@@ -71,18 +71,18 @@ test('required dependencies come along once, by Modrinth project id', async () =
     return new Response('nope', { status: 404 });
   };
   // Iris alone brings Sodium; picking both doesn't install Sodium twice
-  let res = await syncMods({ gameDir: dir, gameVersion: '26.3', enabledOptional: ['iris'], bundledJar: null, polar: false });
+  let res = await syncMods({ gameDir: dir, gameVersion: '26.3', enabledOptional: ['iris'], bundledJar: null, pawbis: false });
   assert.deepEqual(fs.readdirSync(path.join(dir, 'mods')).filter((f) => f.endsWith('.jar')).sort(), ['fabric-api.jar', 'iris.jar', 'sodium.jar']);
-  res = await syncMods({ gameDir: dir, gameVersion: '26.3', enabledOptional: ['sodium', 'iris'], bundledJar: null, polar: false });
+  res = await syncMods({ gameDir: dir, gameVersion: '26.3', enabledOptional: ['sodium', 'iris'], bundledJar: null, pawbis: false });
   assert.equal(res.installed.filter((n) => n.startsWith('Sodium')).length, 1);
   // switching Iris off removes the Sodium it pulled in only if Sodium isn't picked itself
-  await syncMods({ gameDir: dir, gameVersion: '26.3', enabledOptional: [], bundledJar: null, polar: false });
+  await syncMods({ gameDir: dir, gameVersion: '26.3', enabledOptional: [], bundledJar: null, pawbis: false });
   assert.deepEqual(fs.readdirSync(path.join(dir, 'mods')).filter((f) => f.endsWith('.jar')).sort(), ['fabric-api.jar']);
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
 test('missing Fabric API build is a clear error', async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'polar-mods-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pawbis-mods-'));
   fakeModrinth({});
   await assert.rejects(() => syncMods({ gameDir: dir, gameVersion: '26.3', enabledOptional: [], bundledJar: null }), /Fabric API isn't available/);
   fs.rmSync(dir, { recursive: true, force: true });
