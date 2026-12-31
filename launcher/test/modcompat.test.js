@@ -87,7 +87,7 @@ test('the newest Sodium refusing Iris: an older Sodium is used instead', async (
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'polar-compat-'));
   fakeModrinth({ 'fabric-api': [api], sodium: [sodium093, sodium092], iris: [iris] });
   const lines = [];
-  const res = await syncMods({ gameDir: dir, gameVersion: '26.3', enabledOptional: ['sodium', 'iris'], bundledJar: null, polar: false, log: (m) => lines.push(m) });
+  const res = await syncMods({ gameDir: dir, gameVersion: '26.3', enabledOptional: ['sodium', 'iris'], bundledJar: null, pawbis: false, log: (m) => lines.push(m) });
   const files = fs.readdirSync(path.join(dir, 'mods')).filter((f) => f.endsWith('.jar')).sort();
   assert.deepEqual(files, ['fabric-api-0.166.2.jar', 'iris-1.11.7+26.3-fabric.jar', 'sodium-mc26.3-0.9.2-fabric.jar']);
   assert.ok(res.installed.includes('Sodium mc26.3-0.9.2-fabric'));
@@ -99,7 +99,7 @@ test('no Sodium works with this Iris: Iris is left out, the game still starts', 
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'polar-compat-'));
   fakeModrinth({ 'fabric-api': [api], sodium: [sodium093], iris: [iris] });
   const lines = [];
-  const res = await syncMods({ gameDir: dir, gameVersion: '26.3', enabledOptional: ['sodium', 'iris'], bundledJar: null, polar: false, log: (m) => lines.push(m) });
+  const res = await syncMods({ gameDir: dir, gameVersion: '26.3', enabledOptional: ['sodium', 'iris'], bundledJar: null, pawbis: false, log: (m) => lines.push(m) });
   const files = fs.readdirSync(path.join(dir, 'mods')).filter((f) => f.endsWith('.jar')).sort();
   assert.deepEqual(files, ['fabric-api-0.166.2.jar', 'sodium-mc26.3-0.9.3-fabric.jar']);
   assert.ok(res.skipped.includes('Iris Shaders'));
@@ -110,7 +110,7 @@ test('no Sodium works with this Iris: Iris is left out, the game still starts', 
 test('mods that agree are left as they are', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'polar-compat-'));
   fakeModrinth({ 'fabric-api': [api], sodium: [sodium092], iris: [iris] });
-  const res = await syncMods({ gameDir: dir, gameVersion: '26.3', enabledOptional: ['sodium', 'iris'], bundledJar: null, polar: false });
+  const res = await syncMods({ gameDir: dir, gameVersion: '26.3', enabledOptional: ['sodium', 'iris'], bundledJar: null, pawbis: false });
   assert.deepEqual(res.skipped, []);
   assert.equal(res.installed.length, 3);
   fs.rmSync(dir, { recursive: true, force: true });
