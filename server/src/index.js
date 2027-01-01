@@ -39,7 +39,7 @@ async function staticAsset(request, env, url) {
   } catch { return new Response('Pawbis static asset unavailable',{status:502}); }
 }
 
-const bot = (env) => env.BOT.get(env.BOT.idFromName('polar-bot'));
+const bot = (env) => env.BOT.get(env.BOT.idFromName('pawbis-bot'));
 
 async function discord(request, env, url) {
   if (request.method !== 'POST') return new Response('Pawbis Bot listens here for Discord.', { status: 405 });
@@ -53,14 +53,14 @@ async function discord(request, env, url) {
     return new Response('Bad request', { status: 400 });
   }
   if (i.type === 1) return Response.json({ type: 1 }); // Discord checking the address works
-  return bot(env).fetch(new Request('https://bot/interaction', { method: 'POST', body, headers: { 'X-Polar-Site': url.origin } }));
+  return bot(env).fetch(new Request('https://bot/interaction', { method: 'POST', body, headers: { 'X-Pawbis-Site': url.origin } }));
 }
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname.startsWith('/v1/')) {
-      const hub = env.HUB.get(env.HUB.idFromName('polar'));
+      const hub = env.HUB.get(env.HUB.idFromName('pawbis'));
       return hub.fetch(request);
     }
     if (url.pathname === '/discord/interactions') return discord(request, env, url);
