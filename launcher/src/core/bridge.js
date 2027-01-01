@@ -9,6 +9,22 @@ const MAX_BODY = 16 * 1024;
 const FILE_TYPES = { json: 'application/json', png: 'image/png' };
 const PRESENCE_STATES = ['menu', 'singleplayer', 'server', 'hidden'];
 
+ // The game process may only reach the small Pawbis API surface intended for in-game features.
+const GAME_API = [
+  ['GET', /^\/v1\/me$/],
+  ['GET', /^\/v1\/me\/coins$/],
+  ['PUT', /^\/v1\/me\/loadout$/],
+  ['POST', /^\/v1\/cosmetics\/buy$/],
+  ['GET', /^\/v1\/friends$/],
+  ['POST', /^\/v1\/friends\/(add|accept|remove|invite)$/],
+  ['GET', /^\/v1\/social\/[a-z]+$/],
+  ['POST', /^\/v1\/social\/[a-z]+(\/[a-z]+)?$/],
+];
+
+function gameApiAllowed(method, apiPath) {
+  return GAME_API.some(([m, re]) => m === method && re.test(apiPath));
+}
+
 function readBody(req) {
   return new Promise((resolve, reject) => {
     let data = '';
@@ -34,8 +50,8 @@ function sameSecret(a, b) {
 /**
  * handlers: { listAccounts(): {selected, accounts}, session(uuid): Promise<{uuid,name,type,accessToken,xuid}>,
  *   presence?({state, server}) (where the game is, for the Discord status and friends),
- *   polar?: { state(), file(rel) -> Buffer, lookup(uuids) -> {uuid: {badge, slots}}, events() -> [...] } (Polar cosmetics,
- *   badge and friends: the game asks the launcher, which talks to the Polar server and keeps the files) }
+ *   pawbis?: { state(), file(rel) -> Buffer, lookup(uuids) -> {uuid: {badge, slots}}, events() -> [...] } (Pawbis cosmetics,
+ *   badge and friends: the game asks the launcher, which talks to the Pawbis server and keeps the files) }
  * Resolves with { port, token, env, close() }.
  */
 async function startBridge(handlers) {
@@ -46,7 +62,7 @@ async function startBridge(handlers) {
       res.end(JSON.stringify(body));
     };
     try {
-      if (!sameSecret(req.headers['x-polar-token'], token)) return reply(403, { error: 'Forbidden' });
+      if (!sameSecret(req.headers['x-pawbis-token'], token)) return reply(403, { error: 'Forbidden' });
       if (req.method === 'GET' && req.url === '/accounts') {
         const { selected, accounts } = handlers.listAccounts();
         return reply(200, { selected, accounts: accounts.map(({ uuid, name, type }) => ({ uuid, name, type })) });
@@ -64,22 +80,25 @@ async function startBridge(handlers) {
         if (handlers.presence) handlers.presence({ state, server: state === 'server' ? host : null });
         return reply(200, { ok: true });
       }
-      if (handlers.polar && req.url.startsWith('/polar/')) {
+      if (handlers.pawbis && req.url.startsWith('/pawbis/')) {
         const url = new URL(req.url, 'http://bridge');
-        if (req.method === 'GET' && url.pathname === '/polar/state') return reply(200, await handlers.polar.state());
-        if (req.method === 'GET' && url.pathname === '/polar/events') return reply(200, { events: handlers.polar.events() });
-        if (req.method === 'POST' && url.pathname === '/polar/players') {
+        if (req.method === 'GET' && url.pathname === '/pawbis/state') return reply(200, await handlers.pawbis.state());
+        if (req.method === 'GET' && url.pathname === '/pawbis/events') return reply(200, { events: handlers.pawbis.events() });
+        if (req.method === 'POST' && url.pathname === '/pawbis/players') {
           const { uuids } = JSON.parse((await readBody(req)) || '{}');
-          return reply(200, { players: await handlers.polar.lookup(Array.isArray(uuids) ? uuids.slice(0, 200) : []) });
+          return reply(200, { players: await handlers.pawbis.lookup(Array.isArray(uuids) ? uuids.slice(0, 200) : []) });
         }
-        if (req.method === 'GET' && url.pathname === '/polar/nowplaying' && handlers.polar.nowPlaying) return reply(200, handlers.polar.nowPlaying());
-        if (req.method === 'POST' && url.pathname === '/polar/api' && handlers.polar.api) {
+        if (req.method === 'GET' && url.pathname === '/pawbis/nowplaying' && handlers.pawbis.nowPlaying) return reply(200, handlers.pawbis.nowPlaying());
+        if (req.method === 'POST' && url.pathname === '/pawbis/api' && handlers.pawbis.api) {
           const { method, path: apiPath, body } = JSON.parse((await readBody(req)) || '{}');
-          return reply(200, await handlers.polar.api(String(method || ''), String(apiPath || ''), body));
+          const m = String(method || '').toUpperCase();
+          const p = String(apiPath || '');
+          if (!gameApiAllowed(m, p)) return reply(403, { error: 'Not allowed' });
+          return reply(200, await handlers.pawbis.api(m, p, body));
         }
-        if (req.method === 'GET' && url.pathname === '/polar/file') {
+        if (req.method === 'GET' && url.pathname === '/pawbis/file') {
           const rel = String(url.searchParams.get('path') || '');
-          const buf = await handlers.polar.file(rel);
+          const buf = await handlers.pawbis.file(rel);
           res.writeHead(200, { 'Content-Type': FILE_TYPES[rel.split('.').pop()] || 'application/octet-stream', 'Content-Length': buf.length, 'Cache-Control': 'no-store' });
           return res.end(buf);
         }
@@ -97,7 +116,7 @@ async function startBridge(handlers) {
   return {
     port,
     token,
-    env: { POLAR_BRIDGE: `${port}:${token}` },
+    env: { PAWBIS_BRIDGE: `${port}:${token}` },
     close: () => new Promise((resolve) => server.close(() => resolve())),
   };
 }

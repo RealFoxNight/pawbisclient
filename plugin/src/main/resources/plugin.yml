@@ -1,17 +1,17 @@
-name: PolarClient
+name: PawbisClient
 version: '${version}'
-main: dev.polarclient.plugin.PolarPlugin
+main: ir.pawbis.client.plugin.PawbisPlugin
 api-version: '1.21'
-author: Polar Client
-description: Rewards players who play with Polar Client.
+author: Pawbis Client
+description: Rewards players who play with Pawbis Client.
 
 commands:
-  polarclient:
-    description: Claim your Polar Client reward.
-    usage: /polarclient
-    aliases: [polar]
+  pawbisclient:
+    description: Claim your Pawbis Client reward.
+    usage: /pawbisclient
+    aliases: [pawbis]
 
 permissions:
-  polarclient.admin:
-    description: Reload the Polar Client plugin's config.
+  pawbisclient.admin:
+    description: Reload the Pawbis Client plugin's config.
     default: op

@@ -20,7 +20,7 @@ export class Rest {
 
   async req(method, path, { body, reason, files, auth = true } = {}) {
     for (let attempt = 0; attempt < 4; attempt++) {
-      const headers = { 'User-Agent': 'DiscordBot (https://polar-client.polarclientminecraft.workers.dev, 1.0) PolarBot' };
+      const headers = { 'User-Agent': 'DiscordBot (https://pawbis.gnostalgic41.workers.dev, 1.0) PawbisBot' };
       if (auth && this.token) headers.Authorization = `Bot ${this.token}`;
       if (reason) headers['X-Audit-Log-Reason'] = encodeURIComponent(String(reason).slice(0, 400));
       let payload;

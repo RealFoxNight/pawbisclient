@@ -64,11 +64,11 @@ test('search asks Modrinth for client mods of this version and loader, and clean
 
 test('install brings required libraries, ticks launcher-managed mods instead of duplicating them, and removes cleanly', async () => {
   fakeModrinth();
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'polar-browse-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pawbis-browse-'));
   const mods = path.join(dir, 'mods');
   fs.mkdirSync(mods);
   fs.writeFileSync(path.join(mods, 'my-own.jar'), 'mine');
-  fs.writeFileSync(path.join(mods, '.polar-managed.json'), JSON.stringify([{ id: 'fabric-api', filename: 'fabric-api-0.1.jar' }]));
+  fs.writeFileSync(path.join(mods, '.pawbis-managed.json'), JSON.stringify([{ id: 'fabric-api', filename: 'fabric-api-0.1.jar' }]));
   fs.writeFileSync(path.join(mods, 'fabric-api-0.1.jar'), 'fapi');
 
   const res = await modrinth.install({ gameDir: dir, gameVersion: '1.21.11', project: { id: 'jei00001', slug: 'cool-mod', title: 'Cool Mod' } });

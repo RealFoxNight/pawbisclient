@@ -6,28 +6,28 @@ const path = require('node:path');
 
 /**
  * loader: 'fabric' (meta.fabricmc.net) or 'legacy-fabric' (meta.legacyfabric.net, for versions Fabric doesn't support).
- * polar: the Polar Client mod is built for this version (each version has its own jar, see modJarName).
+ * pawbis: the Pawbis Client mod is built for this version (each version has its own jar, see modJarName).
  */
 const VERSIONS = [
-  { id: '26.3', loader: 'fabric', polar: true, summary: 'Polar Client · Fabric · performance pack' },
-  { id: '26.2', loader: 'fabric', polar: true, summary: 'Polar Client · Fabric · performance pack' },
-  { id: '1.21.11', loader: 'fabric', polar: true, summary: 'Polar Client · Fabric · performance pack' },
-  { id: '1.21.10', loader: 'fabric', polar: true, summary: 'Polar Client · Fabric · performance pack' },
-  { id: '1.21.8', loader: 'fabric', polar: true, summary: 'Polar Client · Fabric · performance pack' },
-  { id: '1.21.5', loader: 'fabric', polar: false, summary: 'Fabric · performance pack' },
-  { id: '1.21.4', loader: 'fabric', polar: false, summary: 'Fabric · performance pack' },
-  { id: '1.21.1', loader: 'fabric', polar: false, summary: 'Fabric · performance pack' },
-  { id: '1.20.6', loader: 'fabric', polar: false, summary: 'Fabric · performance pack' },
-  { id: '1.20.4', loader: 'fabric', polar: false, summary: 'Fabric · performance pack' },
-  { id: '1.20.2', loader: 'fabric', polar: false, summary: 'Fabric · performance pack' },
-  { id: '1.20.1', loader: 'fabric', polar: false, summary: 'Fabric · performance pack' },
-  { id: '1.19.4', loader: 'fabric', polar: false, summary: 'Fabric · performance pack' },
-  { id: '1.19.2', loader: 'fabric', polar: false, summary: 'Fabric · performance pack' },
-  { id: '1.18.2', loader: 'fabric', polar: false, summary: 'Fabric · performance pack' },
-  { id: '1.17.1', loader: 'fabric', polar: false, summary: 'Fabric · performance pack' },
-  { id: '1.16.5', loader: 'fabric', polar: true, summary: 'Polar Client · Fabric · performance pack' },
-  { id: '1.12.2', loader: 'legacy-fabric', polar: false, summary: 'Legacy Fabric · performance pack' },
-  { id: '1.8.9', loader: 'legacy-fabric', polar: true, summary: 'Polar Client · Legacy Fabric' },
+  { id: '26.3', loader: 'fabric', pawbis: true, summary: 'Pawbis Client · Fabric · performance pack' },
+  { id: '26.2', loader: 'fabric', pawbis: true, summary: 'Pawbis Client · Fabric · performance pack' },
+  { id: '1.21.11', loader: 'fabric', pawbis: true, summary: 'Pawbis Client · Fabric · performance pack' },
+  { id: '1.21.10', loader: 'fabric', pawbis: true, summary: 'Pawbis Client · Fabric · performance pack' },
+  { id: '1.21.8', loader: 'fabric', pawbis: true, summary: 'Pawbis Client · Fabric · performance pack' },
+  { id: '1.21.5', loader: 'fabric', pawbis: false, summary: 'Fabric · performance pack' },
+  { id: '1.21.4', loader: 'fabric', pawbis: false, summary: 'Fabric · performance pack' },
+  { id: '1.21.1', loader: 'fabric', pawbis: false, summary: 'Fabric · performance pack' },
+  { id: '1.20.6', loader: 'fabric', pawbis: false, summary: 'Fabric · performance pack' },
+  { id: '1.20.4', loader: 'fabric', pawbis: false, summary: 'Fabric · performance pack' },
+  { id: '1.20.2', loader: 'fabric', pawbis: false, summary: 'Fabric · performance pack' },
+  { id: '1.20.1', loader: 'fabric', pawbis: false, summary: 'Fabric · performance pack' },
+  { id: '1.19.4', loader: 'fabric', pawbis: false, summary: 'Fabric · performance pack' },
+  { id: '1.19.2', loader: 'fabric', pawbis: false, summary: 'Fabric · performance pack' },
+  { id: '1.18.2', loader: 'fabric', pawbis: false, summary: 'Fabric · performance pack' },
+  { id: '1.17.1', loader: 'fabric', pawbis: false, summary: 'Fabric · performance pack' },
+  { id: '1.16.5', loader: 'fabric', pawbis: true, summary: 'Pawbis Client · Fabric · performance pack' },
+  { id: '1.12.2', loader: 'legacy-fabric', pawbis: false, summary: 'Legacy Fabric · performance pack' },
+  { id: '1.8.9', loader: 'legacy-fabric', pawbis: true, summary: 'Pawbis Client · Legacy Fabric' },
 ];
 
 const DEFAULT_VERSION = '26.3';
@@ -39,9 +39,9 @@ function versionInfo(id) {
   return { ...v, loaderName: LOADER_NAMES[v.loader] };
 }
 
-/** File name of the Polar Client mod jar built for a version (in the launcher's resources/mod folder). */
+/** File name of the Pawbis Client mod jar built for a version (in the launcher's resources/mod folder). */
 function modJarName(id) {
-  return `polarclient-${versionInfo(id).id}.jar`;
+  return `pawbisclient-${versionInfo(id).id}.jar`;
 }
 
 /** 26.3 keeps the original "instance" folder so existing worlds, settings and servers stay where they are. */

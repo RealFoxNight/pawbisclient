@@ -1,6 +1,6 @@
 'use strict';
 // The launcher window can be closed while the game keeps running (the launcher stays open for the game). Opening
-// Polar Client again, or the game closing, must not touch the closed window: Electron throws "Object has been
+// Pawbis Client again, or the game closing, must not touch the closed window: Electron throws "Object has been
 // destroyed" for any call on it, which players saw as "A JavaScript error occurred in the main process".
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -97,7 +97,7 @@ function loadMain() {
   };
 }
 
-test('opening Polar Client again brings the window back, even after the window was closed', () => {
+test('opening Pawbis Client again brings the window back, even after the window was closed', () => {
   const m = loadMain();
   m.emit('second-instance');
   assert.equal(m.windows.length, 1, 'opens the window');

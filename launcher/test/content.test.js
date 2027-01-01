@@ -16,7 +16,7 @@ const news = require('../src/core/news');
 const { DiscordPresence, activityFor, encode } = require('../src/core/discord');
 const { startBridge } = require('../src/core/bridge');
 
-const tmp = (name) => fs.mkdtempSync(path.join(os.tmpdir(), `polar-${name}-`));
+const tmp = (name) => fs.mkdtempSync(path.join(os.tmpdir(), `pawbis-${name}-`));
 
 // ---------------------------------------------------------------- Modrinth packs
 
@@ -216,8 +216,8 @@ test('Discord activity: launcher, menus, singleplayer, partner and private serve
   const priv = on({ state: 'server', server: 'play.example.net' });
   assert.equal(priv.details, 'Playing on a server');
   assert.equal(priv.state, 'Minecraft 1.21.11');
-  assert.equal(priv.assets.large_image, 'logo', 'the Polar logo');
-  assert.equal(priv.assets.large_text, 'Polar Client');
+  assert.equal(priv.assets.large_image, 'logo', 'the Pawbis logo');
+  assert.equal(priv.assets.large_text, 'Pawbis Client');
   assert.equal(priv.timestamps.start, startedAt / 1000);
   assert.ok(!JSON.stringify(priv).includes('example.net'), "a private server's address is never shown");
   assert.equal(on({ state: 'server' }).details, 'Playing on a server');
@@ -294,7 +294,7 @@ test('Discord IPC: handshake, the status after READY, pings and a clean stop', a
 
 function post(port, token, pathname, body) {
   return new Promise((resolve, reject) => {
-    const req = http.request({ host: '127.0.0.1', port, path: pathname, method: 'POST', headers: { 'x-polar-token': token, 'Content-Type': 'application/json' } }, (res) => {
+    const req = http.request({ host: '127.0.0.1', port, path: pathname, method: 'POST', headers: { 'x-pawbis-token': token, 'Content-Type': 'application/json' } }, (res) => {
       let data = '';
       res.on('data', (c) => (data += c));
       res.on('end', () => resolve({ status: res.statusCode, body: data ? JSON.parse(data) : null }));

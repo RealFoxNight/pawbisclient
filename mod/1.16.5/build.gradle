@@ -6,7 +6,7 @@ version = project.mod_version
 group = project.maven_group
 
 base {
-	archivesName = "polarclient-mc${project.minecraft_version}"
+	archivesName = "pawbisclient-mc${project.minecraft_version}"
 }
 
 // The menus, HUD mods and settings are shared by every Minecraft version (../common); this project adds the
@@ -45,6 +45,6 @@ java {
 
 jar {
 	from("../LICENSE") {
-		rename { "${it}_polarclient" }
+		rename { "${it}_pawbisclient" }
 	}
 }

@@ -1,5 +1,5 @@
 // Giveaways: an Enter button, winners picked at random when time is up (by the bot's alarm), and, when the prize is a
-// Polar cosmetic, a fresh one-use code for each winner that only they can see (the "Claim your code" button).
+// Pawbis cosmetic, a fresh one-use code for each winner that only they can see (the "Claim your code" button).
 import catalog from '../catalog.js';
 import { COLOR, PERM, ephemeral, options, button, row, parseDuration, humanDuration, ts, clip } from './util.js';
 
@@ -172,7 +172,7 @@ export const components = {
       const w = bot.sql.exec('SELECT * FROM winners WHERE giveaway = ? AND user = ?', g.id, x.uid).toArray()[0];
       if (!w) return ephemeral('Only the winners can claim this. Better luck next time!');
       if (!w.code) return ephemeral("Your code couldn't be made automatically. A moderator will send it to you; open a ticket if they haven't.");
-      return ephemeral(`🎁 Your code for **${itemName(g.item)}**:\n## \`${w.code}\`\nRedeem it in the Polar Client launcher: **Cosmetics > Redeem**. It works once, so don't share it.`);
+      return ephemeral(`🎁 Your code for **${itemName(g.item)}**:\n## \`${w.code}\`\nRedeem it in the Pawbis Client launcher: **Cosmetics > Redeem**. It works once, so don't share it.`);
     }
     if (g.status !== 'running' || g.ends <= Date.now()) return ephemeral('This giveaway has ended.');
     if (action === 'enter') {

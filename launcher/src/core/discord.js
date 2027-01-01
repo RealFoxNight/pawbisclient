@@ -150,14 +150,14 @@ class DiscordPresence {
 }
 
 /**
- * The activity for the launcher's state. Discord shows the application's name ("Playing Polar Client") above these
+ * The activity for the launcher's state. Discord shows the application's name ("Playing Pawbis Client") above these
  * two lines. game: null in the launcher, else { version, startedAt, where } where `where` comes from the mod:
  * { state: 'menu' | 'singleplayer' | 'server' | 'hidden', server? }. partner: matched partnered server, or null.
  */
 // an https image works without uploading it to the Discord app (like the partners' logos)
 
 function activityFor({ version, game, partner }) {
-  const baseAssets = { large_image: 'logo', large_text: 'Polar Client' };
+  const baseAssets = { large_image: 'logo', large_text: 'Pawbis Client' };
   if (!game) return { details: 'In the launcher', state: `Minecraft ${version}`, assets: baseAssets };
 
   const w = game.where || {};
@@ -170,10 +170,10 @@ function activityFor({ version, game, partner }) {
         details: `Playing ${partner.name || 'a partner server'}`,
         state: 'On a partnered server',
         timestamps: started,
-        assets: { large_image: partner.logo || 'logo', large_text: partner.name || 'Polar Client', small_image: 'logo', small_text: 'Polar Client' },
+        assets: { large_image: partner.logo || 'logo', large_text: partner.name || 'Pawbis Client', small_image: 'logo', small_text: 'Pawbis Client' },
       };
     }
-    // any other server stays private: no name or address, the Polar logo
+    // any other server stays private: no name or address, the Pawbis logo
     return {
       details: 'Playing on a server',
       state: `Minecraft ${game.version}`,

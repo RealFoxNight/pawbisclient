@@ -12,7 +12,7 @@ const vanilla = require('./fixtures/vanilla-26.3.json');
 const fabric = require('./fixtures/fabric-profile.json');
 
 function tempStore() {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'polar-accounts-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pawbis-accounts-'));
   return new Store(dir);
 }
 
@@ -64,14 +64,14 @@ test('account bridge: secret required, lists accounts, hands out a session', asy
   });
   try {
     const base = `http://127.0.0.1:${bridge.port}`;
-    assert.equal(bridge.env.POLAR_BRIDGE, `${bridge.port}:${bridge.token}`);
+    assert.equal(bridge.env.PAWBIS_BRIDGE, `${bridge.port}:${bridge.token}`);
     assert.equal((await fetch(`${base}/accounts`)).status, 403, 'no secret, no answer');
-    assert.equal((await fetch(`${base}/accounts`, { headers: { 'x-polar-token': 'wrong' } })).status, 403);
-    const list = await (await fetch(`${base}/accounts`, { headers: { 'x-polar-token': bridge.token } })).json();
+    assert.equal((await fetch(`${base}/accounts`, { headers: { 'x-pawbis-token': 'wrong' } })).status, 403);
+    const list = await (await fetch(`${base}/accounts`, { headers: { 'x-pawbis-token': bridge.token } })).json();
     assert.deepEqual(list, { selected: 'a1', accounts: [{ uuid: 'a1', name: 'Owner', type: 'msa' }] }, 'only public fields go out');
-    const bad = await fetch(`${base}/session`, { method: 'POST', headers: { 'x-polar-token': bridge.token }, body: JSON.stringify({ uuid: '../x' }) });
+    const bad = await fetch(`${base}/session`, { method: 'POST', headers: { 'x-pawbis-token': bridge.token }, body: JSON.stringify({ uuid: '../x' }) });
     assert.equal(bad.status, 400);
-    const ok = await fetch(`${base}/session`, { method: 'POST', headers: { 'x-polar-token': bridge.token }, body: JSON.stringify({ uuid: 'b50ad385829d3141a2167e7d7539ba7f' }) });
+    const ok = await fetch(`${base}/session`, { method: 'POST', headers: { 'x-pawbis-token': bridge.token }, body: JSON.stringify({ uuid: 'b50ad385829d3141a2167e7d7539ba7f' }) });
     assert.equal((await ok.json()).accessToken, 'tok');
   } finally {
     await bridge.close();

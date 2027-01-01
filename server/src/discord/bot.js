@@ -1,4 +1,4 @@
-// Polar Bot: the Polar Client Discord server's bot, as one Durable Object. Discord sends every command, button and
+// Pawbis Bot: the Pawbis Client Discord server's bot, as one Durable Object. Discord sends every command, button and
 // form to the Worker (/discord/interactions); the Worker checks Discord's signature and hands it here. The bot keeps
 // its data (cases, tickets, giveaways, settings) in this object's SQLite database and uses its alarm for timed work:
 // giveaways ending, temporary bans running out, and posting launcher updates from news.json into #updates.
@@ -8,12 +8,12 @@ import { ephemeral, Refusal, COLOR, has, PERM, refuse, clip, userTag } from './u
 import * as moderation from './moderation.js';
 import * as tickets from './tickets.js';
 import * as giveaways from './giveaways.js';
-import * as polar from './polar.js';
+import * as pawbis from './pawbis.js';
 import * as roles from './roles.js';
 import { internal } from './game.js';
 import { sameSecret } from '../token.js';
 
-const MODULES = [moderation, tickets, giveaways, polar];
+const MODULES = [moderation, tickets, giveaways, pawbis];
 const NEWS_EVERY = 15 * 60 * 1000;
 const CACHE_MS = 60 * 1000;
 
@@ -86,7 +86,7 @@ export class Bot {
   async fetch(request) {
     const url = new URL(request.url);
     try {
-      const origin = request.headers.get('X-Polar-Site');
+      const origin = request.headers.get('X-Pawbis-Site');
       if (origin && /^https:\/\/[a-z0-9.-]+$/i.test(origin) && this.config().site !== origin) this.setConfig({ site: origin });
       if (url.pathname === '/interaction') return Response.json(await this.interaction(await request.json()));
       if (url.pathname.startsWith('/discord/admin/')) return await this.admin(request, url.pathname.slice('/discord/admin/'.length));
@@ -116,7 +116,7 @@ export class Bot {
     if (e instanceof Refusal) return ephemeral(e.message);
     if (e instanceof DiscordError) {
       console.error(e.message);
-      if (e.status === 403) return ephemeral("Discord didn't let me do that. Check that the **Polar Bot** role is above the roles involved (Server Settings > Roles) and that I can see this channel.");
+      if (e.status === 403) return ephemeral("Discord didn't let me do that. Check that the **Pawbis Bot** role is above the roles involved (Server Settings > Roles) and that I can see this channel.");
       return ephemeral(`Discord said no: ${clip(e.data && e.data.message, 200)}`);
     }
     console.error(e && e.stack ? e.stack : e);
@@ -141,9 +141,9 @@ export class Bot {
 
   async route(x) {
     const { i } = x;
-    if (!i.guild_id) return ephemeral('Use me in the Polar Client server.');
+    if (!i.guild_id) return ephemeral('Use me in the Pawbis Client server.');
     const cfg = this.config();
-    if (cfg.guild && i.guild_id !== cfg.guild) return ephemeral('This bot only works in the Polar Client server.');
+    if (cfg.guild && i.guild_id !== cfg.guild) return ephemeral('This bot only works in the Pawbis Client server.');
     const h = this.handlers;
     if (i.type === 2) {
       const fn = h.commands[x.data.name];
@@ -246,14 +246,14 @@ export class Bot {
     }
   }
 
-  /** A call to the Polar server (the Hub), as the admin. */
+  /** A call to the Pawbis server (the Hub), as the admin. */
   async hub(path, init = {}) {
-    const stub = this.env.HUB.get(this.env.HUB.idFromName('polar'));
+    const stub = this.env.HUB.get(this.env.HUB.idFromName('pawbis'));
     const res = await stub.fetch(new Request(`https://hub${path}`, {
       ...init, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${this.env.ADMIN_TOKEN || ''}`, ...(init.headers || {}) },
     }));
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Refusal(data.error || `The Polar server said ${res.status}.`);
+    if (!res.ok) throw new Refusal(data.error || `The Pawbis server said ${res.status}.`);
     return data;
   }
 
@@ -281,7 +281,7 @@ export class Bot {
       await giveaways.endDue(this, now);
       await moderation.expireBans(this, now);
       const cfg = this.config();
-      if (!cfg.newsCheckedAt || now - cfg.newsCheckedAt >= NEWS_EVERY - 5000) await polar.postNews(this);
+      if (!cfg.newsCheckedAt || now - cfg.newsCheckedAt >= NEWS_EVERY - 5000) await pawbis.postNews(this);
     } catch (e) {
       console.error('alarm:', e && e.stack ? e.stack : e);
     } finally {
@@ -328,7 +328,7 @@ export class Bot {
     let member = g.roles.find((r) => /^members?$/i.test(r.name) && !r.managed);
     if (!member) {
       member = await this.rest.post(`/guilds/${gid}/roles`, { name: 'Member', color: 0x94a3b8, hoist: false, mentionable: false, permissions: '0' },
-        { reason: 'Polar Bot setup: the Member role' });
+        { reason: 'Pawbis Bot setup: the Member role' });
       this.forget('guild');
       done.push('made the Member role');
     }
@@ -345,7 +345,7 @@ export class Bot {
       this.setConfig({ ticketPanel: { channel: now.tickets, message: msg.id } });
       done.push('posted the ticket button');
     }
-    await polar.postNews(this, { quiet: !now.newsSeeded }); // the first time, only remember what was already out
+    await pawbis.postNews(this, { quiet: !now.newsSeeded }); // the first time, only remember what was already out
     this.setConfig({ newsSeeded: true });
     await this.schedule();
     return { ok: true, done };

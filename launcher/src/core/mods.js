@@ -1,5 +1,5 @@
 'use strict';
-// Installs Fabric API, the Polar Client mod and optional performance mods into the instance's mods folder.
+// Installs Fabric API, the Pawbis Client mod and optional performance mods into the instance's mods folder.
 // Only files the launcher installed itself are ever removed; your own mods are left alone.
 const fs = require('node:fs');
 const fsp = require('node:fs/promises');
@@ -11,7 +11,7 @@ const MODRINTH = 'https://api.modrinth.com/v2';
 
 /**
  * Optional mods shown in the launcher, all from Modrinth for Fabric. "performance" is the performance pack; "extras" are
- * other people's mods Polar can add for you. Each is installed only on versions Modrinth has a build of it for, and
+ * other people's mods Pawbis can add for you. Each is installed only on versions Modrinth has a build of it for, and
  * anything a mod requires (Iris needs Sodium, for example) is installed with it.
  */
 const OPTIONAL_MODS = [
@@ -160,14 +160,14 @@ async function makeModsAgree({ modsDir, chosen, keep, managed, installed, skippe
 /**
  * Brings the mods folder in line with the selection.
  * loader: 'fabric' or 'legacy-fabric'.
- * bundledJar: path to the Polar Client mod jar shipped with the launcher (may be missing in dev);
+ * bundledJar: path to the Pawbis Client mod jar shipped with the launcher (may be missing in dev);
  * null for versions the mod isn't built for.
  * log(msg): progress/warnings. Returns { installed: [names], skipped: [names] }.
  */
-async function syncMods({ gameDir, gameVersion, loader = 'fabric', enabledOptional, bundledJar, polar = true, log = () => {} }) {
+async function syncMods({ gameDir, gameVersion, loader = 'fabric', enabledOptional, bundledJar, pawbis = true, log = () => {} }) {
   const modsDir = path.join(gameDir, 'mods');
   await fsp.mkdir(modsDir, { recursive: true });
-  const stateFile = path.join(modsDir, '.polar-managed.json');
+  const stateFile = path.join(modsDir, '.pawbis-managed.json');
   let managed = [];
   try {
     managed = JSON.parse(await fsp.readFile(stateFile, 'utf8'));
@@ -227,18 +227,18 @@ async function syncMods({ gameDir, gameVersion, loader = 'fabric', enabledOption
     }
   }
 
-  // Polar Client itself (only on the versions it is built for)
-  const polarName = 'polarclient.jar';
-  if (!polar) {
+  // Pawbis Client itself (only on the versions it is built for)
+  const polarName = 'pawbisclient.jar';
+  if (!pawbis) {
     // nothing to add; a stray copy we put here earlier is removed below
   } else if (bundledJar && fs.existsSync(bundledJar)) {
     await fsp.copyFile(bundledJar, path.join(modsDir, polarName));
     keep.add(polarName);
-    installed.push('Polar Client');
-    if (!managed.some((m) => m.filename === polarName)) managed.push({ id: 'polarclient', filename: polarName });
+    installed.push('Pawbis Client');
+    if (!managed.some((m) => m.filename === polarName)) managed.push({ id: 'pawbisclient', filename: polarName });
   } else {
-    log('Polar Client mod jar is not bundled (run "npm run bundle-mod" after building the mod). Starting without it.');
-    skipped.push('Polar Client');
+    log('Pawbis Client mod jar is not bundled (run "npm run bundle-mod" after building the mod). Starting without it.');
+    skipped.push('Pawbis Client');
   }
 
   if (loader !== 'legacy-fabric') {

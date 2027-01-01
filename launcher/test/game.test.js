@@ -38,7 +38,7 @@ function zipOf(files) {
 }
 
 test('prepare() installs and lays out Minecraft 1.8.9 with Legacy Fabric', async () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'polar-game-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'pawbis-game-'));
   const os_ = process.platform === 'win32' ? 'windows' : process.platform === 'darwin' ? 'osx' : 'linux';
   const routes = new Map();
   const serve = (url, body) => { routes.set(url, Buffer.isBuffer(body) ? body : Buffer.from(typeof body === 'string' ? body : JSON.stringify(body))); return routes.get(url); };
@@ -108,10 +108,10 @@ test('prepare() installs and lays out Minecraft 1.8.9 with Legacy Fabric', async
   fs.writeFileSync(path.join(root, 'instance', 'servers.dat'), 'servers');
 
   const logs = [];
-  // the launcher ships one Polar jar per version; 1.8.9 must get its own
-  const jars = fs.mkdtempSync(path.join(os.tmpdir(), 'polar-jars-'));
-  for (const v of ['26.3', '1.8.9']) fs.writeFileSync(path.join(jars, `polarclient-${v}.jar`), `polar for ${v}`);
-  const gm = new GameManager({ rootDir: root, bundledJar: (id) => path.join(jars, `polarclient-${id}.jar`), launcherVersion: '1.0.0', onEvent: (t, d) => { if (t === 'log') logs.push(d); } });
+  // the launcher ships one Pawbis jar per version; 1.8.9 must get its own
+  const jars = fs.mkdtempSync(path.join(os.tmpdir(), 'pawbis-jars-'));
+  for (const v of ['26.3', '1.8.9']) fs.writeFileSync(path.join(jars, `pawbisclient-${v}.jar`), `pawbis for ${v}`);
+  const gm = new GameManager({ rootDir: root, bundledJar: (id) => path.join(jars, `pawbisclient-${id}.jar`), launcherVersion: '1.0.0', onEvent: (t, d) => { if (t === 'log') logs.push(d); } });
   const settings = { gameVersion: '1.8.9', memoryGb: 3, width: 1280, height: 720, javaPath: '', jvmArgs: '', optionalMods: ['sodium'], quickJoin: '' };
   const p = await gm.prepare(settings);
 
@@ -126,9 +126,9 @@ test('prepare() installs and lays out Minecraft 1.8.9 with Legacy Fabric', async
   const natives = fs.readdirSync(p.dirs.natives).sort();
   for (const f of ['OpenAL64.dll', 'jinput-raw_64.dll', 'lwjgl64.dll']) assert.ok(natives.includes(f), `${f} unpacked`);
   assert.ok(!natives.includes('META-INF'));
-  // mods: Legacy Fabric API (asked for with the legacy-fabric loader) and the 1.8.9 Polar jar
-  assert.deepEqual(fs.readdirSync(path.join(p.dirs.game, 'mods')).sort(), ['.polar-managed.json', 'legacy-fabric-api-1.13.5.jar', 'polarclient.jar']);
-  assert.equal(fs.readFileSync(path.join(p.dirs.game, 'mods', 'polarclient.jar'), 'utf8'), 'polar for 1.8.9');
+  // mods: Legacy Fabric API (asked for with the legacy-fabric loader) and the 1.8.9 Pawbis jar
+  assert.deepEqual(fs.readdirSync(path.join(p.dirs.game, 'mods')).sort(), ['.pawbis-managed.json', 'legacy-fabric-api-1.13.5.jar', 'pawbisclient.jar']);
+  assert.equal(fs.readFileSync(path.join(p.dirs.game, 'mods', 'pawbisclient.jar'), 'utf8'), 'pawbis for 1.8.9');
   assert.equal(asked.length, 1);
   assert.ok(logs.some((l) => l.includes('Minecraft 1.8.9 with Legacy Fabric Loader 0.20.1')));
 

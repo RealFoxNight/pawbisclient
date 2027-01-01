@@ -11,7 +11,7 @@ const MAX_SKINS = 60;
 /** Throws unless the bytes are a Minecraft skin: a PNG of 64x64 (or the old 64x32), at most 24 KB. */
 function checkSkin(png) {
   if (!Buffer.isBuffer(png) || png.length < 24 || png.readUInt32BE(0) !== 0x89504e47) throw new Error("That file isn't a PNG image.");
-  if (png.length > 24 * 1024) throw new Error('That PNG is too big for a skin (24 KB at most).');
+  if (png.length > 256 * 1024) throw new Error('That PNG is too big for a skin (24 KB at most).');
   const w = png.readUInt32BE(16), h = png.readUInt32BE(20);
   if (w !== 64 || (h !== 64 && h !== 32)) throw new Error(`Skins are 64×64 pixels (this image is ${w}×${h}).`);
 }

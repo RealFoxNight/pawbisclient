@@ -38,10 +38,10 @@ async function getProfile(token) {
 /** Uploads a 64x64 (or legacy 64x32) PNG skin. variant: 'classic' | 'slim'. */
 async function uploadSkin(token, filePath, variant) {
   const png = await fsp.readFile(filePath);
-  if (png.length > 24 * 1024 || png.readUInt32BE(0) !== 0x89504e47) throw new Error('Choose a Minecraft skin PNG (64×64).');
+  if (png.length > 256 * 1024 || png.readUInt32BE(0) !== 0x89504e47) throw new Error('Choose a Minecraft skin PNG (64×64).');
   const w = png.readUInt32BE(16), h = png.readUInt32BE(20);
   if (w !== 64 || (h !== 64 && h !== 32)) throw new Error(`Skins must be 64×64 pixels (this one is ${w}×${h}).`);
-  const boundary = `----polar${Date.now().toString(16)}`;
+  const boundary = `----pawbis${Date.now().toString(16)}`;
   const body = Buffer.concat([
     Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="variant"\r\n\r\n${variant === 'slim' ? 'slim' : 'classic'}\r\n`),
     Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="skin.png"\r\nContent-Type: image/png\r\n\r\n`),

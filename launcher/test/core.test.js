@@ -109,7 +109,7 @@ test('launch command for macOS adds -XstartOnFirstThread and skips custom size w
   assert.ok(args[args.indexOf('-cp') + 1].includes(':'));
 });
 
-test('a modded version without Mojang\'s JVM flags still gets Polar\'s smooth GC flags (it used to get none)', () => {
+test('a modded version without Mojang\'s JVM flags still gets Pawbis\'s smooth GC flags (it used to get none)', () => {
   // 1.21.11-style vanilla profile: no "default-user-jvm"; merged with Fabric the way the launcher does it
   const plain = { ...vanilla, arguments: { ...vanilla.arguments } };
   delete plain.arguments['default-user-jvm'];
@@ -126,7 +126,7 @@ test('a modded version without Mojang\'s JVM flags still gets Polar\'s smooth GC
   assert.ok(g1.includes('-XX:+UseG1GC') && g1.includes('-XX:MaxGCPauseMillis=50'), 'Java 8: tuned G1');
 });
 
-test('JVM defaults: Polar picks smooth GC flags for versions without Mojang\'s own', () => {
+test('JVM defaults: Pawbis picks smooth GC flags for versions without Mojang\'s own', () => {
   // a 1.21-style profile: no "default-user-jvm" in its arguments
   const merged = mergeProfiles(vanilla, fabric);
   const bare = { ...merged, arguments: { ...merged.arguments, 'default-user-jvm': undefined } };
@@ -154,7 +154,7 @@ test('JVM defaults: Polar picks smooth GC flags for versions without Mojang\'s o
   // 26.x keeps Mojang\'s defaults, minus their collector when you pick one
   const mojang = buildLaunchCommand({ profile: merged, env: WIN, java: 'java', javaMajor: 25, libraries: resolveLibraries(merged, WIN), dirs, account, settings: { memoryGb: 4, jvmArgs: '-XX:+UseG1GC' } }).args;
   assert.ok(!mojang.includes('-XX:+UseZGC') && mojang.includes('-XX:+UseG1GC') && mojang.includes('-XX:+AlwaysPreTouch'));
-  assert.ok(!mojang.includes('-XX:+PerfDisableSharedMem'), "Polar's flags don't stack onto Mojang's");
+  assert.ok(!mojang.includes('-XX:+PerfDisableSharedMem'), "Pawbis's flags don't stack onto Mojang's");
 });
 
 test('processArgs handles string and list values', () => {

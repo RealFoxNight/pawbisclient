@@ -1,8 +1,8 @@
 {
-  "name": "polar-client-server",
+  "name": "pawbis-server",
   "private": true,
   "type": "module",
-  "description": "The Polar Client server: sign-in, cosmetics, the Polar badge and settings sync, on Cloudflare Workers.",
+  "description": "The Pawbis server: sign-in, cosmetics, the Pawbis badge and settings sync, on Cloudflare Workers.",
   "scripts": {
     "test": "node --test --no-warnings test/*.test.js",
     "deploy": "wrangler deploy"

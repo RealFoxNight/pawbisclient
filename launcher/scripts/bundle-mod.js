@@ -1,6 +1,6 @@
 'use strict';
-// Copies the built Polar Client mod jars (one per Minecraft version, ../mod/<version>/build/libs) into resources/mod
-// as polarclient-<version>.jar, so the launcher ships them and installs the right one for the version you play.
+// Copies the built Pawbis Client mod jars (one per Minecraft version, ../mod/<version>/build/libs) into resources/mod
+// as pawbisclient-<version>.jar, so the launcher ships them and installs the right one for the version you play.
 const fs = require('node:fs');
 const path = require('node:path');
 const { VERSIONS, modJarName } = require('../src/core/catalog');
@@ -13,7 +13,7 @@ function builtJar(version) {
   const libs = path.join(modRoot, version, 'build', 'libs');
   if (!fs.existsSync(libs)) return null;
   const jar = fs.readdirSync(libs)
-    .filter((f) => /^polarclient-.*\.jar$/.test(f) && !/-(sources|dev)\.jar$/.test(f))
+    .filter((f) => /^pawbisclient-.*\.jar$/.test(f) && !/-(sources|dev)\.jar$/.test(f))
     .map((f) => ({ f, t: fs.statSync(path.join(libs, f)).mtimeMs }))
     .sort((a, b) => b.t - a.t)[0];
   return jar ? path.join(libs, jar.f) : null;
@@ -21,10 +21,10 @@ function builtJar(version) {
 
 fs.mkdirSync(outDir, { recursive: true });
 // the single jar older launchers shipped (26.3 only)
-fs.rmSync(path.join(outDir, 'polarclient.jar'), { force: true });
+fs.rmSync(path.join(outDir, 'pawbisclient.jar'), { force: true });
 
 const missing = [];
-for (const v of VERSIONS.filter((x) => x.polar)) {
+for (const v of VERSIONS.filter((x) => x.pawbis)) {
   const jar = builtJar(v.id);
   const dest = path.join(outDir, modJarName(v.id));
   if (!jar) {

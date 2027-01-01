@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; img-src 'self' data: polar-cos: https://mc-heads.net https://cdn.modrinth.com https://raw.githubusercontent.com; style-src 'self'; script-src 'self'; font-src 'self'; connect-src polar-cos:" />
-  <title>Polar Client</title>
+        content="default-src 'self'; img-src 'self' data: pawbis-cos: https://mc-heads.net https://cdn.modrinth.com https://raw.githubusercontent.com; style-src 'self'; script-src 'self'; font-src 'self'; connect-src pawbis-cos:" />
+  <title>Pawbis Client</title>
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="redesign.css" />
 </head>
@@ -56,7 +56,7 @@
   </svg>
 
   <div class="titlebar">
-    <div class="titlebar-brand"><img src="assets/mark-256.png" alt="" /> <span>Polar Client</span></div>
+    <div class="titlebar-brand"><img src="assets/pawbis-mark.svg" alt="" /> <span>Pawbis Client</span></div>
     <div class="titlebar-drag"></div>
     <div class="window-buttons">
       <button class="win-btn" data-win="minimize" aria-label="Minimize"><svg viewBox="0 0 12 12"><path d="M2 6h8"/></svg></button>
@@ -68,13 +68,12 @@
   <div class="app">
     <nav class="sidebar" aria-label="Main">
       <div class="sidebar-brand">
-        <img src="assets/mark-256.png" alt="" />
-        <span class="brand-text"><b>Polar Client</b><span class="brand-version" id="brandVersion">v1.0.0</span></span>
+        <img src="assets/pawbis-mark.svg" alt="" />
+        <span class="brand-text"><b>Pawbis Client</b><span class="brand-version" id="brandVersion">v1.0.0</span></span>
       </div>
       <p class="nav-group">Play</p>
       <button class="nav-item active" data-page="home" title="Home"><svg><use href="#i-home"/></svg><span>Home</span></button>
       <button class="nav-item" data-page="servers" title="Servers"><svg><use href="#i-globe"/></svg><span>Servers</span></button>
-      <button class="nav-item" data-page="partners" title="Partner servers"><svg><use href="#i-star"/></svg><span>Partners</span></button>
       <p class="nav-group">Library</p>
       <button class="nav-item" data-page="mods" title="Mods"><svg><use href="#i-layers"/></svg><span>Mods</span></button>
       <button class="nav-item" data-page="browse" title="Browse"><svg><use href="#i-search"/></svg><span>Browse</span><span class="nav-badge" id="browseBadge" hidden></span></button>
@@ -93,7 +92,7 @@
       <!-- top-right actions, shown on every page -->
       <div class="top-actions">
         <button class="account-chip" id="accountChip">
-          <img id="accountAvatar" src="assets/mark-256.png" alt="" />
+          <img id="accountAvatar" src="assets/pawbis-mark.svg" alt="" />
           <span class="account-text"><span class="account-name-row"><span class="account-coins" id="accountCoins" hidden></span><span class="account-name" id="accountName">Sign in</span></span><span class="account-sub" id="accountSub">Add an account</span></span>
           <svg class="chev"><use href="#i-down"/></svg>
         </button>
@@ -109,7 +108,7 @@
 
       <div class="update-banner" id="updateBanner" hidden>
         <svg><use href="#i-download"/></svg>
-        <span id="updateText">A new version of Polar Client is ready.</span>
+        <span id="updateText">A new version of Pawbis Client is ready.</span>
         <button class="btn small primary" id="updateBtn">Update now</button>
         <button class="btn small ghost" id="updateManual" hidden>Download in browser</button>
         <button class="icon-btn" id="updateLater" aria-label="Later">×</button>
@@ -132,7 +131,7 @@
             <canvas class="hero-snow" id="snow"></canvas>
             <div class="hero-shade"></div>
             <div class="hero-inner">
-              <img class="hero-logo" src="assets/logo.webp" alt="Polar Client" />
+              <img class="hero-logo" src="assets/pawbis-wordmark.svg" alt="Pawbis Client" />
               <p class="tagline">Your Minecraft. Your way.</p>
               <div class="chips">
                 <span class="chip"><span class="chip-ico grass"></span><span id="versionChip">Minecraft 26.3</span></span>
@@ -161,7 +160,7 @@
             </button>
           </div>
 
-          <section class="panel partners-home" id="partnersPanel" hidden>
+          <section class="panel partners-home" id="partnersPanel" hidden style="display:none">
             <div class="panel-head"><h2>Partner Servers</h2><button class="link-btn" data-goto="partners">All partners</button></div>
             <div class="partner-mini-grid" id="partnerMini"></div>
           </section>
@@ -177,7 +176,7 @@
           </section>
 
           <section class="panel">
-            <div class="panel-head"><h2>Polar Features</h2></div>
+            <div class="panel-head"><h2>Pawbis Features</h2></div>
             <div class="feature-grid" id="featureGrid"></div>
           </section>
         </section>
@@ -195,9 +194,9 @@
         </section>
 
         <!-- PARTNERS -->
-        <section class="page" id="page-partners">
+        <section class="page" id="page-partners" style="display:none">
           <header class="page-head">
-            <div><h1>Partner servers</h1><p>Servers that team up with Polar Client. Join them in one click.</p></div>
+            <div><h1>Partner servers</h1><p>Servers that team up with Pawbis Client. Join them in one click.</p></div>
           </header>
           <div class="partner-cards" id="partnerCards"></div>
           <div class="partner-banner">
@@ -206,7 +205,7 @@
               <small>OPEN FOR PARTNERS</small>
               <h2 class="pb-none">Still looking for collaborations</h2>
               <h2 class="pb-some">Want your server here too?</h2>
-              <p class="pb-none">We don't have any partner servers yet. Run a server and want your players on Polar? Come talk to us on Discord.</p>
+              <p class="pb-none">We don't have any partner servers yet. Run a server and want your players on Pawbis? Come talk to us on Discord.</p>
               <p class="pb-some">Partners get a card here, a spot on Home and custom cosmetics for their players. Come talk to us on Discord.</p>
             </div>
             <button class="btn primary" data-discord><svg><use href="#i-chat"/></svg>Join our Discord</button>
@@ -215,7 +214,7 @@
             <section class="panel partner-card">
               <h2>What partners get</h2>
               <ul class="partner-points">
-                <li><svg><use href="#i-star"/></svg><span><b>A spot on this page</b>Your server here, with one-click Join, for every Polar player.</span></li>
+                <li><svg><use href="#i-star"/></svg><span><b>A spot on this page</b>Your server here, with one-click Join, for every Pawbis player.</span></li>
                 <li><svg><use href="#i-sparkle"/></svg><span><b>Your own cosmetic</b>A cape or badge for your server's players.</span></li>
                 <li><svg><use href="#i-bell"/></svg><span><b>News on Home</b>Events and seasons shown in What's new.</span></li>
               </ul>
@@ -223,7 +222,7 @@
             <section class="panel partner-card">
               <h2>How to partner</h2>
               <ol class="partner-steps">
-                <li>Join the Polar Client Discord.</li>
+                <li>Join the Pawbis Client Discord.</li>
                 <li>Open a ticket and tell us about your server.</li>
                 <li>We'll set up your listing together.</li>
               </ol>
@@ -235,7 +234,7 @@
         <!-- MODS -->
         <section class="page" id="page-mods">
           <header class="page-head">
-            <div><h1>Mods</h1><p id="modsSub">Polar Client's own features are always installed. Press <kbd>Right Shift</kbd> in game to turn them on or off.</p></div>
+            <div><h1>Mods</h1><p id="modsSub">Pawbis Client's own features are always installed. Press <kbd>Right Shift</kbd> in game to turn them on or off.</p></div>
             <div class="row-actions"><button class="btn ghost" id="openModsFolder"><svg><use href="#i-folder"/></svg>Game folder</button></div>
           </header>
           <div class="notice" id="modsNotice" hidden><svg><use href="#i-layers"/></svg><span id="modsNoticeText"></span></div>
@@ -283,9 +282,9 @@
         <!-- COSMETICS -->
         <section class="page" id="page-cosmetics">
           <header class="page-head">
-            <div><h1>Cosmetics</h1><p id="cosSubtitle">Polar cosmetics that every Polar player can see.</p></div>
+            <div><h1>Cosmetics</h1><p id="cosSubtitle">Pawbis cosmetics that every Pawbis player can see.</p></div>
             <div class="row-actions">
-              <div class="seg" id="cosTabs"><button class="active" data-tab="wardrobe">Polar wardrobe</button><button data-tab="skin">Skin &amp; capes</button></div>
+              <div class="seg" id="cosTabs"><button class="active" data-tab="wardrobe">Pawbis wardrobe</button><button data-tab="skin">Skin &amp; capes</button></div>
               <button class="btn ghost" id="reloadProfile" hidden><svg><use href="#i-refresh"/></svg>Reload</button>
             </div>
           </header>
@@ -300,7 +299,7 @@
                   <div class="seg small" id="wrPose" title="Try the wings in each pose"><button class="active" data-pose="idle">Idle</button><button data-pose="walk">Walk</button><button data-pose="sprint">Sprint</button><button data-pose="sneak">Sneak</button><button data-pose="glide">Glide</button><button data-pose="fly">Fly</button></div>
                   <div class="wr-hint">Drag to turn</div>
                 </div>
-                <label class="toggle"><input type="checkbox" id="wrBadge" /><span></span>Show the Polar badge next to my name</label>
+                <label class="toggle"><input type="checkbox" id="wrBadge" /><span></span>Show the Pawbis badge next to my name</label>
                 <div class="row-actions">
                   <button class="btn ghost" id="wrUndo" disabled>Undo changes</button>
                   <button class="btn primary" id="wrSave" disabled>Save outfit</button>
@@ -364,7 +363,7 @@
         <!-- FRIENDS -->
         <section class="page" id="page-friends">
           <header class="page-head">
-            <div><h1>Friends</h1><p>See which friends are on Polar and where they're playing, and invite them to your server.</p></div>
+            <div><h1>Friends</h1><p>See which friends are on Pawbis and where they're playing, and invite them to your server.</p></div>
             <form class="row-actions" id="friendAdd">
               <input type="text" id="friendName" placeholder="Minecraft name" maxlength="16" spellcheck="false" autocomplete="off" />
               <button class="btn primary" type="submit"><svg><use href="#i-plus"/></svg>Add friend</button>
@@ -390,7 +389,7 @@
             <div class="setting-card">
               <div class="setting-title">Memory <span class="setting-value" id="memValue">4 GB</span></div>
               <input type="range" id="memSlider" min="2" max="16" step="1" />
-              <div class="hint">4–6 GB is plenty for Polar Client with the performance pack. A profile can have its own.</div>
+              <div class="hint">4–6 GB is plenty for Pawbis Client with the performance pack. A profile can have its own.</div>
             </div>
             <div class="setting-card">
               <div class="setting-title">Window</div>
@@ -411,9 +410,9 @@
               <div class="setting-title">Launcher</div>
               <label class="toggle"><input type="checkbox" id="closeOnLaunch" /><span></span>Hide launcher while playing</label>
               <label class="toggle"><input type="checkbox" id="discordStatus" /><span></span>Show what I'm playing on Discord</label>
-              <div class="hint" id="discordHint">Your Discord profile shows the version and the server you're on while the Discord app is open. Hide the server in game: Polar menu › Discord Status.</div>
-              <label class="toggle"><input type="checkbox" id="polarSync" /><span></span>Sync my Polar settings between PCs</label>
-              <div class="hint">Your Polar menu settings, HUD layout and waypoints follow your Microsoft account to any PC with Polar.</div>
+              <div class="hint" id="discordHint">Your Discord profile shows the version and the server you're on while the Discord app is open. Hide the server in game: Pawbis menu › Discord Status.</div>
+              <label class="toggle"><input type="checkbox" id="pawbisSync" /><span></span>Sync my Pawbis settings between PCs</label>
+              <div class="hint">Your Pawbis menu settings, HUD layout and waypoints follow your Microsoft account to any PC with Pawbis.</div>
               <label class="toggle"><input type="checkbox" id="snowToggle" /><span></span>Snowfall on the home page</label>
               <div class="row-actions">
                 <button class="btn ghost small" id="openGameFolder">Game folder</button>
@@ -445,7 +444,7 @@
           </header>
 
           <section class="panel admin-section" id="serverAdminPanel">
-            <div class="panel-head"><h2>Server Admin (Polar server)</h2><div class="row-actions"><button class="btn ghost small" id="srvAdminRefresh"><svg><use href="#i-refresh"/></svg>Refresh</button><button class="btn ghost small" id="srvAdminLogout">Disconnect</button></div></div>
+            <div class="panel-head"><h2>Server Admin (Pawbis server)</h2><div class="row-actions"><button class="btn ghost small" id="srvAdminRefresh"><svg><use href="#i-refresh"/></svg>Refresh</button><button class="btn ghost small" id="srvAdminLogout">Disconnect</button></div></div>
             <p class="hint">Connect with the server admin password (from <code>server/admin-password.txt</code> / deploy config) to manage server-side coins, partnered servers, players/capes, and codes.</p>
             <div class="row-actions admin-tools" id="srvAdminConnectRow">
               <input type="password" id="srvAdminPassword" placeholder="Server admin password" spellcheck="false" style="flex:1;min-width:220px;padding:9px 11px;border-radius:10px;border:1px solid var(--line-strong);background:rgba(6,14,32,.72);color:var(--text);" />
@@ -518,7 +517,7 @@
       </div>
 
       <footer class="footer">
-        <span>POLAR CLIENT <b id="footVersion">1.0.0</b></span><i></i>
+        <span>PAWBIS CLIENT <b id="footVersion">1.0.0</b></span><i></i>
         <span id="footGame">MINECRAFT 26.3</span><i></i>
         <span id="footLoader">FABRIC</span>
         <span class="foot-spacer"></span>

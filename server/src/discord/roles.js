@@ -23,7 +23,7 @@ async function checkRole(x, role) {
   if (role.managed || role.id === x.i.guild_id) refuse("That role is managed by Discord or another app, so it can't be given by hand.");
   const g = await x.bot.guild();
   if (x.uid !== g.owner_id && role.position >= await x.bot.top(x.member.roles)) refuse(`**${role.name}** is the same as or above your highest role.`);
-  if (role.position >= await x.bot.top((await x.bot.me()).roles)) refuse(`**${role.name}** is above my highest role. Drag the **Polar Bot** role above it in Server Settings > Roles.`);
+  if (role.position >= await x.bot.top((await x.bot.me()).roles)) refuse(`**${role.name}** is above my highest role. Drag the **Pawbis Bot** role above it in Server Settings > Roles.`);
 }
 
 const running = (bot) => bot.sql.exec("SELECT * FROM rolejobs WHERE status = 'running' ORDER BY id LIMIT 1").toArray()[0] || null;

@@ -216,7 +216,7 @@ function makeZip(files) {
 }
 
 test('natives jars unpack without META-INF and never outside the folder', async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'polar-natives-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pawbis-natives-'));
   const jar = path.join(dir, 'natives.jar');
   fs.writeFileSync(jar, makeZip([
     ['META-INF/MANIFEST.MF', 'Manifest-Version: 1.0', false],
@@ -242,10 +242,10 @@ test('catalog: every version, folders per version, servers copied into a new fol
   assert.equal(catalog.versionInfo('1.12.2').loader, 'legacy-fabric');
   assert.equal(catalog.versionInfo('1.8.9').loader, 'legacy-fabric');
   assert.equal(catalog.versionInfo('1.8.9').loaderName, 'Legacy Fabric');
-  assert.deepEqual(catalog.VERSIONS.filter((v) => v.polar).map((v) => v.id), ['26.3', '26.2', '1.21.11', '1.21.10', '1.21.8', '1.16.5', '1.8.9'], 'the versions Polar Client is built for');
-  assert.equal(catalog.modJarName('1.8.9'), 'polarclient-1.8.9.jar');
-  assert.equal(catalog.modJarName('nope'), 'polarclient-26.3.jar');
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'polar-root-'));
+  assert.deepEqual(catalog.VERSIONS.filter((v) => v.pawbis).map((v) => v.id), ['26.3', '26.2', '1.21.11', '1.21.10', '1.21.8', '1.16.5', '1.8.9'], 'the versions Pawbis Client is built for');
+  assert.equal(catalog.modJarName('1.8.9'), 'pawbisclient-1.8.9.jar');
+  assert.equal(catalog.modJarName('nope'), 'pawbisclient-26.3.jar');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'pawbis-root-'));
   assert.equal(catalog.gameDirFor(root, '26.3'), path.join(root, 'instance'));
   assert.equal(catalog.gameDirFor(root, '1.16.5'), path.join(root, 'instances', '1.16.5'));
   fs.mkdirSync(path.join(root, 'instance'));
@@ -278,29 +278,29 @@ function fakeModrinth(byLoader) {
   return asked;
 }
 
-test('mods: Legacy Fabric API on 1.8.9, no Polar jar on other versions, missing builds skipped', async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'polar-mods-'));
-  const bundled = path.join(dir, 'polarclient.jar');
-  fs.writeFileSync(bundled, 'polar');
+test('mods: Legacy Fabric API on 1.8.9, no Pawbis jar on other versions, missing builds skipped', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pawbis-mods-'));
+  const bundled = path.join(dir, 'pawbisclient.jar');
+  fs.writeFileSync(bundled, 'pawbis');
 
   const asked = fakeModrinth({ 'legacy-fabric': { 'legacy-fabric-api': '1.13.5' } });
-  let res = await syncMods({ gameDir: dir, gameVersion: '1.8.9', loader: 'legacy-fabric', enabledOptional: ['sodium'], bundledJar: null, polar: false });
+  let res = await syncMods({ gameDir: dir, gameVersion: '1.8.9', loader: 'legacy-fabric', enabledOptional: ['sodium'], bundledJar: null, pawbis: false });
   assert.deepEqual(asked, ['legacy-fabric:legacy-fabric-api'], 'no performance pack for Legacy Fabric');
-  assert.deepEqual(fs.readdirSync(path.join(dir, 'mods')).sort(), ['.polar-managed.json', 'legacy-fabric-api-1.13.5.jar']);
+  assert.deepEqual(fs.readdirSync(path.join(dir, 'mods')).sort(), ['.pawbis-managed.json', 'legacy-fabric-api-1.13.5.jar']);
   assert.deepEqual(res.installed, ['Legacy Fabric API 1.13.5']);
 
   fakeModrinth({});
-  res = await syncMods({ gameDir: dir, gameVersion: '1.8.9', loader: 'legacy-fabric', enabledOptional: [], bundledJar: null, polar: false });
+  res = await syncMods({ gameDir: dir, gameVersion: '1.8.9', loader: 'legacy-fabric', enabledOptional: [], bundledJar: null, pawbis: false });
   assert.deepEqual(res.skipped, ['Legacy Fabric API'], 'a missing Legacy Fabric API build is not fatal');
 
-  // 1.16.5: Fabric API + the performance mods that exist; the Polar jar from an earlier 26.3 sync is removed
-  const dir2 = fs.mkdtempSync(path.join(os.tmpdir(), 'polar-mods-'));
+  // 1.16.5: Fabric API + the performance mods that exist; the Pawbis jar from an earlier 26.3 sync is removed
+  const dir2 = fs.mkdtempSync(path.join(os.tmpdir(), 'pawbis-mods-'));
   fakeModrinth({ fabric: { 'fabric-api': '0.169.0', sodium: '0.8.0' } });
-  await syncMods({ gameDir: dir2, gameVersion: '26.3', enabledOptional: ['sodium'], bundledJar: bundled, polar: true });
-  assert.ok(fs.existsSync(path.join(dir2, 'mods', 'polarclient.jar')));
+  await syncMods({ gameDir: dir2, gameVersion: '26.3', enabledOptional: ['sodium'], bundledJar: bundled, pawbis: true });
+  assert.ok(fs.existsSync(path.join(dir2, 'mods', 'pawbisclient.jar')));
   fakeModrinth({ fabric: { 'fabric-api': '0.42.0+1.16', sodium: 'mc1.16.5-0.2.0' } });
-  res = await syncMods({ gameDir: dir2, gameVersion: '1.16.5', enabledOptional: ['sodium', 'immediatelyfast'], bundledJar: null, polar: false });
-  assert.deepEqual(fs.readdirSync(path.join(dir2, 'mods')).sort(), ['.polar-managed.json', 'fabric-api-0.42.0+1.16.jar', 'sodium-mc1.16.5-0.2.0.jar']);
+  res = await syncMods({ gameDir: dir2, gameVersion: '1.16.5', enabledOptional: ['sodium', 'immediatelyfast'], bundledJar: null, pawbis: false });
+  assert.deepEqual(fs.readdirSync(path.join(dir2, 'mods')).sort(), ['.pawbis-managed.json', 'fabric-api-0.42.0+1.16.jar', 'sodium-mc1.16.5-0.2.0.jar']);
   assert.deepEqual(res.skipped, ['ImmediatelyFast']);
   fs.rmSync(dir, { recursive: true, force: true });
   fs.rmSync(dir2, { recursive: true, force: true });
