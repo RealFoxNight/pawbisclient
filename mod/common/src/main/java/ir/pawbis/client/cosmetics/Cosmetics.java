@@ -236,7 +236,7 @@ public final class Cosmetics {
 
 	private static void refreshState() {
 		try {
-			JsonObject o = LauncherBridge.pawbis("GET", "/polar/state", null, 5000);
+			JsonObject o = LauncherBridge.pawbis("GET", "/pawbis/state", null, 5000);
 			signedIn = o.has("signedIn") && o.get("signedIn").getAsBoolean();
 			signInError = o.has("error") && !signedIn ? str(o, "error") : null;
 			if (signedIn && catalog == null && !catalogLoading) loadCatalog();
@@ -285,7 +285,7 @@ public final class Cosmetics {
 			JsonArray arr = new JsonArray();
 			for (String u : uuids) arr.add(new com.google.gson.JsonPrimitive(u));
 			body.add("uuids", arr);
-			JsonObject o = LauncherBridge.pawbis("POST", "/polar/players", body.toString(), 15000);
+			JsonObject o = LauncherBridge.pawbis("POST", "/pawbis/players", body.toString(), 15000);
 			JsonObject players = o.has("players") ? o.getAsJsonObject("players") : new JsonObject();
 			for (String u : uuids) {
 				JsonElement e = players.get(u);
@@ -484,7 +484,7 @@ public final class Cosmetics {
 
 	private static void pollEvents() {
 		try {
-			JsonObject o = LauncherBridge.pawbis("GET", "/polar/events", null, 5000);
+			JsonObject o = LauncherBridge.pawbis("GET", "/pawbis/events", null, 5000);
 			if (!o.has("events")) return;
 			for (JsonElement e : o.getAsJsonArray("events")) {
 				if (!e.isJsonObject()) continue;
