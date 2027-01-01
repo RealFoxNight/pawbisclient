@@ -119,6 +119,39 @@ public final class PawbisApi {
 		});
 	}
 
+	/** Updates the account loadout on the Pawbis server and refreshes the cached profile. */
+	public static void updateLoadout(String loadoutJson) {
+		if (!authenticated || token == null || loadoutJson == null) return;
+		EXECUTOR.execute(() -> {
+			try {
+				request("PUT", "/v1/me/loadout", loadoutJson, token);
+				refreshProfileInternal();
+			} catch (Exception e) {
+				PawbisClientLog.warn("Cosmetics loadout update failed: {}", e.getMessage());
+			}
+		});
+	}
+
+	/** Uploads the account skin metadata/picture payload through the authenticated Pawbis API. */
+	public static void updateSkin(String skinJson) {
+		if (!authenticated || token == null || skinJson == null) return;
+		EXECUTOR.execute(() -> {
+			try {
+				request("PUT", "/v1/me/skin", skinJson, token);
+				refreshProfileInternal();
+			} catch (Exception e) {
+				PawbisClientLog.warn("Skin update failed: {}", e.getMessage());
+			}
+		});
+	}
+
+	private static void refreshProfileInternal() throws IOException {
+		String response = request("GET", "/v1/me", null, token);
+		if (jsonString(response, "uuid") == null || jsonString(response, "name") == null) throw new IOException("Invalid profile response");
+		profileJson = response;
+		profileUpdated = System.currentTimeMillis();
+	}
+
 	private static void health() throws IOException {
 		String response = request("GET", "/v1/health", null, null);
 		if (!response.contains("\"ok\":true")) {
