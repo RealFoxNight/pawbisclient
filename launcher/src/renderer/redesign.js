@@ -1,4 +1,4 @@
-// Polar Client launcher redesign: small UI additions that sit on top of app.js.
+// Pawbis Client launcher redesign: small UI additions that sit on top of app.js.
 // app.js keeps all of the launcher's behaviour; this file only adds the
 // Discord links, the offline banner, the play-button details and the
 // "Ask on Discord" button in the crash helper.
