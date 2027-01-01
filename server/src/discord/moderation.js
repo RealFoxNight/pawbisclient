@@ -18,7 +18,7 @@ const ACTIONS = {
 const reports = new Map(); // user -> recent report times (to stop report spam)
 
 const who = (u) => `<@${u.id}> (${userTag(u)})`;
-const botUser = (bot) => ({ id: bot.env.DISCORD_APP_ID || '0', username: 'Polar Bot' });
+const botUser = (bot) => ({ id: bot.env.DISCORD_APP_ID || '0', username: 'Pawbis Bot' });
 
 /** The user and (if they're in the server) member an option points at. */
 function target(x, name = 'user') {
@@ -57,7 +57,7 @@ async function checkTarget(x, user, member, verb) {
     refuse(`**${userTag(user)}**'s highest role is the same as or above yours, so you can't ${verb} them.`);
   }
   if (theirs >= await bot.top((await bot.me()).roles)) {
-    refuse(`**${userTag(user)}**'s highest role is above mine. Drag the **Polar Bot** role higher in Server Settings > Roles.`);
+    refuse(`**${userTag(user)}**'s highest role is above mine. Drag the **Pawbis Bot** role higher in Server Settings > Roles.`);
   }
 }
 
@@ -380,7 +380,7 @@ export const commands = {
     if (!role || role.managed || role.id === x.i.guild_id) return ephemeral("That role is managed by Discord or another app, so it can't be given by hand.");
     const g = await x.bot.guild();
     if (x.uid !== g.owner_id && role.position >= await x.bot.top(x.member.roles)) return ephemeral(`**${role.name}** is the same as or above your highest role.`);
-    if (role.position >= await x.bot.top((await x.bot.me()).roles)) return ephemeral(`**${role.name}** is above my highest role. Drag the **Polar Bot** role above it in Server Settings > Roles.`);
+    if (role.position >= await x.bot.top((await x.bot.me()).roles)) return ephemeral(`**${role.name}** is above my highest role. Drag the **Pawbis Bot** role above it in Server Settings > Roles.`);
     const adding = sub === 'add';
     if (adding === member.roles.includes(role.id)) return ephemeral(`${who(user)} ${adding ? 'already has' : "doesn't have"} **${role.name}**.`);
     const path = `/guilds/${x.bot.guildId()}/members/${user.id}/roles/${role.id}`;
