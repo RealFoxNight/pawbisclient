@@ -619,7 +619,7 @@ export class Hub {
       if (l.activeTag) players[uuid].tags = [l.activeTag]; // left out when there's none
       const skin = this.skinOf(uuid);
       // replace: offline profiles always wear their Pawbis skin; a Microsoft account's own skin wins when the game has it
-      if (skin) players[uuid].skin = { ...skin, replace: isOfflineUuid(uuid) };
+      if (skin) players[uuid].skin = { ...skin, replace: true };
     }
     return { players, ttl: 120 };
   }
