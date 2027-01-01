@@ -70,6 +70,30 @@ public final class PawbisApi {
 		return token;
 	}
 
+	/** Clears the local Pawbis session and cached account data. */
+	public static void logout() {
+		token = null;
+		authenticated = false;
+		profileJson = null;
+		syncJson = null;
+		profileUpdated = 0L;
+		syncUpdated = 0L;
+		online = 0;
+	}
+
+	/** Re-authenticates the current Minecraft session after a token expires. */
+	public static void reconnect(MinecraftClient client) {
+		EXECUTOR.execute(() -> {
+			try {
+				signIn(client);
+				refreshOnlineInternal();
+			} catch (Exception e) {
+				authenticated = false;
+				PawbisClientLog.warn("Pawbis reconnect failed: {}", e.getMessage());
+			}
+		});
+	}
+
 	public static String profileJson() { return profileJson; }
 	public static String syncJson() { return syncJson; }
 	public static long profileUpdated() { return profileUpdated; }
@@ -195,15 +219,17 @@ public final class PawbisApi {
 	}
 
 	public static void refreshOnline() {
-		EXECUTOR.execute(() -> {
-			try {
-				String response = request("GET", "/v1/online", null, token);
-				Matcher m = JSON_ONLINE.matcher(response);
-				if (m.find()) online = Integer.parseInt(m.group(1));
-			} catch (Exception e) {
-				PawbisClientLog.warn("Online count update failed: {}", e.getMessage());
-			}
-		});
+		EXECUTOR.execute(PawbisApi::refreshOnlineInternal);
+	}
+
+	private static void refreshOnlineInternal() {
+		try {
+			String response = request("GET", "/v1/online", null, token);
+			Matcher m = JSON_ONLINE.matcher(response);
+			if (m.find()) online = Integer.parseInt(m.group(1));
+		} catch (Exception e) {
+			PawbisClientLog.warn("Online count update failed: {}", e.getMessage());
+		}
 	}
 
 	private static String request(String method, String path, String body, String bearer) throws IOException {
