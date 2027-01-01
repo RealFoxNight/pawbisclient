@@ -199,7 +199,7 @@ function createWindow() {
     show: false,
     backgroundColor: '#060E1E',
     title: 'Pawbis Client',
-    icon: path.join(__dirname, '..', 'build', 'icon.png'),
+    icon: path.join(__dirname, '..', '..', 'branding', 'pawbis-mark.svg'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
