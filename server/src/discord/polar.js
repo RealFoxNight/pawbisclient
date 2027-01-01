@@ -1,14 +1,14 @@
-// Polar Client commands (download, FAQ, server status, cosmetics, redeem codes), the bot's settings, /help, and the
+// Pawbis Client commands (download, FAQ, server status, cosmetics, redeem codes), the bot's settings, /help, and the
 // update posts: new entries in the launcher's news feed are posted in the updates channel.
 import { COLOR, PERM, ephemeral, say, options, clip, row, parseDuration, humanDuration, modal, modalValues } from './util.js';
 import { FAQ, COMMANDS } from './commands.js';
 import { ITEMS, TYPE_NAMES, searchItems, itemName } from './giveaways.js';
 
-export const DEFAULT_NEWS_URL = 'https://raw.githubusercontent.com/PolarClientMC/polar-client/main/news.json';
+export const DEFAULT_NEWS_URL = 'https://raw.githubusercontent.com/PolarClientMC/pawbisclient/main/news.json';
 
 const site = (bot) => bot.config().site || bot.env.PUBLIC_URL || '';
 // where people get Polar: the website (never GitHub). WEBSITE_URL in the server's settings can change it.
-export const WEBSITE = 'https://polar-website.polarclientminecraft.workers.dev';
+export const WEBSITE = 'https://polar-website.pawbis.workers.dev';
 const website = (bot) => {
   const w = String((bot.env && bot.env.WEBSITE_URL) || '').replace(/\/+$/, '');
   return /^https:\/\/[a-z0-9.-]+$/i.test(w) && !/github\.com$/i.test(new URL(w).hostname) ? w : WEBSITE;
@@ -16,7 +16,7 @@ const website = (bot) => {
 
 async function news(bot) {
   return bot.cached('news', async () => {
-    const res = await fetch(bot.env.NEWS_URL || DEFAULT_NEWS_URL, { headers: { 'User-Agent': 'PolarBot' }, cf: { cacheTtl: 120 } });
+    const res = await fetch(bot.env.NEWS_URL || DEFAULT_NEWS_URL, { headers: { 'User-Agent': 'PawbisBot' }, cf: { cacheTtl: 120 } });
     if (!res.ok) throw new Error(`news ${res.status}`);
     const data = await res.json();
     return Array.isArray(data) ? data : data.items || [];
@@ -58,7 +58,7 @@ export async function postNews(bot, { quiet = false } = {}) {
           embeds: [{ title: clip(`${n.tag === 'Update' ? '🆕 ' : '📰 '}${n.title || 'News'}`, 256), description: clip(n.body || '', 4000), color: COLOR.ice,
             url: newsLink(bot, n), ...(n.date ? { footer: { text: n.date } } : {}) }],
           components: [row(
-            { type: 2, style: 5, label: 'Get Polar Client', url: website(bot) },
+            { type: 2, style: 5, label: 'Get Pawbis Client', url: website(bot) },
             ...(n.tag === 'Update' ? [{ type: 2, style: 5, label: "What's new", url: `${website(bot)}/changelog/` }] : []),
           )],
         });
@@ -80,7 +80,7 @@ function itemEmbed(bot, item) {
     title: item.name, color: item.special ? COLOR.purple : COLOR.ice,
     description: `${TYPE_NAMES[item.type] || item.type}${item.special ? ' · **code-only**: given away in events and giveaways' : ' · free in the launcher wardrobe'}`,
     ...(site(bot) ? { thumbnail: { url: `${site(bot)}/cosmetics/thumbs/${item.id}.png` } } : {}),
-    footer: { text: 'Wear it from Cosmetics in the Polar Client launcher' },
+    footer: { text: 'Wear it from Cosmetics in the Pawbis Client launcher' },
   };
 }
 
@@ -91,9 +91,9 @@ const HELP = {
 export const commands = {
   download(x) {
     const url = site(x.bot);
-    return say('', { embeds: [{ title: '⬇️ Download Polar Client', color: COLOR.ice, url: url || undefined,
+    return say('', { embeds: [{ title: '⬇️ Download Pawbis Client', color: COLOR.ice, url: url || undefined,
       description: 'Free, for Windows, macOS and Linux.\n\n**1.** Download and run the installer.\n**2.** Sign in with your Microsoft account.\n**3.** Pick a version or profile next to Play, and press **Play**.' }],
-    components: url ? [row({ type: 2, style: 5, label: 'Get Polar Client', url })] : [] });
+    components: url ? [row({ type: 2, style: 5, label: 'Get Pawbis Client', url })] : [] });
   },
 
   faq(x) {
@@ -110,7 +110,7 @@ export const commands = {
       up = Boolean(h.ok);
       fields.push({ name: 'Cosmetics', value: String(h.items), inline: true });
       const o = await bot.hub('/v1/online', { method: 'GET' });
-      fields.push({ name: 'On Polar now', value: String(o.online), inline: true });
+      fields.push({ name: 'On Pawbis now', value: String(o.online), inline: true });
     } catch {
       // shown as down
     }
@@ -120,14 +120,14 @@ export const commands = {
     } catch {
       // no news
     }
-    return say('', { embeds: [{ title: up ? '🟢 Polar is online' : '🔴 The Polar server isn\'t answering', color: up ? COLOR.green : COLOR.red, fields,
+    return say('', { embeds: [{ title: up ? '🟢 Pawbis is online' : '🔴 The Pawbis server isn\'t answering', color: up ? COLOR.green : COLOR.red, fields,
       footer: { text: up ? 'Cosmetics, friends and settings sync are working.' : 'The game still works; cosmetics and friends come back when the server does.' } }] });
   },
 
   async online(x) {
     try {
       const o = await x.bot.hub('/v1/online', { method: 'GET' });
-      return say(`🟢 **${o.online}** ${o.online === 1 ? 'person is' : 'people are'} on Polar Client right now.`);
+      return say(`🟢 **${o.online}** ${o.online === 1 ? 'person is' : 'people are'} on Pawbis Client right now.`);
     } catch {
       return say("I can't reach the Polar server right now.");
     }
@@ -194,7 +194,7 @@ export const commands = {
     const c = bot.config();
     const ch = (id) => (id ? `<#${id}>` : 'not set');
     const e = c.escalation || {};
-    return ephemeral('', { embeds: [{ title: 'Polar Bot settings', color: COLOR.blue, fields: [
+    return ephemeral('', { embeds: [{ title: 'Pawbis Bot settings', color: COLOR.blue, fields: [
       { name: 'Mod log', value: ch(c.modlog), inline: true }, { name: 'Reports', value: c.reports ? ch(c.reports) : 'the mod log', inline: true },
       { name: 'Tickets', value: ch(c.tickets), inline: true }, { name: 'Update posts', value: ch(c.updates), inline: true },
       { name: 'Giveaways', value: ch(c.giveaways), inline: true }, { name: 'Crash logs', value: c.crashes ? ch(c.crashes) : c.reports ? 'the reports channel' : 'the mod log', inline: true }, { name: 'Update ping', value: c.updatePing ? `<@&${c.updatePing}>` : 'nobody', inline: true },
@@ -211,7 +211,7 @@ export const commands = {
     const fields = [{ name: 'For everyone', value: list(pub) }];
     chunk(staff, 10).forEach((cs, i) => fields.push({ name: i ? 'More for staff' : 'For staff (you can use these)', value: clip(list(cs), 1024) }));
     fields.push({ name: 'Also', value: 'Right-click a message > **Apps > Report message** to report it privately.' });
-    return ephemeral('', { embeds: [{ title: '🐻‍❄️ Polar Bot', color: COLOR.ice, fields }] });
+    return ephemeral('', { embeds: [{ title: '🐻‍❄️ Pawbis Bot', color: COLOR.ice, fields }] });
   },
 };
 
@@ -232,7 +232,7 @@ export const modals = {
     if (!a || Date.now() - a.at > 30 * 60000) return ephemeral('That form is too old. Run /announce again.');
     const { title, text } = modalValues(x.data);
     return x.defer(async () => {
-      const embed = { title: clip(title, 256), description: clip(text, 4000), color: COLOR.ice, footer: { text: 'Polar Client' }, timestamp: new Date().toISOString() };
+      const embed = { title: clip(title, 256), description: clip(text, 4000), color: COLOR.ice, footer: { text: 'Pawbis Client' }, timestamp: new Date().toISOString() };
       const files = [];
       if (a.image) {
         const res = await fetch(a.image.url);
