@@ -25,7 +25,7 @@ function updateAdminAccess() {
 const LINKS = [
   { icon: 'i-link', label: 'Website', url: '' },
   { icon: 'i-chat', label: 'Discord', url: '' },
-  { icon: 'i-code', label: 'GitHub', url: 'https://github.com/PolarClientMC/polar-client' },
+  { icon: 'i-code', label: 'GitHub', url: 'https://github.com/RealFoxNight/pawbisclient' },
 ];
 
 const BUILT_IN = {
@@ -1470,12 +1470,12 @@ async function loadSkinLibrary() {
   renderSkinLibrary();
 }
 function canUseSkins() {
-  // Microsoft accounts wear skins on Minecraft; offline profiles wear Polar skins
+  // Microsoft accounts wear skins on Minecraft; offline profiles wear Pawbis skins
   return Boolean(state.accounts.accounts.find((a) => a.uuid === state.accounts.selected));
 }
 function skinSavedText() {
   return state.profile && state.profile.offline
-    ? 'Saved to your Polar profile. You and other Pawbis players see it in game, on any PC.'
+    ? 'Saved to your Pawbis profile. You and other Pawbis players see it in game, on any PC.'
     : 'It shows in game the next time you join a world.';
 }
 function renderSkinLibrary() {
@@ -1629,7 +1629,7 @@ function markNewsSeen() {
 async function loadNews() {
   try {
     const res = await polar.news();
-    newsItems = (res.items || []).map((n) => ({ ...n, title: String(n.title || '').replaceAll('Polar Client', 'Pawbis Client').replaceAll('Polar', 'Pawbis'), body: String(n.body || '').replaceAll('Polar Client', 'Pawbis Client').replaceAll('Polar', 'Pawbis') }));
+    newsItems = (res.items || []).map((n) => ({ ...n, title: String(n.title || '').replaceAll('Pawbis Client', 'Pawbis Client').replaceAll('Polar', 'Pawbis'), body: String(n.body || '').replaceAll('Pawbis Client', 'Pawbis Client').replaceAll('Polar', 'Pawbis') }));
   } catch {
     newsItems = [];
   }
@@ -1873,7 +1873,7 @@ function renderProfile() {
   $('skinName').textContent = p.name;
   $('capeCard').hidden = Boolean(p.offline);
   $('skinHint').textContent = p.offline
-    ? 'A 64×64 PNG skin file. Offline profiles wear a Polar skin: it is saved to your Polar profile, so it stays when you switch PC, and you and other Pawbis players see it in game.'
+    ? 'A 64×64 PNG skin file. Offline profiles wear a Pawbis skin: it is saved to your Pawbis profile, so it stays when you switch PC, and you and other Pawbis players see it in game.'
     : 'A 64×64 PNG skin file. The arm style applies to the skin you upload.';
   const slim = p.skin && p.skin.variant === 'SLIM';
   drawSkin($('skinCanvas'), p.skin && p.skin.data, slim, state.skinSide).catch(() => {});
@@ -2080,7 +2080,7 @@ function renderAccounts() {
     h('button', { class: 'remove', 'data-remove': a.uuid, text: 'Remove', onclick: () => removeAccount(a) }))) : [h('div', { class: 'empty', text: 'No accounts yet.' })]));
   $('offlineName').disabled = false;
   $('addOffline').disabled = false;
-  $('offlineHint').textContent = 'Plays under any name with the default skin: LAN worlds, singleplayer and offline-mode servers. Polar cosmetics and friends work too.';
+  $('offlineHint').textContent = 'Plays under any name with the default skin: LAN worlds, singleplayer and offline-mode servers. Pawbis cosmetics and friends work too.';
 }
 async function selectAccount(a) {
   closeMenus();
@@ -2190,7 +2190,7 @@ async function polarReady(gateId, bodyId) {
     return show("Couldn't load Polar", e.message);
   }
   if (!st.configured) return show("The Pawbis server isn't set up yet", 'Cosmetics, the Polar badge and friends turn on once the Pawbis server is running (deploy-server.bat).');
-  if (!st.account) return show('Add an account first', 'Polar cosmetics and friends work with a Microsoft account or an offline profile.', h('button', { class: 'btn primary', onclick: () => openModal('accountsModal') }, 'Add an account'));
+  if (!st.account) return show('Add an account first', 'Pawbis cosmetics and friends work with a Microsoft account or an offline profile.', h('button', { class: 'btn primary', onclick: () => openModal('accountsModal') }, 'Add an account'));
   const reopen = () => (gateId === 'wardrobeGate' ? openWardrobe(true) : openFriends());
   if (!st.signedIn) {
     show('Signing in to Polar…', `Using ${st.account.name}.`);
@@ -2217,7 +2217,7 @@ function openCosmetics() {
   $('wardrobeTab').hidden = wr.tab !== 'wardrobe';
   $('skinTab').hidden = wr.tab !== 'skin';
   $('reloadProfile').hidden = wr.tab !== 'skin';
-  $('cosSubtitle').textContent = wr.tab === 'wardrobe' ? 'Polar cosmetics that every Pawbis player can see.' : 'Your skin and capes, saved to your Minecraft account so everyone sees them.';
+  $('cosSubtitle').textContent = wr.tab === 'wardrobe' ? 'Pawbis cosmetics that every Pawbis player can see.' : 'Your skin and capes, saved to your Minecraft account so everyone sees them.';
   if (wr.tab === 'wardrobe') {
     openWardrobe();
   } else {
