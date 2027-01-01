@@ -47,6 +47,19 @@ jobs:
             return out.data;
           }
 
+          const landing = await request('/', { headers: { Accept: 'text/html' } });
+          assert(landing.res.status === 200, `GET /: expected 200, got ${landing.res.status} — ${landing.text.slice(0, 200)}`);
+          assert(/Pawbis/i.test(landing.text), 'landing page does not contain Pawbis branding');
+          assert(/Download Pawbis/i.test(landing.text), 'landing page is missing the download action');
+
+          const adminRoute = await request('/admin', { headers: { Accept: 'text/html' }, redirect: 'manual' });
+          assert([301, 302, 307, 308].includes(adminRoute.res.status), `GET /admin: expected redirect, got ${adminRoute.res.status}`);
+          assert((adminRoute.res.headers.get('location') || '').includes('/admin/index.html'), 'admin route does not redirect to /admin/index.html');
+
+          const download = await request('/download', { headers: { Accept: 'text/html' }, redirect: 'manual' });
+          assert([301, 302, 307, 308].includes(download.res.status), `GET /download: expected redirect, got ${download.res.status}`);
+          assert(/github\.com\/RealFoxNight\/pawbisclient\/releases/i.test(download.res.headers.get('location') || ''), 'download route does not point to Pawbis releases');
+
           const catalog = await expect('/cosmetics/catalog.json', { headers: { Accept: 'application/json' } }, 200);
           assert(catalog && Array.isArray(catalog.items), 'cosmetics catalog is missing or invalid');
 
