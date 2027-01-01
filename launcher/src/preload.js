@@ -2,7 +2,7 @@
 // The only bridge between the UI and the launcher. The page gets these functions and nothing else.
 const { contextBridge, ipcRenderer } = require('electron');
 
-const EVENTS = ['game:progress', 'game:log', 'game:exit', 'game:started', 'game:crash', 'win:state', 'accounts:changed', 'servers:changed', 'polar:event', 'update:progress'];
+const EVENTS = ['game:progress', 'game:log', 'game:exit', 'game:started', 'game:crash', 'win:state', 'accounts:changed', 'servers:changed', 'pawbis:event', 'update:progress'];
 
 async function call(channel, ...args) {
   const r = await ipcRenderer.invoke(channel, ...args);
@@ -10,7 +10,7 @@ async function call(channel, ...args) {
   return r.data;
 }
 
-contextBridge.exposeInMainWorld('polar', {
+contextBridge.exposeInMainWorld('pawbis', {
   info: () => call('app:info'),
   window: {
     minimize: () => ipcRenderer.send('win:minimize'),
@@ -58,19 +58,19 @@ contextBridge.exposeInMainWorld('polar', {
     remove: (id) => call('skins:remove', id),
   },
   online: {
-    state: () => call('polar:state'),
-    signIn: () => call('polar:signIn'),
-    me: () => call('polar:me'),
-    catalog: () => call('polar:catalog'),
-    saveLoadout: (loadout) => call('polar:saveLoadout', loadout),
-    redeem: (code) => call('polar:redeem', code),
-    buyCosmetic: (item) => call('polar:buyCosmetic', item),
-    friends: () => call('polar:friends'),
-    addFriend: (name) => call('polar:addFriend', name),
-    acceptFriend: (uuid) => call('polar:acceptFriend', uuid),
-    removeFriend: (uuid) => call('polar:removeFriend', uuid),
-    invite: (uuid) => call('polar:invite', uuid),
-    playing: () => call('polar:playing'),
+    state: () => call('pawbis:state'),
+    signIn: () => call('pawbis:signIn'),
+    me: () => call('pawbis:me'),
+    catalog: () => call('pawbis:catalog'),
+    saveLoadout: (loadout) => call('pawbis:saveLoadout', loadout),
+    redeem: (code) => call('pawbis:redeem', code),
+    buyCosmetic: (item) => call('pawbis:buyCosmetic', item),
+    friends: () => call('pawbis:friends'),
+    addFriend: (name) => call('pawbis:addFriend', name),
+    acceptFriend: (uuid) => call('pawbis:acceptFriend', uuid),
+    removeFriend: (uuid) => call('pawbis:removeFriend', uuid),
+    invite: (uuid) => call('pawbis:invite', uuid),
+    playing: () => call('pawbis:playing'),
   },
   news: () => call('news:get'),
   partners: () => call('partners:get'),
