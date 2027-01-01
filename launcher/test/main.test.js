@@ -71,7 +71,7 @@ test('the launcher window can load everything it shows at startup', async () => 
     'polar:addFriend', 'polar:acceptFriend', 'polar:removeFriend', 'polar:invite', 'polar:playing']) assert.ok(handlers[channel], `${channel} is registered`);
   const polarState = await call('polar:state');
   assert.equal(polarState.ok, true, polarState.error);
-  assert.equal(polarState.data.configured, Boolean(require('../package.json').polar.serverUrl));
+  assert.equal(polarState.data.configured, Boolean(require('../package.json').pawbis.serverUrl));
   assert.equal(polarState.data.signedIn, false);
   assert.equal(polarState.data.sync, true, 'settings sync is on by default');
   assert.equal((await call('settings:get')).data.discordStatus, true, 'Discord status is on by default');
