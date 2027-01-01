@@ -1,6 +1,6 @@
-// The Hub: one Durable Object with Polar's data (its built-in SQLite database) and the open connections of the players
-// who are on Polar right now. Being connected is what "online" means: those players get the Polar badge, and their
-// cosmetics are shown to other Polar players.
+// The Hub: one Durable Object with Pawbis's data (its built-in SQLite database) and the open connections of the players
+// who are on Pawbis right now. Being connected is what "online" means: those players get the Pawbis badge, and their
+// cosmetics are shown to other Pawbis players.
 import catalog from './catalog.js';
 import { signToken, readToken, sameSecret, randomHex } from './token.js';
 import { offlineUuid, isOfflineUuid } from './offline.js';
@@ -24,9 +24,9 @@ const DROP_GRACE = 3 * 60 * 1000; // how long a dropped connection still counts 
 const MAX_SOCKETS = 4; // per player: the launcher and the game, with room for a reconnect
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no 0/O or 1/I
 
-/** A code as people type it: POLAR codes in groups (POLAR-ABCD-EFGH), your own codes as they are. */
+/** A code as people type it: PAWBIS codes in groups (PAWBIS-ABCD-EFGH), your own codes as they are. */
 function prettyCode(c) {
-  return /^POLAR[A-Z2-9]{8}$/.test(c) ? `${c.slice(0, 5)}-${c.slice(5, 9)}-${c.slice(9)}` : c;
+  return /^PAWBIS[A-Z2-9]{8}$/.test(c) ? `${c.slice(0, 5)}-${c.slice(5, 9)}-${c.slice(9)}` : c;
 }
 
 /**
@@ -90,7 +90,7 @@ const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS parties (id TEXT PRIMARY KEY, leader TEXT NOT NULL, created INTEGER NOT NULL)',
   'CREATE TABLE IF NOT EXISTS party_members (party TEXT NOT NULL, uuid TEXT PRIMARY KEY, joined INTEGER NOT NULL)',
   'CREATE TABLE IF NOT EXISTS party_invites (party TEXT NOT NULL, uuid TEXT NOT NULL, created INTEGER NOT NULL, PRIMARY KEY (party, uuid))',
-  // Polar skins: the skin a player saved to Polar (shown by Polar in game, so it follows them to any PC). The PNGs are
+  // Pawbis skins: the skin a player saved to Pawbis (shown by Pawbis in game, so it follows them to any PC). The PNGs are
   // kept once per picture (named by its hash) and served at /v1/skins/<hash>.png.
   'CREATE TABLE IF NOT EXISTS skins (uuid TEXT PRIMARY KEY, hash TEXT NOT NULL, slim INTEGER NOT NULL DEFAULT 0, updated INTEGER NOT NULL)',
   'CREATE TABLE IF NOT EXISTS skin_files (hash TEXT PRIMARY KEY, png TEXT NOT NULL, created INTEGER NOT NULL)',
@@ -294,7 +294,7 @@ export class Hub {
   }
 
   /**
-   * Step 2: we ask Mojang whether that player really joined the challenge; if so, a Polar token for 30 days.
+   * Step 2: we ask Mojang whether that player really joined the challenge; if so, a Pawbis token for 30 days.
    *
    * Mojang sometimes refuses to answer cloud servers like this one (403, 429 or 5xx from hasJoined). Then we don't
    * know who this is yet, and nothing the launcher says about itself can be trusted (anyone can send any name and
@@ -311,7 +311,7 @@ export class Hub {
     if (!row.length) throw new HttpError(401, 'The sign-in took too long. Try again.');
     let profile = await this.hasJoined(name, challenge);
     if (profile === 'unreachable') {
-      if (!mcToken) throw new HttpError(503, "Minecraft's servers didn't answer Polar. Trying another way.", { code: 'mojang-unreachable' });
+      if (!mcToken) throw new HttpError(503, "Minecraft's servers didn't answer Pawbis. Trying another way.", { code: 'mojang-unreachable' });
       profile = await this.profileForToken(mcToken);
     }
     if (!profile) throw new HttpError(401, "Minecraft didn't confirm this sign-in. Sign in again in the launcher.");
@@ -324,7 +324,7 @@ export class Hub {
     this.sql.exec(`INSERT INTO players (uuid, name, first_seen, last_seen) VALUES (?, ?, ?, ?)
       ON CONFLICT (uuid) DO UPDATE SET name = excluded.name, last_seen = excluded.last_seen,
       first_seen = CASE WHEN players.first_seen = 0 THEN excluded.first_seen ELSE players.first_seen END`, uuid, profile.name, now, now);
-    if (this.player(uuid).banned) throw new HttpError(403, 'This account is blocked from Polar features.');
+    if (this.player(uuid).banned) throw new HttpError(403, 'This account is blocked from Pawbis features.');
     const expires = now + TOKEN_TTL;
     const token = await signToken(this.secret(), { u: uuid, n: profile.name, e: expires });
     return json({ token, uuid, name: profile.name, expires });
@@ -335,7 +335,7 @@ export class Hub {
     let res;
     try {
       res = await fetch(`https://sessionserver.mojang.com/session/minecraft/hasJoined?username=${encodeURIComponent(name)}&serverId=${challenge}`, {
-        headers: { 'User-Agent': 'PolarClient/1.0', Accept: 'application/json' },
+        headers: { 'User-Agent': 'PawbisClient/1.0', Accept: 'application/json' },
       });
     } catch {
       return 'unreachable';
@@ -356,7 +356,7 @@ export class Hub {
     let res;
     try {
       res = await fetch('https://api.minecraftservices.com/minecraft/profile', {
-        headers: { Authorization: `Bearer ${mcToken}`, 'User-Agent': 'PolarClient/1.0', Accept: 'application/json' },
+        headers: { Authorization: `Bearer ${mcToken}`, 'User-Agent': 'PawbisClient/1.0', Accept: 'application/json' },
       });
     } catch {
       throw new HttpError(503, "Minecraft's servers can't be reached right now. Try again in a minute.");
@@ -373,7 +373,7 @@ export class Hub {
 
   /**
    * Offline profiles have no Minecraft account to ask Mojang about, so the name is all there is: whoever signs in with
-   * an offline name is that profile on Polar (same id the game uses for it). Older launchers still send a key; it is
+   * an offline name is that profile on Pawbis (same id the game uses for it). Older launchers still send a key; it is
    * ignored.
    */
   async offlineSignIn(request) {
@@ -390,7 +390,7 @@ export class Hub {
         ON CONFLICT (uuid) DO UPDATE SET name = excluded.name, last_seen = excluded.last_seen,
         first_seen = CASE WHEN players.first_seen = 0 THEN excluded.first_seen ELSE players.first_seen END`, uuid, name, now, now);
     });
-    if (this.player(uuid).banned) throw new HttpError(403, 'This account is blocked from Polar features.');
+    if (this.player(uuid).banned) throw new HttpError(403, 'This account is blocked from Pawbis features.');
     const expires = now + TOKEN_TTL;
     const token = await signToken(this.secret(), { u: uuid, n: name, e: expires });
     return json({ token, uuid, name, expires, offline: true });
@@ -401,7 +401,7 @@ export class Hub {
     const t = m && (await readToken(this.secret(), m[1]));
     if (!t || !UUID.test(t.u) || !(t.e > Date.now())) throw new HttpError(401, 'Sign in again.');
     const p = this.player(t.u);
-    if (!p || p.banned) throw new HttpError(403, 'This account is blocked from Polar features.');
+    if (!p || p.banned) throw new HttpError(403, 'This account is blocked from Pawbis features.');
     this.limit(`u:${t.u}`, 240);
     return { uuid: t.u, name: p.name };
   }
@@ -412,7 +412,7 @@ export class Hub {
 
   // ------------------------------------------------------------------ presence
 
-  /** The live connection. While it's open the player counts as on Polar: badge and cosmetics for everyone to see. */
+  /** The live connection. While it's open the player counts as on Pawbis: badge and cosmetics for everyone to see. */
   async live(request, url) {
     if (request.headers.get('Upgrade') !== 'websocket') throw new HttpError(426, 'Expected a WebSocket');
     const me = await this.auth(`Bearer ${url.searchParams.get('token') || ''}`);
@@ -608,7 +608,7 @@ export class Hub {
     return { ok: true, coins: Math.floor(nextCoins), owned: [...this.owned(me.uuid)].filter((id) => ITEMS.has(id)), item: item.id };
   }
 
-  /** Which of these players are on Polar right now, and what they wear. Asked by the game for the players it sees. */
+  /** Which of these players are on Pawbis right now, and what they wear. Asked by the game for the players it sees. */
   lookup(b) {
     const ids = [...new Set((Array.isArray(b.uuids) ? b.uuids : []).slice(0, MAX_LOOKUP).map(dashed).filter(Boolean))];
     const players = {};
@@ -618,13 +618,13 @@ export class Hub {
       players[uuid] = { badge: !l.hideBadge, slots: l.slots };
       if (l.activeTag) players[uuid].tags = [l.activeTag]; // left out when there's none
       const skin = this.skinOf(uuid);
-      // replace: offline profiles always wear their Polar skin; a Microsoft account's own skin wins when the game has it
+      // replace: offline profiles always wear their Pawbis skin; a Microsoft account's own skin wins when the game has it
       if (skin) players[uuid].skin = { ...skin, replace: isOfflineUuid(uuid) };
     }
     return { players, ttl: 120 };
   }
 
-  // ------------------------------------------------------------------ Polar skins
+  // ------------------------------------------------------------------ Pawbis skins
 
   skinOf(uuid) {
     const r = this.sql.exec('SELECT hash, slim FROM skins WHERE uuid = ?', uuid).toArray()[0];
@@ -722,9 +722,9 @@ export class Hub {
   }
 
   /**
-   * For Minecraft servers (the Polar Client plugin): is this player in game with Polar Client right now, and on this
-   * server? Being "on Polar" means signed in to Polar and connected, which a hacked client can't fake the way it can
-   * fake its brand or plugin channels. On cracked servers players have name-based UUIDs, so a premium Polar player is
+   * For Minecraft servers (the Pawbis Client plugin): is this player in game with Pawbis Client right now, and on this
+   * server? Being "on Pawbis" means signed in to Pawbis and connected, which a hacked client can't fake the way it can
+   * fake its brand or plugin channels. On cracked servers players have name-based UUIDs, so a premium Pawbis player is
    * also found by name. Answers yes or no only: never where anyone is.
    */
   playing(request, url) {
@@ -793,7 +793,7 @@ export class Hub {
     const mine = isOfflineUuid(me.uuid);
     const them = this.sql.exec('SELECT uuid, name, first_seen, banned FROM players WHERE name = ? COLLATE NOCASE AND first_seen > 0', name).toArray()
       .sort((a, b) => Number(isOfflineUuid(a.uuid) !== mine) - Number(isOfflineUuid(b.uuid) !== mine))[0];
-    if (!them || !them.first_seen) throw new HttpError(404, `${name} hasn't used Polar yet. Ask them to sign in to the Polar launcher first.`);
+    if (!them || !them.first_seen) throw new HttpError(404, `${name} hasn't used Pawbis yet. Ask them to sign in to the Pawbis launcher first.`);
     if (them.uuid === me.uuid) throw new HttpError(400, "That's you!");
     const st = this.state(me.uuid, them.uuid);
     if (st === 'friends') throw new HttpError(409, `You're already friends with ${them.name}.`);
@@ -806,7 +806,7 @@ export class Hub {
     }
     const count = Object.values(this.sql.exec('SELECT COUNT(*) FROM friends WHERE uuid = ?', me.uuid).toArray()[0])[0];
     if (count >= MAX_FRIENDS) throw new HttpError(409, `You can have up to ${MAX_FRIENDS} friends and requests.`);
-    if (them.banned) throw new HttpError(404, `${name} hasn't used Polar yet. Ask them to sign in to the Polar launcher first.`);
+    if (them.banned) throw new HttpError(404, `${name} hasn't used Pawbis yet. Ask them to sign in to the Pawbis launcher first.`);
     this.link(me.uuid, them.uuid, 'out', 'in', now);
     this.tell(them.uuid, { type: 'friends', event: 'request', from: { uuid: me.uuid, name: me.name } });
     return { ...this.friends(me), message: `Friend request sent to ${them.name}.` };
@@ -841,7 +841,7 @@ export class Hub {
     this.limit(`i:${me.uuid}`, 20);
     const other = dashed(b.uuid);
     if (!other || this.state(me.uuid, other) !== 'friends') throw new HttpError(404, 'You can only invite friends.');
-    if (!this.online(other) || this.status(other) === 'invisible') throw new HttpError(409, "They're not on Polar right now.");
+    if (!this.online(other) || this.status(other) === 'invisible') throw new HttpError(409, "They're not on Pawbis right now.");
     if (this.status(other) === 'busy') throw new HttpError(409, "They're busy right now, so invites are held. Try a message.");
     const server = String(b.server || (this.where(me.uuid) || {}).server || '').slice(0, 100);
     if (!server) throw new HttpError(400, "Join a server first, then invite your friend to it.");
@@ -904,21 +904,21 @@ export class Hub {
     return { sent: true };
   }
 
-  // ------------------------------------------------------------------ crash logs and reports (to Polar's Discord)
+  // ------------------------------------------------------------------ crash logs and reports (to Pawbis's Discord)
 
-  /** Asks Polar Bot to post something (crash logs, reports). */
+  /** Asks Pawbis Bot to post something (crash logs, reports). */
   async toBot(kind, data) {
-    if (!this.env.BOT) throw new HttpError(503, "Polar's Discord isn't connected right now.");
+    if (!this.env.BOT) throw new HttpError(503, "Pawbis's Discord isn't connected right now.");
     const stub = this.env.BOT.get(this.env.BOT.idFromName('polar-bot'));
     const res = await stub.fetch(new Request(`https://bot/internal/${kind}`, { method: 'POST', body: JSON.stringify(data), headers: { 'Content-Type': 'application/json' } }));
     if (!res.ok) {
       const j = await res.json().catch(() => ({}));
-      throw new HttpError(res.status === 409 ? 409 : 502, j.error || "Polar's Discord couldn't take it right now. Try again later.");
+      throw new HttpError(res.status === 409 ? 409 : 502, j.error || "Pawbis's Discord couldn't take it right now. Try again later.");
     }
   }
 
   /**
-   * A crash log from Polar PE (no sign-in needed: the game may have crashed before it). A few per hour per address;
+   * A crash log from Pawbis PE (no sign-in needed: the game may have crashed before it). A few per hour per address;
    * the log's end goes to the Discord crash logs channel as a file.
    */
   async crashReport(request) {
@@ -953,7 +953,7 @@ export class Hub {
     return { sent: true };
   }
 
-  /** Reports a player to Polar staff: kept here, and posted to the Discord reports channel. */
+  /** Reports a player to Pawbis staff: kept here, and posted to the Discord reports channel. */
   async reportPlayer(me, b) {
     this.limit(`rep:${me.uuid}`, 5, 600000);
     const target = dashed(b.uuid);
@@ -973,7 +973,7 @@ export class Hub {
     } catch (e) {
       console.error('report to Discord:', e.message); // kept here either way
     }
-    return { sent: true, message: `Thanks. Polar staff will look at your report${name ? ` about ${name}` : ''}.` };
+    return { sent: true, message: `Thanks. Pawbis staff will look at your report${name ? ` about ${name}` : ''}.` };
   }
 
   sendDm(me, b) {
@@ -1226,13 +1226,13 @@ export class Hub {
     throw new HttpError(404, 'Not found');
   }
 
-  /** How many players are on Polar right now (each counted once, however many games they have open). */
+  /** How many players are on Pawbis right now (each counted once, however many games they have open). */
   onlineNow() {
     return new Set(this.ctx.getWebSockets().map((ws) => (ws.deserializeAttachment() || {}).uuid).filter(Boolean)).size;
   }
 
   /**
-   * For the website ("12 on Polar right now"): only the number, readable from any site, and fine to cache for half a
+   * For the website ("12 on Pawbis right now"): only the number, readable from any site, and fine to cache for half a
    * minute.
    */
   onlineCount() {
@@ -1257,7 +1257,7 @@ export class Hub {
     };
   }
 
-  /** A player by name or id: from our records, or from Mojang if they never signed in to Polar. */
+  /** A player by name or id: from our records, or from Mojang if they never signed in to Pawbis. */
   async resolve(q) {
     const s = String(q || '').trim();
     const uuid = dashed(s);
@@ -1355,7 +1355,7 @@ export class Hub {
       let code = custom;
       if (!code) {
         const bytes = crypto.getRandomValues(new Uint8Array(8));
-        code = `POLAR${Array.from(bytes, (x) => CODE_CHARS[x % CODE_CHARS.length]).join('')}`;
+        code = `PAWBIS${Array.from(bytes, (x) => CODE_CHARS[x % CODE_CHARS.length]).join('')}`;
       }
       this.sql.exec('INSERT INTO codes (code, item, uses_left, uses, note, created) VALUES (?, ?, ?, ?, ?, ?)', code, contents, uses, uses, note, Date.now());
       made.push(code);
