@@ -950,32 +950,8 @@ handle('pawbis:playing', () => (run && run.where && run.where.state === 'server'
 handle('news:get', () => news.load({ url: NEWS_URL, cacheFile: path.join(ROOT, 'news-cache.json'), bundledFile: path.join(__dirname, 'news.json') }));
 const PARTNERS_SERVER_CACHE = path.join(ROOT, 'partners-server-cache.json');
 /** Partners added in the admin panel (the Pawbis server's list), with the last copy kept for offline use. */
-async function serverPartners() {
-  if (!SERVER_URL) return [];
-  try {
-    const res = await request(`${SERVER_URL}/v1/partners`, { timeout: 8000, headers: { Accept: 'application/json' } });
-    const list = partners.clean(JSON.parse(await res.text()));
-    fs.promises.writeFile(PARTNERS_SERVER_CACHE, JSON.stringify({ partners: list })).catch(() => {});
-    return list;
-  } catch {
-    try {
-      return partners.clean(JSON.parse(fs.readFileSync(PARTNERS_SERVER_CACHE, 'utf8')));
-    } catch {
-      return [];
-    }
-  }
-}
-handle('partners:get', async () => {
-  const [base, fromServer] = await Promise.all([
-    partners.load({ url: PARTNERS_URL, cacheFile: path.join(ROOT, 'partners-cache.json'), bundledFile: path.join(__dirname, 'partners.json') }),
-    serverPartners(),
-  ]);
-  const seen = new Set(fromServer.map((p) => p.id));
-  const list = [...fromServer, ...(base.partners || []).filter((p) => !seen.has(p.id))].slice(0, 24);
-  rpcPartners = list;
-  if (run && run.where && run.where.state === 'server') updatePresence();
-  return { partners: list, source: base.source };
-});
+async function serverPartners() { return []; }
+handle('partners:get', async () => ({ partners: [], source: 'disabled' }));
 
 function getAdminServerToken() {
   const s = store.getPawbisSession('admin-server');
