@@ -1,5 +1,5 @@
 'use strict';
-// The launcher's side of the Polar server: signing in through Mojang, tokens, the live connection, the cosmetics
+// The launcher's side of the Pawbis server: signing in through Mojang, tokens, the live connection, the cosmetics
 // cache, lookups for the game, friends and settings sync. The server and Mojang are faked.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -153,7 +153,7 @@ test('signs in through Mojang once and keeps the token', async () => {
   assert.equal(saved.get(UUID).token, 'tok-2');
 });
 
-test('when Mojang blocks the Polar server, the Minecraft token goes along only on the second ask', async () => {
+test('when Mojang blocks the Pawbis server, the Minecraft token goes along only on the second ask', async () => {
   const net = fakeNet();
   net.mojangBlocked = true;
   const { svc, saved } = service(net);
@@ -192,7 +192,7 @@ test('offline profiles sign in with a key kept on this PC; the name stays theirs
   const pc2key = pc2.keys.get(OFF_UUID);
   await assert.rejects(pc2.svc.useOfflineKey(OFF, wrong), (x) => x.code === 'wrong-key');
   assert.equal(pc2.keys.get(OFF_UUID), pc2key, 'a wrong key leaves the old one');
-  await assert.rejects(pc2.svc.useOfflineKey(OFF, 'not a key'), /isn't a Polar key/);
+  await assert.rejects(pc2.svc.useOfflineKey(OFF, 'not a key'), /isn't a Pawbis key/);
   // pasting PC 1's key (with stray spaces and capitals) works
   const s = await pc2.svc.useOfflineKey(OFF, `  ${key.toUpperCase()}\n`);
   assert.equal(s.uuid, OFF_UUID);
@@ -234,7 +234,7 @@ test('cosmetics files are cached, revalidated once per session and still work of
   await assert.rejects(svc.file('textures/../../x.png'), /No such file/);
 });
 
-test('Polar skins: saved, read back from the cache by hash, and taken off', async () => {
+test('Pawbis skins: saved, read back from the cache by hash, and taken off', async () => {
   const net = fakeNet();
   const { svc, cacheDir } = service(net, { account: OFF });
   assert.equal(await svc.mySkin(), null);
