@@ -1,6 +1,8 @@
 package ir.pawbis.client.util;
 
 import net.minecraft.client.MinecraftClient;
+import ir.pawbis.client.account.LauncherBridge;
+import ir.pawbis.client.platform.Platform;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -41,6 +43,7 @@ public final class PawbisApi {
 		EXECUTOR.execute(() -> {
 			try {
 				health();
+				syncLauncherSession();
 				signIn(client);
 				refreshOnline();
 			} catch (Exception e) {
@@ -182,6 +185,17 @@ public final class PawbisApi {
 			throw new IOException("Pawbis health check returned an unexpected response");
 		}
 		healthy = true;
+	}
+
+	/** If the game was launched by Pawbis, use the launchers selected account/session before authenticating. */
+	private static void syncLauncherSession() throws Exception {
+		if (!LauncherBridge.launcher() || Platform.get() == null) return;
+		LauncherBridge.Accounts accounts = LauncherBridge.accounts().get();
+		String selected = accounts.selected();
+		if (selected == null || selected.isBlank()) return;
+		LauncherBridge.Session session = LauncherBridge.session(selected).get();
+		Platform.get().switchSession(session);
+		PawbisClientLog.info("Launcher session applied for {}", session.name());
 	}
 
 	private static void signIn(MinecraftClient client) throws Exception {
