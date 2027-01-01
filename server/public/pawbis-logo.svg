@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 260" role="img" aria-labelledby="title desc">
+<title id="title">Pawbis</title><desc id="desc">Pawbis purple pixel logo</desc>
+<defs>
+  <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0d8ff"/><stop offset=".48" stop-color="#b85cff"/><stop offset="1" stop-color="#651cff"/></linearGradient>
+  <filter id="shadow" x="-20%" y="-30%" width="140%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="7"/><feOffset dy="8"/><feComponentTransfer><feFuncA type="linear" slope=".65"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<g filter="url(#shadow)">
+  <text x="36" y="190" font-family="Impact, Haettenschweiler, 'Arial Black', sans-serif" font-size="164" font-weight="900" letter-spacing="-8" fill="#090014" stroke="#090014" stroke-width="28" stroke-linejoin="round">Pawbis</text>
+  <text x="36" y="190" font-family="Impact, Haettenschweiler, 'Arial Black', sans-serif" font-size="164" font-weight="900" letter-spacing="-8" fill="url(#g)" stroke="#8b35ff" stroke-width="7" stroke-linejoin="round">Pawbis</text>
+  <g transform="translate(742 48) rotate(10)">
+    <ellipse cx="58" cy="112" rx="45" ry="54" fill="#090014" stroke="#8b35ff" stroke-width="7"/>
+    <circle cx="7" cy="49" r="25" fill="#090014" stroke="#8b35ff" stroke-width="7"/>
+    <circle cx="55" cy="25" r="27" fill="#090014" stroke="#8b35ff" stroke-width="7"/>
+    <circle cx="104" cy="31" r="26" fill="#090014" stroke="#8b35ff" stroke-width="7"/>
+    <circle cx="139" cy="63" r="23" fill="#090014" stroke="#8b35ff" stroke-width="7"/>
+    <ellipse cx="58" cy="112" rx="31" ry="37" fill="url(#g)"/>
+    <circle cx="7" cy="49" r="14" fill="url(#g)"/>
+    <circle cx="55" cy="25" r="15" fill="url(#g)"/>
+    <circle cx="104" cy="31" r="14" fill="url(#g)"/>
+    <circle cx="139" cy="63" r="12" fill="url(#g)"/>
+  </g>
+</g>
+</svg>
