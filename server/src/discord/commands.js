@@ -81,7 +81,7 @@ export const COMMANDS = [
     sub('close', 'Close this ticket', [reason()]),
     sub('rename', 'Rename this ticket', [req(STR, 'name', 'The new name', { max_length: 60 })])]),
   // ---------------------------------------------------------------- giveaways
-  cmd('giveaway', 'Giveaways (they can give winners a Polar cosmetic code)', PERM.MANAGE_EVENTS, [
+  cmd('giveaway', 'Giveaways (they can give winners a Pawbis cosmetic code)', PERM.MANAGE_EVENTS, [
     sub('start', 'Start a giveaway', [
       req(STR, 'prize', 'What they win', { max_length: 100 }), req(STR, 'duration', 'How long it runs: 30m, 1d, 1w', { max_length: 20 }),
       opt(INT, 'winners', 'How many winners (1 if empty)', { min_value: 1, max_value: 20 }),
@@ -93,12 +93,12 @@ export const COMMANDS = [
       opt(INT, 'winners', 'How many new winners (1 if empty)', { min_value: 1, max_value: 20 })]),
     sub('cancel', 'Cancel a giveaway without winners', [req(INT, 'id', 'Which giveaway', { autocomplete: true })]),
     sub('list', 'Giveaways that are running')]),
-  // ---------------------------------------------------------------- Polar
+  // ---------------------------------------------------------------- Pawbis
   cmd('announce', 'Post an announcement as Pawbis Bot (a form asks for the title and text)', PERM.MANAGE_MESSAGES, [
     opt(CHANNEL, 'channel', 'Where (the announcements channel if empty)', TEXT_CHANNELS),
     opt(ROLE, 'ping', 'A role to ping (pick @everyone to ping everybody)'),
     opt(FILE, 'image', 'A picture to show under the text')]),
-  cmd('code', 'Make redeem codes for a Polar cosmetic', PERM.MANAGE_GUILD, [
+  cmd('code', 'Make redeem codes for a Pawbis cosmetic', PERM.MANAGE_GUILD, [
     req(STR, 'cosmetic', 'Which cosmetic', { autocomplete: true }), opt(INT, 'count', 'How many codes (1 if empty)', { min_value: 1, max_value: 25 }),
     opt(INT, 'uses', 'How many people can use each code (1 if empty)', { min_value: 1, max_value: 1000 }), opt(STR, 'note', 'A note for the admin page', { max_length: 80 })]),
   cmd('config', 'Pawbis Bot settings', PERM.MANAGE_GUILD, [
