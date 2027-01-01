@@ -30,6 +30,10 @@ public final class PawbisApi {
 	private static volatile boolean authenticated;
 	private static volatile int online;
 	private static volatile String token;
+	private static volatile String profileJson;
+	private static volatile String syncJson;
+	private static volatile long profileUpdated;
+	private static volatile long syncUpdated;
 
 	private PawbisApi() {}
 
