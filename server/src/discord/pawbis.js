@@ -4,11 +4,11 @@ import { COLOR, PERM, ephemeral, say, options, clip, row, parseDuration, humanDu
 import { FAQ, COMMANDS } from './commands.js';
 import { ITEMS, TYPE_NAMES, searchItems, itemName } from './giveaways.js';
 
-export const DEFAULT_NEWS_URL = 'https://raw.githubusercontent.com/PolarClientMC/pawbisclient/main/news.json';
+export const DEFAULT_NEWS_URL = 'https://raw.githubusercontent.com/RealFoxNight/pawbisclient/main/news.json';
 
 const site = (bot) => bot.config().site || bot.env.PUBLIC_URL || '';
-// where people get Polar: the website (never GitHub). WEBSITE_URL in the server's settings can change it.
-export const WEBSITE = 'https://polar-website.pawbis.workers.dev';
+// where people get Pawbis: the website. WEBSITE_URL in the server's settings can change it.
+export const WEBSITE = 'https://pawbis.gnostalgic41.workers.dev';
 const website = (bot) => {
   const w = String((bot.env && bot.env.WEBSITE_URL) || '').replace(/\/+$/, '');
   return /^https:\/\/[a-z0-9.-]+$/i.test(w) && !/github\.com$/i.test(new URL(w).hostname) ? w : WEBSITE;
@@ -129,7 +129,7 @@ export const commands = {
       const o = await x.bot.hub('/v1/online', { method: 'GET' });
       return say(`🟢 **${o.online}** ${o.online === 1 ? 'person is' : 'people are'} on Pawbis Client right now.`);
     } catch {
-      return say("I can't reach the Polar server right now.");
+      return say("I can't reach the Pawbis server right now.");
     }
   },
 
