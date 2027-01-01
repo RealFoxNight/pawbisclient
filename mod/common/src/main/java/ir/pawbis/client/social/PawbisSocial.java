@@ -429,7 +429,7 @@ public final class PawbisSocial {
 		req.addProperty("method", method);
 		req.addProperty("path", path);
 		if (body != null) req.add("body", body);
-		return LauncherBridge.polar("POST", "/polar/api", req.toString(), 8000);
+		return LauncherBridge.pawbis("POST", "/pawbis/api", req.toString(), 8000);
 	}
 
 	private static void refreshCoins() {
