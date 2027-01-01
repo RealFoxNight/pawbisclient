@@ -132,7 +132,7 @@ function flushSettings() {
   if (!Object.keys(patch).length) return Promise.resolve();
   return polar.settings.set(patch).catch((e) => toast(e.message, 'error'));
 }
-const avatarUrl = (a) => (a && a.type !== 'offline' && a.uuid ? `https://mc-heads.net/avatar/${a.uuid}/64` : 'assets/mark-256.png');
+const avatarUrl = (a) => (a && a.type !== 'offline' && a.uuid ? `https://mc-heads.net/avatar/${a.uuid}/64` : 'assets/pawbis.svg');
 function formatCoins(n) {
   const sign = n < 0 ? '-' : '';
   let x = Math.abs(Number(n || 0));
@@ -156,7 +156,7 @@ document.addEventListener('error', (e) => {
   const img = e.target;
   if (img.tagName === 'IMG' && !img.dataset.fallback) {
     img.dataset.fallback = '1';
-    img.src = 'assets/mark-256.png';
+    img.src = 'assets/pawbis.svg';
   }
 }, true);
 function timeAgo(t) {
@@ -433,7 +433,7 @@ async function loadVersions() {
   renderVersion();
 }
 function versionIcon(v) {
-  return h('span', { class: 'ver-ico' }, v.polar ? h('img', { src: 'assets/mark-256.png', alt: '' }) : h('span', { class: 'chip-ico grass' }));
+  return h('span', { class: 'ver-ico' }, v.polar ? h('img', { src: 'assets/pawbis.svg', alt: '' }) : h('span', { class: 'chip-ico grass' }));
 }
 function renderVersionMenu() {
   const menu = $('versionMenu');
