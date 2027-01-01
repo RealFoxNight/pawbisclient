@@ -14,9 +14,9 @@
   img { width: 96px; height: 96px; image-rendering: pixelated; filter: drop-shadow(0 8px 30px rgba(92, 225, 255, .35)); }
   h1 { font-size: clamp(32px, 7vw, 52px); margin: 12px 0 4px; letter-spacing: .01em; }
   p { color: var(--dim); max-width: 520px; margin: 8px auto; }
-  a.btn { display: inline-block; margin-top: 18px; padding: 12px 22px; border-radius: 10px; color: #fff; text-decoration: none; font-weight: 700;
+  .actions { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; }\n  a.btn { display: inline-block; margin-top: 18px; padding: 12px 22px; border-radius: 10px; color: #fff; text-decoration: none; font-weight: 700;
           background: linear-gradient(180deg, #3aa0ff, var(--ice2)); box-shadow: 0 10px 30px rgba(47, 140, 255, .35); }
-  .status { margin-top: 26px; font-size: 13px; color: var(--dim); }
+  a.btn.secondary { background:#111b31; border:1px solid var(--line); box-shadow:none; }\n  .status { margin-top: 26px; font-size: 13px; color: var(--dim); }
   .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #666; margin-right: 6px; vertical-align: middle; }
 </style>
 </head>
@@ -25,7 +25,7 @@
   <img src="/cosmetics/badge.png" alt="Pawbis">
   <h1>Pawbis</h1>
   <p>A fast, good-looking Minecraft client with cosmetics, friends and settings that follow you between PCs.</p>
-  <a class="btn" href="/admin/">Download Pawbis</a>
+  <div class="actions"><a class="btn" href="/download">Download Pawbis</a><a class="btn secondary" href="/admin/">Admin</a></div>
   <div class="status"><span class="dot" id="dot"></span><span id="status">Checking the Pawbis server…</span></div>
 </main>
 <script>
