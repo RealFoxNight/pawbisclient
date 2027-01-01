@@ -74,7 +74,6 @@
       <p class="nav-group">Play</p>
       <button class="nav-item active" data-page="home" title="Home"><svg><use href="#i-home"/></svg><span>Home</span></button>
       <button class="nav-item" data-page="servers" title="Servers"><svg><use href="#i-globe"/></svg><span>Servers</span></button>
-      <button class="nav-item" data-page="partners" title="Partner servers"><svg><use href="#i-star"/></svg><span>Partners</span></button>
       <p class="nav-group">Library</p>
       <button class="nav-item" data-page="mods" title="Mods"><svg><use href="#i-layers"/></svg><span>Mods</span></button>
       <button class="nav-item" data-page="browse" title="Browse"><svg><use href="#i-search"/></svg><span>Browse</span><span class="nav-badge" id="browseBadge" hidden></span></button>
@@ -161,7 +160,7 @@
             </button>
           </div>
 
-          <section class="panel partners-home" id="partnersPanel" hidden>
+          <section class="panel partners-home" id="partnersPanel" hidden style="display:none">
             <div class="panel-head"><h2>Partner Servers</h2><button class="link-btn" data-goto="partners">All partners</button></div>
             <div class="partner-mini-grid" id="partnerMini"></div>
           </section>
@@ -195,7 +194,7 @@
         </section>
 
         <!-- PARTNERS -->
-        <section class="page" id="page-partners">
+        <section class="page" id="page-partners" style="display:none">
           <header class="page-head">
             <div><h1>Partner servers</h1><p>Servers that team up with Pawbis Client. Join them in one click.</p></div>
           </header>
