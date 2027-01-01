@@ -1,5 +1,5 @@
 'use strict';
-/* global polar */
+/* global pawbis */
 const $ = (id) => document.getElementById(id);
 
 const ADMIN_USERNAMES = new Set(['sharky124321345', 'craftycanyon']);
@@ -130,7 +130,7 @@ function flushSettings() {
   const patch = pendingSettings;
   pendingSettings = {};
   if (!Object.keys(patch).length) return Promise.resolve();
-  return polar.settings.set(patch).catch((e) => toast(e.message, 'error'));
+  return pawbis.settings.set(patch).catch((e) => toast(e.message, 'error'));
 }
 const avatarUrl = (a) => (a && a.type !== 'offline' && a.uuid ? `https://mc-heads.net/avatar/${a.uuid}/64` : 'assets/mark-256.png');
 function formatCoins(n) {
@@ -170,10 +170,10 @@ function timeAgo(t) {
 }
 
 // ---------------------------------------------------------------- notifications (bell)
-let notes = store.get('polar.notes', []);
+let notes = store.get('pawbis.notes', []);
 function notify(title, text = '', level = 'info') {
   notes = [{ title, text, level, at: Date.now(), unread: true }, ...notes].slice(0, 30);
-  store.set('polar.notes', notes);
+  store.set('pawbis.notes', notes);
   renderNotes();
 }
 function renderNotes() {
@@ -191,7 +191,7 @@ function renderNotes() {
 }
 $('clearNotes').addEventListener('click', () => {
   notes = [];
-  store.set('polar.notes', notes);
+  store.set('pawbis.notes', notes);
   renderNotes();
 });
 
@@ -217,7 +217,7 @@ $('bellBtn').addEventListener('click', () => {
   if (toggleMenu('bellMenu', 'bellBtn')) {
     renderNotes();
     notes = notes.map((n) => ({ ...n, unread: false }));
-    store.set('polar.notes', notes);
+    store.set('pawbis.notes', notes);
     setTimeout(renderNotes, 1500);
   }
 });
@@ -244,7 +244,7 @@ document.addEventListener('click', (e) => {
   const go = e.target.closest('[data-goto]');
   if (go) setPage(go.dataset.goto);
 });
-document.querySelectorAll('[data-win]').forEach((b) => b.addEventListener('click', () => polar.window[b.dataset.win]()));
+document.querySelectorAll('[data-win]').forEach((b) => b.addEventListener('click', () => pawbis.window[b.dataset.win]()));
 
 // modals: any [data-close] inside closes it, as does clicking the backdrop or Escape
 function openModal(id) {
@@ -280,13 +280,13 @@ hero.addEventListener('mouseleave', () => hero.querySelectorAll('.hero-layer').f
 function gameInBackground() {
   return Boolean(state.running) && !document.hasFocus();
 }
-window.polarGameInBackground = gameInBackground;
+window.pawbisGameInBackground = gameInBackground;
 
 const snow = (() => {
   const canvas = $('snow');
   const ctx = canvas.getContext('2d');
   let flakes = [];
-  let on = store.get('polar.snow', true);
+  let on = store.get('pawbis.snow', true);
   let last = performance.now();
   const reset = (f, anywhere) => {
     f.z = Math.random();
@@ -333,7 +333,7 @@ const snow = (() => {
   window.addEventListener('resize', resize);
   resize();
   requestAnimationFrame(frame);
-  return { set(v) { on = v; store.set('polar.snow', v); }, get on() { return on; }, resize };
+  return { set(v) { on = v; store.set('pawbis.snow', v); }, get on() { return on; }, resize };
 })();
 
 // ---------------------------------------------------------------- play / status
@@ -354,12 +354,12 @@ function idleSub() {
   const v = currentVersion();
   const p = currentProfile();
   const who = p && !p.builtIn ? `${p.name} · ` : '';
-  return q ? `${who}Minecraft ${v.id} · joins ${q} on start` : `${who}Minecraft ${v.id} · ${v.loaderName}${v.polar ? ' · Pawbis' : ''}`;
+  return q ? `${who}Minecraft ${v.id} · joins ${q} on start` : `${who}Minecraft ${v.id} · ${v.loaderName}${v.pawbis ? ' · Pawbis' : ''}`;
 }
 const runningSub = () => {
   const v = state.versions.versions.find((x) => x.id === state.runningVersion);
   if (!v) return 'Right Shift → Pawbis Menu';
-  return v.polar ? 'Right Shift → Pawbis Menu' : `Minecraft ${v.id} · ${v.loaderName}`;
+  return v.pawbis ? 'Right Shift → Pawbis Menu' : `Minecraft ${v.id} · ${v.loaderName}`;
 };
 function resetPlay() {
   state.launching = false;
@@ -382,7 +382,7 @@ async function launch(server, name) {
   const v = currentVersion();
   setPlayState({ label: 'LAUNCHING…', main: `Getting Minecraft ${v.id} ready…`, sub: server ? `Then joining ${server}` : v.installed ? 'Checking files…' : 'This takes a minute the first time.', percent: 1, disabled: true, dot: 'busy' });
   try {
-    await polar.game.launch(server ? { server, name } : {});
+    await pawbis.game.launch(server ? { server, name } : {});
   } catch (e) {
     toast(e.message, 'error', 9000);
     notify('Launch failed', e.message, 'error');
@@ -392,8 +392,8 @@ async function launch(server, name) {
 $('playBtn').addEventListener('click', () => launch());
 $('statusCard').addEventListener('click', () => setPage('console'));
 
-polar.on('game:progress', (p) => setPlayState({ main: p.label, sub: p.detail || ' ', percent: p.percent }));
-polar.on('game:started', (info = {}) => {
+pawbis.on('game:progress', (p) => setPlayState({ main: p.label, sub: p.detail || ' ', percent: p.percent }));
+pawbis.on('game:started', (info = {}) => {
   state.launching = false;
   state.running = true;
   state.runningVersion = info.version || null;
@@ -403,7 +403,7 @@ polar.on('game:started', (info = {}) => {
   setTimeout(() => { if (state.running) { $('playFill').style.width = '0%'; $('statusFill').style.width = '0%'; } }, 700);
   notify('Minecraft started', state.accounts.accounts.find((a) => a.uuid === state.accounts.selected)?.name || '', 'ok');
 });
-polar.on('game:exit', ({ code, error }) => {
+pawbis.on('game:exit', ({ code, error }) => {
   state.runningVersion = null;
   resetPlay();
   if (error) {
@@ -422,18 +422,18 @@ const LOADER_NAMES = { fabric: 'Fabric', 'legacy-fabric': 'Legacy Fabric' };
 function currentVersion() {
   const list = state.versions.versions;
   return list.find((v) => v.id === state.versions.selected) || list[0]
-    || { id: state.versions.selected || '26.3', loader: 'fabric', loaderName: 'Fabric', polar: true, installed: false, summary: '' };
+    || { id: state.versions.selected || '26.3', loader: 'fabric', loaderName: 'Fabric', pawbis: true, installed: false, summary: '' };
 }
 async function loadVersions() {
   try {
-    [state.versions, state.profiles] = await Promise.all([polar.versions.list(), polar.profiles.list()]);
+    [state.versions, state.profiles] = await Promise.all([pawbis.versions.list(), pawbis.profiles.list()]);
   } catch (e) {
     toast(e.message, 'error');
   }
   renderVersion();
 }
 function versionIcon(v) {
-  return h('span', { class: 'ver-ico' }, v.polar ? h('img', { src: 'assets/mark-256.png', alt: '' }) : h('span', { class: 'chip-ico grass' }));
+  return h('span', { class: 'ver-ico' }, v.pawbis ? h('img', { src: 'assets/mark-256.png', alt: '' }) : h('span', { class: 'chip-ico grass' }));
 }
 function renderVersionMenu() {
   const menu = $('versionMenu');
@@ -461,7 +461,7 @@ function renderVersionMenu() {
     const current = `v-${v.id}` === selected;
     menu.append(h('button', { class: `menu-row version-row${current ? ' current' : ''}`, role: 'option', 'aria-selected': current ? 'true' : 'false', onclick: () => selectProfile(`v-${v.id}`) },
       versionIcon(v),
-      h('span', { class: 'grow' }, h('b', {}, `Minecraft ${v.id}`, v.polar ? h('span', { class: 'ver-tag', text: 'PAWBIS' }) : null), h('small', { text: v.summary })),
+      h('span', { class: 'grow' }, h('b', {}, `Minecraft ${v.id}`, v.pawbis ? h('span', { class: 'ver-tag', text: 'PAWBIS' }) : null), h('small', { text: v.summary })),
       current ? icon('i-check', 'check') : v.installed ? h('span', { class: 'ver-state ready', text: 'Installed' }) : null));
   }
   menu.append(h('div', { class: 'menu-sep' }),
@@ -483,7 +483,7 @@ function renderVersion() {
   $('versionChip').textContent = `Minecraft ${v.id}`;
   $('loaderChip').textContent = v.loaderName || LOADER_NAMES[v.loader] || 'Fabric';
   const builtIn = Object.values(BUILT_IN).reduce((n, l) => n + l.length, 0);
-  $('modCountChip').textContent = v.polar ? `${builtIn} built-in mods` : v.loader === 'legacy-fabric' ? 'Legacy Fabric API' : 'Performance pack';
+  $('modCountChip').textContent = v.pawbis ? `${builtIn} built-in mods` : v.loader === 'legacy-fabric' ? 'Legacy Fabric API' : 'Performance pack';
   $('footGame').textContent = `MINECRAFT ${v.id}`;
   $('footLoader').textContent = (v.loaderName || 'Fabric').toUpperCase();
   $('serversSub').textContent = `The server list of Minecraft ${v.id}. Play joins the server as soon as the game opens.`;
@@ -494,15 +494,15 @@ function renderVersion() {
 function renderModsNotice() {
   const v = currentVersion();
   const legacy = v.loader === 'legacy-fabric';
-  $('modsNotice').hidden = v.polar && !legacy;
-  $('builtinList').classList.toggle('dim', !v.polar);
+  $('modsNotice').hidden = v.pawbis && !legacy;
+  $('builtinList').classList.toggle('dim', !v.pawbis);
   for (const list of ['perfList', 'extraList']) {
     $(list).classList.toggle('dim', legacy);
     $(list).querySelectorAll('input[data-mod]').forEach((cb) => { cb.disabled = legacy; });
   }
   const p = currentProfile();
   const whose = p && !p.builtIn ? `The mods of your ${p.name} profile. ` : '';
-  if (v.polar) $('modsSub').replaceChildren(`${whose}Pawbis Client's own features are always installed. Press `, h('kbd', { text: 'Right Shift' }), ' in game to turn them on or off.');
+  if (v.pawbis) $('modsSub').replaceChildren(`${whose}Pawbis Client's own features are always installed. Press `, h('kbd', { text: 'Right Shift' }), ' in game to turn them on or off.');
   else $('modsSub').textContent = `${whose || `Mods for Minecraft ${v.id}. `}The Game folder button opens its own folder.`;
   $('modsNoticeText').textContent = legacy
     ? `Minecraft ${v.id} runs on Legacy Fabric with Legacy Fabric API. Pawbis Client's mods are all here; the performance pack and the other Modrinth mods are made for newer versions, so they aren't installed on ${v.id}. You can add Legacy Fabric mods to its mods folder (the Game folder button).`
@@ -551,7 +551,7 @@ function profileLine(p) {
 /** After the profile changed: its mods, servers, Browse page and the Play area. */
 async function profileSwitched() {
   try {
-    state.settings = await polar.settings.get();
+    state.settings = await pawbis.settings.get();
   } catch {
     // keep the old copy; the next save still goes to the right profile
   }
@@ -570,14 +570,14 @@ async function selectProfile(id) {
   }
   try {
     await flushSettings(); // mod switches still waiting to be saved belong to the profile you're leaving
-    const res = await polar.profiles.select(id);
+    const res = await pawbis.profiles.select(id);
     state.profiles = res.profiles;
     state.versions = res.versions;
     await profileSwitched();
     const p = currentProfile();
     const v = currentVersion();
-    if (p && !p.builtIn) toast(`${p.name}: Minecraft ${v.id}${v.polar ? ' with Pawbis Client' : ''}.`);
-    else toast(v.polar ? `Minecraft ${v.id} with Pawbis Client.` : `Minecraft ${v.id} with ${v.loaderName}.`);
+    if (p && !p.builtIn) toast(`${p.name}: Minecraft ${v.id}${v.pawbis ? ' with Pawbis Client' : ''}.`);
+    else toast(v.pawbis ? `Minecraft ${v.id} with Pawbis Client.` : `Minecraft ${v.id} with ${v.loaderName}.`);
     if (state.running) toast('The new profile is used the next time you press Play.');
   } catch (e) {
     toast(e.message, 'error', 7000);
@@ -674,7 +674,7 @@ $('profileForm').addEventListener('submit', async (e) => {
   $('profileSave').disabled = true;
   try {
     if (!editor.id) await flushSettings();
-    const res = await polar.profiles.save(fields);
+    const res = await pawbis.profiles.save(fields);
     $('profileModal').hidden = true;
     const bits = [];
     if (res.moved.updated.length) bits.push(`${res.moved.updated.length} mod${res.moved.updated.length > 1 ? 's' : ''} switched to ${res.profile.version}`);
@@ -689,7 +689,7 @@ $('profileForm').addEventListener('submit', async (e) => {
 $('profileDuplicate').addEventListener('click', async () => {
   try {
     await flushSettings();
-    const res = await polar.profiles.duplicate(editor.id);
+    const res = await pawbis.profiles.duplicate(editor.id);
     $('profileModal').hidden = true;
     await afterProfiles(res, `Made ${res.profile.name}.`);
     openProfileEditor(res.profile.id);
@@ -697,7 +697,7 @@ $('profileDuplicate').addEventListener('click', async () => {
     toast(err.message, 'error');
   }
 });
-$('profileOpen').addEventListener('click', () => polar.profiles.openFolder(editor.id).catch((err) => toast(err.message, 'error')));
+$('profileOpen').addEventListener('click', () => pawbis.profiles.openFolder(editor.id).catch((err) => toast(err.message, 'error')));
 $('profileDelete').addEventListener('click', () => {
   const p = state.profiles.profiles.find((x) => x.id === editor.id);
   if (!p) return;
@@ -712,7 +712,7 @@ $('profileConfirmNo').addEventListener('click', () => { $('profileConfirm').hidd
 $('profileConfirmYes').addEventListener('click', async () => {
   const wipe = $('profileWipe').checked && !$('profileWipeRow').hidden;
   try {
-    const res = await polar.profiles.remove(editor.id, wipe);
+    const res = await pawbis.profiles.remove(editor.id, wipe);
     $('profileModal').hidden = true;
     await afterProfiles(res, res.keptFolder ? `Deleted ${res.removed}. Its folder is still there, in profiles.` : `Deleted ${res.removed}.`);
   } catch (err) {
@@ -772,7 +772,7 @@ async function pingServer(ip, force = false) {
   state.pings.set(ip, { pending: true, at: Date.now(), result: cur && cur.result });
   let result;
   try {
-    result = await polar.servers.ping(ip);
+    result = await pawbis.servers.ping(ip);
   } catch (e) {
     result = { online: false, error: e.message };
   }
@@ -852,7 +852,7 @@ function renderServers() {
 
 async function loadServers() {
   try {
-    const { servers, recent } = await polar.servers.list();
+    const { servers, recent } = await pawbis.servers.list();
     state.servers = servers;
     state.recent = recent;
   } catch (e) {
@@ -861,7 +861,7 @@ async function loadServers() {
   renderRecent();
   if ($('page-servers').classList.contains('active')) renderServers();
 }
-polar.on('servers:changed', loadServers);
+pawbis.on('servers:changed', loadServers);
 $('refreshServers').addEventListener('click', async () => {
   await loadServers();
   pingAll(true);
@@ -880,7 +880,7 @@ $('serverForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const server = { name: $('serverName').value, ip: $('serverIp').value };
   try {
-    state.servers = editingIp ? await polar.servers.edit(editingIp, server) : await polar.servers.add(server);
+    state.servers = editingIp ? await pawbis.servers.edit(editingIp, server) : await pawbis.servers.add(server);
     $('serverModal').hidden = true;
     notify(editingIp ? 'Server updated' : 'Server added', server.ip.trim(), 'ok');
     renderRecent();
@@ -892,7 +892,7 @@ $('serverForm').addEventListener('submit', async (e) => {
 });
 async function removeServer(s) {
   try {
-    state.servers = await polar.servers.remove(s.ip);
+    state.servers = await pawbis.servers.remove(s.ip);
     renderRecent();
     renderServers();
     toast(`Removed ${s.name}.`);
@@ -926,7 +926,7 @@ async function renderMods() {
   $('builtinList').replaceChildren(...Object.entries(BUILT_IN).map(([cat, names]) => h('div', { class: 'mod-cat' },
     h('h3', {}, icon(CAT_ICON[cat]), cat, h('small', { text: `· ${names.length}` })),
     h('div', { class: 'tags' }, names.map((n) => h('span', { class: 'tag', text: n }))))));
-  const catalog = await polar.mods.catalog();
+  const catalog = await pawbis.mods.catalog();
   state.catalog = catalog;
   const row = (m) => {
     const cb = h('input', { type: 'checkbox', 'data-mod': m.id });
@@ -941,7 +941,7 @@ async function renderMods() {
   $('perfList').replaceChildren(...catalog.filter((m) => m.group !== 'extras').map(row));
   $('extraList').replaceChildren(...catalog.filter((m) => m.group === 'extras').map(row));
 }
-$('openModsFolder').addEventListener('click', () => polar.game.openFolder('game').catch((e) => toast(e.message, 'error')));
+$('openModsFolder').addEventListener('click', () => pawbis.game.openFolder('game').catch((e) => toast(e.message, 'error')));
 
 // ---------------------------------------------------------------- browse (Modrinth)
 const browse = { query: '', sort: 'relevance', category: '', offset: 0, total: 0, hits: [], loading: false, error: null,
@@ -965,7 +965,7 @@ function catalogEntry(hit) {
 }
 async function loadBrowserState() {
   try {
-    browse.state = await polar.modrinth.installed();
+    browse.state = await pawbis.modrinth.installed();
   } catch {
     browse.state = { added: [], own: [], optional: [], packs: {}, enabledPacks: [], shader: null };
   }
@@ -1026,7 +1026,7 @@ async function runSearch(append = false) {
   $('browseMore').disabled = true;
   renderBrowseStatus();
   try {
-    const res = await polar.modrinth.search({ kind: browse.kind, query: browse.query, sort: browse.sort, category: browse.category, offset: append ? browse.hits.length : 0, limit: 20 });
+    const res = await pawbis.modrinth.search({ kind: browse.kind, query: browse.query, sort: browse.sort, category: browse.category, offset: append ? browse.hits.length : 0, limit: 20 });
     if (seq !== browse.seq) return; // a newer search started meanwhile
     if (!browse.categories.length || res.kind !== browse.kind) {
       browse.categories = res.categories || [];
@@ -1079,7 +1079,7 @@ async function installPack(hit) {
   browse.busy.add(hit.id);
   refreshCard(hit.id);
   try {
-    const res = await polar.modrinth.installPack({ kind, id: hit.id, slug: hit.slug, title: hit.title, icon: hit.icon, author: hit.author });
+    const res = await pawbis.modrinth.installPack({ kind, id: hit.id, slug: hit.slug, title: hit.title, icon: hit.icon, author: hit.author });
     browse.state = res.state;
     state.settings.optionalMods = res.state.optional;
     const v = currentVersion().id;
@@ -1105,7 +1105,7 @@ async function installPack(hit) {
 }
 async function removePack(kind, projectId, title) {
   try {
-    const res = await polar.modrinth.removePack(kind, projectId);
+    const res = await pawbis.modrinth.removePack(kind, projectId);
     browse.state = res.state;
     toast(`Removed ${res.title || title}.`);
     refreshCard(projectId);
@@ -1146,7 +1146,7 @@ function installButton(hit) {
 function modCard(hit) {
   const link = h('a', { class: 'mr-link', href: '#' }, 'Modrinth', icon('i-external'));
   const page = KIND_INFO[browse.kind].page;
-  link.addEventListener('click', (e) => { e.preventDefault(); polar.openLink(`https://modrinth.com/${page}/${encodeURIComponent(hit.slug || hit.id)}`); });
+  link.addEventListener('click', (e) => { e.preventDefault(); pawbis.openLink(`https://modrinth.com/${page}/${encodeURIComponent(hit.slug || hit.id)}`); });
   return h('div', { class: 'mr-card', 'data-id': hit.id },
     modIcon(hit.icon),
     h('div', { class: 'mr-body' },
@@ -1183,7 +1183,7 @@ async function installMod(hit) {
   browse.busy.add(hit.id);
   refreshCard(hit.id);
   try {
-    const res = await polar.modrinth.install({ id: hit.id, slug: hit.slug, title: hit.title, icon: hit.icon, author: hit.author });
+    const res = await pawbis.modrinth.install({ id: hit.id, slug: hit.slug, title: hit.title, icon: hit.icon, author: hit.author });
     browse.state = res.state;
     browse.updates = browse.updates.filter((u) => u.projectId !== hit.id);
     renderUpdateBadge();
@@ -1205,7 +1205,7 @@ async function installMod(hit) {
 }
 async function removeMod(projectId, title) {
   try {
-    const res = await polar.modrinth.remove(projectId);
+    const res = await pawbis.modrinth.remove(projectId);
     browse.state = res.state;
     $('browseCount').textContent = browse.state.added.length ? String(browse.state.added.length) : '';
     toast(`Removed ${res.title || title}.${state.running ? ' Restart the game to unload it.' : ''}`);
@@ -1225,7 +1225,7 @@ async function checkModUpdates(force = false) {
   const v = currentVersion().id;
   if (!force && browse.updatesFor === v && Date.now() - browse.updatesAt < 30 * 60 * 1000) return;
   try {
-    const res = await polar.modrinth.updates();
+    const res = await pawbis.modrinth.updates();
     browse.updates = res.updates;
     browse.updatesFor = res.version;
     browse.updatesAt = Date.now();
@@ -1241,7 +1241,7 @@ async function updateAll() {
 }
 async function loadPacks() {
   try {
-    browse.packs = await polar.packs.list();
+    browse.packs = await pawbis.packs.list();
   } catch {
     browse.packs = { profiles: [], active: null };
   }
@@ -1252,7 +1252,7 @@ function profileBar() {
   const save = h('button', { class: 'btn small primary' }, icon('i-plus'), 'Save current');
   const doSave = async () => {
     try {
-      await polar.packs.save(name.value);
+      await pawbis.packs.save(name.value);
       toast(`Saved mod profile ${name.value.trim()}.`);
       await loadPacks();
       renderInstalled();
@@ -1268,7 +1268,7 @@ function profileBar() {
       if (p.name === active) return;
       apply.textContent = 'Switching…';
       try {
-        const res = await polar.packs.apply(p.name);
+        const res = await pawbis.packs.apply(p.name);
         browse.state = res.state;
         state.settings.optionalMods = res.state.optional;
         await loadPacks();
@@ -1286,7 +1286,7 @@ function profileBar() {
     });
     const del = h('button', { class: 'x', title: 'Delete profile', text: '×' });
     del.addEventListener('click', async () => {
-      await polar.packs.remove(p.name).catch((e) => toast(e.message, 'error'));
+      await pawbis.packs.remove(p.name).catch((e) => toast(e.message, 'error'));
       await loadPacks();
       renderInstalled();
     });
@@ -1333,7 +1333,7 @@ function renderInstalled() {
   parts.push(...packSections());
   const folderButton = (label, which) => {
     const b = h('button', { class: 'btn ghost' }, icon('i-folder'), label);
-    b.addEventListener('click', () => polar.game.openFolder(which).catch((err) => toast(err.message, 'error')));
+    b.addEventListener('click', () => pawbis.game.openFolder(which).catch((err) => toast(err.message, 'error')));
     return b;
   };
   parts.push(h('div', { class: 'row-actions end' }, folderButton('Mods folder', 'mods'), folderButton('Resource packs', 'resourcepacks'),
@@ -1358,7 +1358,7 @@ function packSections() {
       const sw = h('button', { class: `switch-btn${on ? ' on' : ''}`, title: lock || (on ? 'Switch off' : 'Switch on'), disabled: !!lock }, h('span'));
       sw.addEventListener('click', async () => {
         try {
-          browse.state = await polar.modrinth.toggleResource(r.file, !on);
+          browse.state = await pawbis.modrinth.toggleResource(r.file, !on);
           renderInstalled();
         } catch (e) {
           toast(e.message, 'error', 7000);
@@ -1379,7 +1379,7 @@ function packSections() {
   const off = h('button', { class: 'btn small ghost', disabled: !st.shader || !!lock, title: lock || '' }, 'Turn shaders off');
   off.addEventListener('click', async () => {
     try {
-      browse.state = await polar.modrinth.useShader(null);
+      browse.state = await pawbis.modrinth.useShader(null);
       renderInstalled();
     } catch (e) {
       toast(e.message, 'error', 7000);
@@ -1395,7 +1395,7 @@ function packSections() {
       const use = h('button', { class: `btn small ${inUse ? 'done' : 'primary'}`, disabled: inUse || !!lock, title: lock || '' }, icon(inUse ? 'i-check' : 'i-sun'), inUse ? 'In use' : 'Use');
       use.addEventListener('click', async () => {
         try {
-          browse.state = await polar.modrinth.useShader(r.file);
+          browse.state = await pawbis.modrinth.useShader(r.file);
           state.settings.optionalMods = browse.state.optional;
           renderInstalled();
           toast(`${r.title} will load with Iris next time you play.`);
@@ -1424,7 +1424,7 @@ function setBrowseTab(tab) {
 async function openBrowse() {
   const v = currentVersion();
   $('browseSub').textContent = `Mods, resource packs and shaders from Modrinth for Minecraft ${v.id} (${v.loaderName || 'Fabric'}). They go into this version's own folder.`;
-  if (!state.catalog) state.catalog = await polar.mods.catalog().catch(() => []);
+  if (!state.catalog) state.catalog = await pawbis.mods.catalog().catch(() => []);
   await loadBrowserState();
   if (browse.loadedFor !== `${v.id}:${browse.kind}` || browse.error) runSearch();
   else renderResults();
@@ -1456,13 +1456,13 @@ $('browseSort').addEventListener('change', () => {
   runSearch();
 });
 $('browseMore').addEventListener('click', () => runSearch(true));
-$('modrinthLink').addEventListener('click', (e) => { e.preventDefault(); polar.openLink(`https://modrinth.com/${KIND_INFO[browse.kind].many.replace(' ', '').replace('shaderpacks', 'shaders')}`); });
+$('modrinthLink').addEventListener('click', (e) => { e.preventDefault(); pawbis.openLink(`https://modrinth.com/${KIND_INFO[browse.kind].many.replace(' ', '').replace('shaderpacks', 'shaders')}`); });
 
 // ---------------------------------------------------------------- skin library
 let skinLib = [];
 async function loadSkinLibrary() {
   try {
-    skinLib = await polar.skins.list();
+    skinLib = await pawbis.skins.list();
   } catch (e) {
     skinLib = [];
     toast(e.message, 'error');
@@ -1497,7 +1497,7 @@ function renderSkinLibrary() {
       const done = async (save) => {
         if (save && input.value.trim() && input.value.trim() !== sk.name) {
           try {
-            skinLib = await polar.skins.update(sk.id, { name: input.value });
+            skinLib = await pawbis.skins.update(sk.id, { name: input.value });
           } catch (e) {
             toast(e.message, 'error');
           }
@@ -1517,7 +1517,7 @@ function renderSkinLibrary() {
     const variant = h('button', { class: 'variant', title: 'Arm style (click to change)', text: sk.variant === 'slim' ? 'Slim arms' : 'Classic arms' });
     variant.addEventListener('click', async () => {
       try {
-        skinLib = await polar.skins.update(sk.id, { variant: sk.variant === 'slim' ? 'classic' : 'slim' });
+        skinLib = await pawbis.skins.update(sk.id, { variant: sk.variant === 'slim' ? 'classic' : 'slim' });
         renderSkinLibrary();
       } catch (e) {
         toast(e.message, 'error');
@@ -1528,7 +1528,7 @@ function renderSkinLibrary() {
       use.disabled = true;
       use.lastChild.textContent = 'Uploading…';
       try {
-        state.profile = await polar.skins.apply(sk.id);
+        state.profile = await pawbis.skins.apply(sk.id);
         renderProfile();
         toast(`Now wearing ${sk.name}. ${skinSavedText()}`, 'ok', 6000);
         notify('Skin changed', sk.name, 'ok');
@@ -1548,7 +1548,7 @@ function renderSkinLibrary() {
         return;
       }
       try {
-        skinLib = await polar.skins.remove(sk.id);
+        skinLib = await pawbis.skins.remove(sk.id);
         renderSkinLibrary();
       } catch (e) {
         toast(e.message, 'error');
@@ -1559,7 +1559,7 @@ function renderSkinLibrary() {
 }
 $('saveCurrentSkin').addEventListener('click', async () => {
   try {
-    skinLib = await polar.skins.saveCurrent();
+    skinLib = await pawbis.skins.saveCurrent();
     renderSkinLibrary();
     toast('Saved your current skin to the library.');
   } catch (e) {
@@ -1569,7 +1569,7 @@ $('saveCurrentSkin').addEventListener('click', async () => {
 $('addSkinFiles').addEventListener('click', async () => {
   const variant = document.querySelector('#skinModel button.active').dataset.model;
   try {
-    const res = await polar.skins.addFiles(variant);
+    const res = await pawbis.skins.addFiles(variant);
     skinLib = res.list;
     renderSkinLibrary();
     if (res.added) toast(`Added ${res.added} skin${res.added > 1 ? 's' : ''} to the library.`);
@@ -1581,7 +1581,7 @@ $('addSkinFiles').addEventListener('click', async () => {
 
 // ---------------------------------------------------------------- news
 let newsItems = [];
-const seenNews = () => new Set(store.get('polar.newsSeen', []));
+const seenNews = () => new Set(store.get('pawbis.newsSeen', []));
 function newsDate(d) {
   return new Date(`${d}T12:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
 }
@@ -1609,7 +1609,7 @@ function openNews(id) {
     let link = null;
     if (n.link) {
       link = h('button', { class: 'btn small ghost' }, icon('i-external'), n.linkLabel);
-      link.addEventListener('click', () => polar.openLink(n.link));
+      link.addEventListener('click', () => pawbis.openLink(n.link));
     }
     return h('div', { class: 'news-item', 'data-id': n.id }, newsImage(n.image),
       h('div', { class: 'news-meta' }, n.tag ? h('span', { class: 'news-tag', text: n.tag }) : null, h('span', { text: newsDate(n.date) })),
@@ -1623,12 +1623,12 @@ function openNews(id) {
   markNewsSeen();
 }
 function markNewsSeen() {
-  store.set('polar.newsSeen', [...new Set([...seenNews(), ...newsItems.map((n) => n.id)])].slice(-100));
+  store.set('pawbis.newsSeen', [...new Set([...seenNews(), ...newsItems.map((n) => n.id)])].slice(-100));
   renderNews();
 }
 async function loadNews() {
   try {
-    const res = await polar.news();
+    const res = await pawbis.news();
     newsItems = res.items || [];
   } catch {
     newsItems = [];
@@ -1636,7 +1636,7 @@ async function loadNews() {
   const seen = seenNews();
   const fresh = newsItems.filter((n) => !seen.has(n.id));
   // the first start just shows the news; after that, new posts also go to the bell
-  if (store.get('polar.newsSeen', null) === null) store.set('polar.newsSeen', []);
+  if (store.get('pawbis.newsSeen', null) === null) store.set('pawbis.newsSeen', []);
   else for (const n of fresh.slice(0, 3).reverse()) notify('News', n.title, 'info');
   renderNews();
 }
@@ -1649,7 +1649,7 @@ function visibleShots() {
 }
 async function loadShots() {
   try {
-    shots.list = await polar.shots.list();
+    shots.list = await pawbis.shots.list();
   } catch (e) {
     shots.list = [];
     toast(e.message, 'error');
@@ -1675,7 +1675,7 @@ function renderShots() {
       if (!en.isIntersecting) continue;
       io.unobserve(en.target);
       const img = en.target.querySelector('img');
-      polar.shots.thumb(en.target.dataset.id).then((url) => { img.src = url; }).catch(() => {});
+      pawbis.shots.thumb(en.target.dataset.id).then((url) => { img.src = url; }).catch(() => {});
     }
   }, { rootMargin: '300px' });
   $('shotGrid').replaceChildren(...list.map((x, i) => {
@@ -1696,7 +1696,7 @@ async function openShot(i) {
   openModal('shotModal');
   $('shotImg').removeAttribute('src');
   try {
-    $('shotImg').src = await polar.shots.full(x.id);
+    $('shotImg').src = await pawbis.shots.full(x.id);
   } catch (e) {
     toast(e.message, 'error');
   }
@@ -1704,8 +1704,8 @@ async function openShot(i) {
 const currentShot = () => visibleShots()[shots.open];
 $('shotPrev').addEventListener('click', () => openShot(shots.open - 1));
 $('shotNext').addEventListener('click', () => openShot(shots.open + 1));
-$('shotCopy').addEventListener('click', () => polar.shots.copy(currentShot().id).then(() => toast('Screenshot copied to the clipboard.')).catch((e) => toast(e.message, 'error')));
-$('shotReveal').addEventListener('click', () => polar.shots.reveal(currentShot().id).catch((e) => toast(e.message, 'error')));
+$('shotCopy').addEventListener('click', () => pawbis.shots.copy(currentShot().id).then(() => toast('Screenshot copied to the clipboard.')).catch((e) => toast(e.message, 'error')));
+$('shotReveal').addEventListener('click', () => pawbis.shots.reveal(currentShot().id).catch((e) => toast(e.message, 'error')));
 $('shotDelete').addEventListener('click', async () => {
   const btn = $('shotDelete');
   if (!btn.dataset.confirm) {
@@ -1717,7 +1717,7 @@ $('shotDelete').addEventListener('click', async () => {
   delete btn.dataset.confirm;
   btn.lastChild.textContent = 'Delete';
   try {
-    shots.list = await polar.shots.remove(currentShot().id);
+    shots.list = await pawbis.shots.remove(currentShot().id);
     toast('Moved to the Recycle Bin.');
     renderShots();
     if (visibleShots().length) openShot(Math.min(shots.open, visibleShots().length - 1));
@@ -1734,7 +1734,7 @@ document.addEventListener('keydown', (e) => {
 
 // ---------------------------------------------------------------- crash helper
 let lastCrash = null;
-polar.on('game:crash', (c) => {
+pawbis.on('game:crash', (c) => {
   lastCrash = c;
   const a = c.analysis || {};
   $('crashTitle').textContent = a.title || 'Minecraft closed unexpectedly';
@@ -1758,14 +1758,14 @@ $('crashCopy').addEventListener('click', () => {
   if (!lastCrash) return;
   navigator.clipboard.writeText(lastCrash.log || '').then(() => toast('Log copied.')).catch(() => toast("Couldn't copy the log.", 'error'));
 });
-$('crashReport').addEventListener('click', () => polar.crash.openReport().catch((e) => toast(e.message, 'error')));
+$('crashReport').addEventListener('click', () => pawbis.crash.openReport().catch((e) => toast(e.message, 'error')));
 
 // ---------------------------------------------------------------- launcher updates
 /** The release offered in the banner: { version, url (the installer), page, size }. */
 let launcherUpdate = null;
 async function checkLauncherUpdate() {
   try {
-    const u = await polar.update.check();
+    const u = await pawbis.update.check();
     if (!u) return;
     launcherUpdate = u;
     $('updateText').textContent = `Pawbis Client ${u.version} is available (you have ${state.info.version}).`;
@@ -1776,7 +1776,7 @@ async function checkLauncherUpdate() {
   }
 }
 const megabytes = (bytes) => (bytes / 1048576).toFixed(bytes >= 10 * 1048576 ? 0 : 1);
-polar.on('update:progress', ({ received, total } = {}) => {
+pawbis.on('update:progress', ({ received, total } = {}) => {
   const btn = $('updateBtn');
   if (!btn.disabled || !launcherUpdate) return;
   if (total) {
@@ -1793,7 +1793,7 @@ $('updateBtn').addEventListener('click', async () => {
   btn.textContent = 'Downloading…';
   $('updateManual').hidden = true;
   try {
-    await polar.update.install();
+    await pawbis.update.install();
     btn.textContent = 'Installing…';
     $('updateText').textContent = 'Starting the installer… Pawbis Client will close.';
   } catch (e) {
@@ -1807,7 +1807,7 @@ $('updateBtn').addEventListener('click', async () => {
 });
 // plan B: the browser downloads the same installer, and installing it over this one keeps every setting
 $('updateManual').addEventListener('click', () => {
-  if (launcherUpdate && launcherUpdate.url) polar.openLink(launcherUpdate.url).catch((e) => toast(e.message, 'error'));
+  if (launcherUpdate && launcherUpdate.url) pawbis.openLink(launcherUpdate.url).catch((e) => toast(e.message, 'error'));
 });
 
 // ---------------------------------------------------------------- cosmetics
@@ -1904,7 +1904,7 @@ async function loadProfile(force) {
   empty.hidden = false;
   empty.replaceChildren(h('b', { text: 'Loading your skin…' }));
   try {
-    state.profile = await polar.profile.get();
+    state.profile = await pawbis.profile.get();
     empty.hidden = true;
     renderProfile();
   } catch (e) {
@@ -1913,7 +1913,7 @@ async function loadProfile(force) {
 }
 async function setCape(id) {
   try {
-    state.profile = await polar.profile.setCape(id);
+    state.profile = await pawbis.profile.setCape(id);
     renderProfile();
     toast(id ? 'Cape equipped.' : 'Cape hidden.');
   } catch (e) {
@@ -1931,7 +1931,7 @@ document.querySelectorAll('#skinModel button').forEach((b) => b.addEventListener
 $('uploadSkin').addEventListener('click', async () => {
   const variant = document.querySelector('#skinModel button.active').dataset.model;
   try {
-    const p = await polar.profile.uploadSkin(variant);
+    const p = await pawbis.profile.uploadSkin(variant);
     if (!p) return;
     state.profile = p;
     renderProfile();
@@ -1943,7 +1943,7 @@ $('uploadSkin').addEventListener('click', async () => {
 });
 $('resetSkin').addEventListener('click', async () => {
   try {
-    state.profile = await polar.profile.resetSkin();
+    state.profile = await pawbis.profile.resetSkin();
     renderProfile();
     toast('Skin reset to the default.');
   } catch (e) {
@@ -1971,8 +1971,8 @@ function bindSettings() {
   check('customRes', 'customResolution');
   check('closeOnLaunch', 'closeOnLaunch');
   check('discordStatus', 'discordStatus');
-  $('polarSync').checked = s.polarSync !== false;
-  $('polarSync').addEventListener('change', (e) => saveSettings({ polarSync: e.target.checked }));
+  $('pawbisSync').checked = s.pawbisSync !== false;
+  $('pawbisSync').addEventListener('change', (e) => saveSettings({ pawbisSync: e.target.checked }));
   if (state.info && !state.info.discord) {
     $('discordStatus').disabled = true;
     $('discordStatus').closest('label').classList.add('disabled');
@@ -1989,14 +1989,14 @@ function bindSettings() {
   $('snowToggle').checked = snow.on;
   $('snowToggle').addEventListener('change', (e) => snow.set(e.target.checked));
   $('pickJava').addEventListener('click', async () => {
-    const p = await polar.game.pickJava();
+    const p = await pawbis.game.pickJava();
     if (p) {
       $('javaPath').value = p;
       saveSettings({ javaPath: p });
     }
   });
-  $('openGameFolder').addEventListener('click', () => polar.game.openFolder('game').catch((e) => toast(e.message, 'error')));
-  $('openLogs').addEventListener('click', () => polar.game.openFolder('logs').catch((e) => toast(e.message, 'error')));
+  $('openGameFolder').addEventListener('click', () => pawbis.game.openFolder('game').catch((e) => toast(e.message, 'error')));
+  $('openLogs').addEventListener('click', () => pawbis.game.openFolder('logs').catch((e) => toast(e.message, 'error')));
   $('manageAccounts').addEventListener('click', () => openModal('accountsModal'));
 }
 
@@ -2033,7 +2033,7 @@ function flushLog() {
 function scheduleLog() {
   if (!logTimer) logTimer = setTimeout(flushLog, 250);
 }
-polar.on('game:log', (line) => {
+pawbis.on('game:log', (line) => {
   pendingLog.push(String(line));
   if (pendingLog.length > 6000) pendingLog.splice(0, pendingLog.length - 4000);
   scheduleLog();
@@ -2043,7 +2043,7 @@ $('copyLog').addEventListener('click', async () => {
   await navigator.clipboard.writeText(consoleEl.textContent);
   toast('Console copied.');
 });
-$('killGame').addEventListener('click', () => polar.game.kill());
+$('killGame').addEventListener('click', () => pawbis.game.kill());
 
 // ---------------------------------------------------------------- accounts
 function renderAccounts() {
@@ -2085,7 +2085,7 @@ function renderAccounts() {
 async function selectAccount(a) {
   closeMenus();
   if (a.uuid === state.accounts.selected) return;
-  state.accounts = await polar.accounts.select(a.uuid);
+  state.accounts = await pawbis.accounts.select(a.uuid);
   state.profile = null;
   renderAccounts();
   toast(`Switched to ${a.name}.${state.running ? ' Use the account card in game to switch there too.' : ''}`);
@@ -2094,7 +2094,7 @@ async function selectAccount(a) {
   if ($('page-friends').classList.contains('active')) openFriends();
 }
 async function removeAccount(a) {
-  state.accounts = await polar.accounts.remove(a.uuid);
+  state.accounts = await pawbis.accounts.remove(a.uuid);
   renderAccounts();
 }
 $('accountChip').addEventListener('click', () => toggleMenu('accountMenu', 'accountChip'));
@@ -2102,7 +2102,7 @@ $('addAccount').addEventListener('click', async () => {
   const btn = $('addAccount');
   btn.disabled = true;
   try {
-    state.accounts = await polar.accounts.login();
+    state.accounts = await pawbis.accounts.login();
     renderAccounts();
     const acc = state.accounts.accounts.find((a) => a.uuid === state.accounts.selected);
     toast(`Signed in as ${acc ? acc.name : 'your account'}.`);
@@ -2120,7 +2120,7 @@ $('offlineForm').addEventListener('submit', async (e) => {
   if (!name) return;
   $('addOffline').disabled = true;
   try {
-    state.accounts = await polar.accounts.addOffline(name);
+    state.accounts = await pawbis.accounts.addOffline(name);
     $('offlineName').value = '';
     renderAccounts();
     toast(`Added offline profile ${name}.`);
@@ -2131,7 +2131,7 @@ $('offlineForm').addEventListener('submit', async (e) => {
   }
 });
 // the game switched account through its own account menu
-polar.on('accounts:changed', (accounts) => {
+pawbis.on('accounts:changed', (accounts) => {
   state.accounts = accounts;
   renderAccounts();
   const acc = accounts.accounts.find((a) => a.uuid === accounts.selected);
@@ -2158,7 +2158,7 @@ function loadCoins(force) {
   if (!force && coinsFor === sel) return;
   if (coinsFor !== sel) state.coins = null;
   coinsFor = sel;
-  polar.coins.get().then((r) => {
+  pawbis.coins.get().then((r) => {
     if (state.accounts.selected !== sel) return;
     state.coins = r && r.coins != null ? Number(r.coins) : null;
     renderCoins();
@@ -2166,7 +2166,7 @@ function loadCoins(force) {
 }
 // while the game runs, check now and then (the server also tells us when it adds coins)
 setInterval(() => { if (state.running) loadCoins(true); }, 120000);
-polar.on('game:exit', () => setTimeout(() => loadCoins(true), 1500));
+pawbis.on('game:exit', () => setTimeout(() => loadCoins(true), 1500));
 
 // ---------------------------------------------------------------- Pawbis: shared sign-in gate
 const RARITY = { common: 'Common', rare: 'Rare', epic: 'Epic', legendary: 'Legendary', mythic: 'Mythic' };
@@ -2174,7 +2174,7 @@ const SLOT_NAMES = { cape: 'cape', wings: 'wings', head: 'hat', back: 'back item
 const TINTS = ['#ffffff', '#1f1f24', '#ff4f5e', '#ff9a2e', '#ffd23f', '#3fbf74', '#2fd3c1', '#4fa3ff', '#2f4fe6', '#9b5cff', '#ff6fb5', '#8a5a35'];
 
 /** Signs in to the Pawbis server when needed. Returns the state, or shows why it can't in the gate element. */
-async function polarReady(gateId, bodyId) {
+async function pawbisReady(gateId, bodyId) {
   const gate = $(gateId);
   const body = $(bodyId);
   const show = (title, text, button) => {
@@ -2185,7 +2185,7 @@ async function polarReady(gateId, bodyId) {
   };
   let st;
   try {
-    st = await polar.online.state();
+    st = await pawbis.online.state();
   } catch (e) {
     return show("Couldn't load Pawbis", e.message);
   }
@@ -2195,7 +2195,7 @@ async function polarReady(gateId, bodyId) {
   if (!st.signedIn) {
     show('Signing in to Pawbis…', `Using ${st.account.name}.`);
     try {
-      st = await polar.online.signIn();
+      st = await pawbis.online.signIn();
     } catch (e) {
       return show("Couldn't sign in to Pawbis", e.message, h('button', { class: 'btn primary', onclick: reopen }, 'Try again'));
     }
@@ -2207,7 +2207,7 @@ async function polarReady(gateId, bodyId) {
 
 // ---------------------------------------------------------------- Pawbis wardrobe (Cosmetics page, first tab)
 const wr = { tab: 'wardrobe', loaded: false, catalog: null, me: null, slot: 'cape', collection: 'all', draft: null, saved: null, viewer: null, skinFor: null };
-const COS_BASE = window.POLAR_COS_BASE || 'polar-cos://cosmetics/'; // the launcher's cosmetics cache (tests point it elsewhere)
+const COS_BASE = window.PAWBIS_COS_BASE || 'pawbis-cos://cosmetics/'; // the launcher's cosmetics cache (tests point it elsewhere)
 const cosmeticUrl = (rel) => `${COS_BASE}${rel}`;
 const sameLoadout = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const itemById = (id) => (wr.catalog ? wr.catalog.items.find((i) => i.id === id) : null);
@@ -2236,11 +2236,11 @@ function stopWardrobe() {
 }
 
 async function openWardrobe(force) {
-  const st = await polarReady('wardrobeGate', 'wardrobe');
+  const st = await pawbisReady('wardrobeGate', 'wardrobe');
   if (!st) return stopWardrobe();
   if (!wr.loaded || force) {
     try {
-      const [catalog, me] = await Promise.all([polar.online.catalog(), polar.online.me()]);
+      const [catalog, me] = await Promise.all([pawbis.online.catalog(), pawbis.online.me()]);
       wr.catalog = catalog;
       wr.me = me;
       wr.saved = { slots: me.loadout.slots || {}, hideBadge: Boolean(me.loadout.hideBadge), activeTag: String(me.loadout.activeTag || me.activeTag || '') };
@@ -2255,7 +2255,7 @@ async function openWardrobe(force) {
     }
   }
   if (!wr.viewer) {
-    wr.viewer = window.PolarCosmetics3D.create($('wrCanvas'), { baseUrl: COS_BASE, yaw: 200, pitch: 8 });
+    wr.viewer = window.PawbisCosmetics3D.create($('wrCanvas'), { baseUrl: COS_BASE, yaw: 200, pitch: 8 });
   }
   await wardrobeSkin();
   renderWardrobe();
@@ -2269,7 +2269,7 @@ async function wardrobeSkin() {
   wr.skinFor = current;
   let skin = 'assets/mannequin.png', slim = false;
   try {
-    if (!state.profile || state.profile.id !== current) state.profile = await polar.profile.get();
+    if (!state.profile || state.profile.id !== current) state.profile = await pawbis.profile.get();
     if (state.profile && state.profile.skin && state.profile.skin.data) {
       skin = state.profile.skin.data;
       slim = state.profile.skin.variant === 'SLIM';
@@ -2424,7 +2424,7 @@ async function equip(it) {
       return;
     }
     try {
-      const r = await polar.online.buyCosmetic(it.id);
+      const r = await pawbis.online.buyCosmetic(it.id);
       wr.me.owned = r.owned || wr.me.owned || [];
       if (typeof r.coins === 'number') {
         const el = $('accountCoins');
@@ -2470,7 +2470,7 @@ $('wrUndo').addEventListener('click', () => {
 $('wrSave').addEventListener('click', async () => {
   $('wrSave').disabled = true;
   try {
-    const r = await polar.online.saveLoadout(wr.draft);
+    const r = await pawbis.online.saveLoadout(wr.draft);
     wr.saved = { slots: r.loadout.slots || {}, hideBadge: Boolean(r.loadout.hideBadge), activeTag: String(r.loadout.activeTag || '') };
     wr.draft = structuredClone(wr.saved);
     toast('Outfit saved. Pawbis players see it next time they spot you.', 'ok');
@@ -2484,9 +2484,9 @@ $('wrRedeem').addEventListener('submit', async (e) => {
   const code = $('wrCode').value.trim();
   if (!code) return;
   try {
-    const r = await polar.online.redeem(code);
+    const r = await pawbis.online.redeem(code);
     $('wrCode').value = '';
-    wr.me = await polar.online.me();
+    wr.me = await pawbis.online.me();
     const it = itemById(r.item);
     const many = (r.names || []).length > 1;
     toast(`You got ${r.name}! ${many ? "They're" : "It's"} in your wardrobe now.`, 'ok', 8000);
@@ -2519,7 +2519,7 @@ function srvShowTab(tab) {
 }
 
 async function srvCall(path, options = {}) {
-  return polar.serverAdmin.call(path, options);
+  return pawbis.serverAdmin.call(path, options);
 }
 
 async function srvEnsureCatalog() {
@@ -2527,7 +2527,7 @@ async function srvEnsureCatalog() {
   try {
     srvAdmin.catalog = await srvCall('cosmetics/catalog.json', { root: true, auth: false, method: 'GET' });
   } catch {
-    srvAdmin.catalog = await polar.online.catalog().catch(() => ({ items: [] }));
+    srvAdmin.catalog = await pawbis.online.catalog().catch(() => ({ items: [] }));
   }
   return srvAdmin.catalog || { items: [] };
 }
@@ -2742,7 +2742,7 @@ async function loadSrvActiveTab() {
 
 async function refreshServerAdmin() {
   try {
-    const st = await polar.serverAdmin.status();
+    const st = await pawbis.serverAdmin.status();
     const body = $('srvAdminBody');
     const connectRow = $('srvAdminConnectRow');
     const logoutBtn = $('srvAdminLogout');
@@ -2751,7 +2751,7 @@ async function refreshServerAdmin() {
       if (connectRow) connectRow.hidden = true;
       if (body) body.hidden = true;
       if (logoutBtn) logoutBtn.hidden = true;
-      srvAdminSetStatus('Server admin is not configured (polar.serverUrl missing).');
+      srvAdminSetStatus('Server admin is not configured (pawbis.serverUrl missing).');
       return;
     }
     if (!st.hasToken) {
@@ -2777,7 +2777,7 @@ async function refreshServerAdmin() {
       if (logoutBtn) logoutBtn.hidden = false;
       srvAdminSetStatus(`Connection failed: ${e.message}`);
       if (/wrong admin password|401/i.test(String(e.message || ''))) {
-        await polar.serverAdmin.clearToken().catch(() => {});
+        await pawbis.serverAdmin.clearToken().catch(() => {});
         if (logoutBtn) logoutBtn.hidden = true;
       }
     }
@@ -2795,13 +2795,13 @@ $('srvAdminConnect').addEventListener('click', async () => {
   const token = String(($('srvAdminPassword') && $('srvAdminPassword').value) || '').trim();
   if (!token) { toast('Enter the server admin password.', 'error'); return; }
   try {
-    await polar.serverAdmin.setToken(token);
+    await pawbis.serverAdmin.setToken(token);
     $('srvAdminPassword').value = '';
     await refreshServerAdmin();
   } catch (e) { toast(e.message, 'error'); }
 });
 $('srvAdminLogout').addEventListener('click', async () => {
-  try { await polar.serverAdmin.clearToken(); } catch {}
+  try { await pawbis.serverAdmin.clearToken(); } catch {}
   srvAdmin.connected = false; srvAdmin.coins = []; srvAdmin.partners = []; srvAdmin.codes = []; srvAdmin.stats = null; srvAdmin.player = null;
   $('srvAdminBody').hidden = true; $('srvAdminConnectRow').hidden = false; $('srvAdminLogout').hidden = true;
   srvAdminSetStatus('Disconnected.');
@@ -2868,7 +2868,7 @@ function whereText(f) {
 
 async function openFriends() {
   clearInterval(fr.timer);
-  const st = await polarReady('friendsGate', 'friendsBody');
+  const st = await pawbisReady('friendsGate', 'friendsBody');
   if (!st) return;
   await refreshFriends();
   fr.timer = setInterval(() => {
@@ -2879,12 +2879,12 @@ async function openFriends() {
 
 async function refreshFriends(data) {
   try {
-    fr.data = data || (await polar.online.friends());
+    fr.data = data || (await pawbis.online.friends());
   } catch (e) {
     toast(e.message, 'error');
     return;
   }
-  const playing = await polar.online.playing().catch(() => null);
+  const playing = await pawbis.online.playing().catch(() => null);
   renderFriends(playing);
 }
 
@@ -2907,12 +2907,12 @@ function renderFriends(playing) {
     ...d.incoming.map((f) => h('div', { class: 'friend-row' },
       h('img', { src: `https://mc-heads.net/avatar/${f.uuid}/64`, alt: '' }),
       h('div', { class: 'grow' }, friendName(f), h('small', { text: 'wants to be your friend' })),
-      h('button', { class: 'btn primary small', onclick: act(() => polar.online.acceptFriend(f.uuid), `You and ${f.name} are now friends.`) }, 'Accept'),
-      h('button', { class: 'btn ghost small', onclick: act(() => polar.online.removeFriend(f.uuid)) }, 'Decline'))),
+      h('button', { class: 'btn primary small', onclick: act(() => pawbis.online.acceptFriend(f.uuid), `You and ${f.name} are now friends.`) }, 'Accept'),
+      h('button', { class: 'btn ghost small', onclick: act(() => pawbis.online.removeFriend(f.uuid)) }, 'Decline'))),
     ...d.outgoing.map((f) => h('div', { class: 'friend-row' },
       h('img', { src: `https://mc-heads.net/avatar/${f.uuid}/64`, alt: '' }),
       h('div', { class: 'grow' }, friendName(f), h('small', { text: 'request sent' })),
-      h('button', { class: 'btn ghost small', onclick: act(() => polar.online.removeFriend(f.uuid)) }, 'Cancel'))));
+      h('button', { class: 'btn ghost small', onclick: act(() => pawbis.online.removeFriend(f.uuid)) }, 'Cancel'))));
   const online = d.friends.filter((f) => f.online).length;
   $('friendCount').textContent = d.friends.length ? `${online} of ${d.friends.length} online` : '';
   $('friendList').replaceChildren(...(d.friends.length ? d.friends.map((f) => {
@@ -2921,9 +2921,9 @@ function renderFriends(playing) {
       h('div', { class: 'friend-head' }, h('img', { src: `https://mc-heads.net/avatar/${f.uuid}/64`, alt: '' }), h('span', { class: 'presence' })),
       h('div', { class: 'grow' }, friendName(f), h('small', { text: whereText(f) })),
       server && !state.running ? h('button', { class: 'btn primary small', onclick: () => launch(server, server) }, icon('i-play'), 'Join') : null,
-      f.online && playing ? h('button', { class: 'btn ghost small', onclick: act(async () => { await polar.online.invite(f.uuid); return fr.data; }, `Invited ${f.name} to ${playing}.`) }, 'Invite') : null,
+      f.online && playing ? h('button', { class: 'btn ghost small', onclick: act(async () => { await pawbis.online.invite(f.uuid); return fr.data; }, `Invited ${f.name} to ${playing}.`) }, 'Invite') : null,
       h('button', { class: 'btn ghost small danger-text', onclick: () => {
-        if (confirm(`Remove ${f.name} from your friends?`)) act(() => polar.online.removeFriend(f.uuid), `Removed ${f.name}.`)();
+        if (confirm(`Remove ${f.name} from your friends?`)) act(() => pawbis.online.removeFriend(f.uuid), `Removed ${f.name}.`)();
       } }, 'Remove'));
   }) : [h('div', { class: 'empty-state small' }, h('b', { text: 'No friends yet' }), h('div', { text: 'Add friends by their Minecraft name. They need to have signed in to Pawbis once.' }))]));
 }
@@ -2933,7 +2933,7 @@ $('friendAdd').addEventListener('submit', async (e) => {
   const name = $('friendName').value.trim();
   if (!name) return;
   try {
-    const r = await polar.online.addFriend(name);
+    const r = await pawbis.online.addFriend(name);
     $('friendName').value = '';
     toast(r.message || 'Friend request sent.', 'ok');
     await refreshFriends(r);
@@ -2950,7 +2950,7 @@ function actionToast(message, label, onClick, ms = 15000) {
   setTimeout(() => el.remove(), ms);
 }
 
-polar.on('polar:event', (msg) => {
+pawbis.on('pawbis:event', (msg) => {
   if (msg.type === 'coins') {
     state.coins = Number(msg.coins) || 0;
     renderCoins();
@@ -2968,17 +2968,17 @@ polar.on('polar:event', (msg) => {
       toast(`${msg.from.name} accepted your friend request.`, 'ok');
     }
     if ($('page-friends').classList.contains('active')) refreshFriends();
-    else polar.online.friends().then((d) => { fr.data = d; $('friendsBadge').hidden = !d.incoming.length; $('friendsBadge').textContent = d.incoming.length; }).catch(() => {});
+    else pawbis.online.friends().then((d) => { fr.data = d; $('friendsBadge').hidden = !d.incoming.length; $('friendsBadge').textContent = d.incoming.length; }).catch(() => {});
   }
 });
 
 // ---------------------------------------------------------------- footer
 function renderLinks() {
-  $('footLinks').replaceChildren(...LINKS.filter((l) => l.url).map((l) => h('button', { title: l.label, onclick: () => polar.openLink(l.url) }, icon(l.icon))));
+  $('footLinks').replaceChildren(...LINKS.filter((l) => l.url).map((l) => h('button', { title: l.label, onclick: () => pawbis.openLink(l.url) }, icon(l.icon))));
 }
 async function checkServices() {
   try {
-    const ok = await polar.services.status();
+    const ok = await pawbis.services.status();
     $('servicesDot').className = `dot ${ok ? 'ok' : 'bad'}`;
     $('servicesLabel').textContent = ok ? 'MINECRAFT SERVICES ONLINE' : 'MINECRAFT SERVICES OFFLINE';
   } catch {
@@ -2993,7 +2993,7 @@ async function checkServices() {
   renderFeatures();
   renderLinks();
   try {
-    const [info, settings, accounts] = await Promise.all([polar.info(), polar.settings.get(), polar.accounts.list()]);
+    const [info, settings, accounts] = await Promise.all([pawbis.info(), pawbis.settings.get(), pawbis.accounts.list()]);
     state.info = info;
     state.settings = settings;
     state.accounts = accounts;
@@ -3008,7 +3008,7 @@ async function checkServices() {
     resetPlay();
     await renderMods();
     await loadServers();
-    const status = await polar.game.status();
+    const status = await pawbis.game.status();
     if (status.running) {
       state.running = true;
       $('killGame').disabled = false;
@@ -3020,7 +3020,7 @@ async function checkServices() {
   checkServices();
   setInterval(checkServices, 5 * 60 * 1000);
   // friend requests waiting: a badge on Friends
-  polar.online.state().then((st) => (st.signedIn ? polar.online.friends() : null)).then((d) => {
+  pawbis.online.state().then((st) => (st.signedIn ? pawbis.online.friends() : null)).then((d) => {
     if (!d) return;
     $('friendsBadge').hidden = !d.incoming.length;
     $('friendsBadge').textContent = d.incoming.length;
