@@ -1,5 +1,5 @@
 // Giveaways: an Enter button, winners picked at random when time is up (by the bot's alarm), and, when the prize is a
-// Polar cosmetic, a fresh one-use code for each winner that only they can see (the "Claim your code" button).
+// Pawbis cosmetic, a fresh one-use code for each winner that only they can see (the "Claim your code" button).
 import catalog from '../catalog.js';
 import { COLOR, PERM, ephemeral, options, button, row, parseDuration, humanDuration, ts, clip } from './util.js';
 
