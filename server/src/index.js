@@ -66,7 +66,7 @@ export default {
     if (url.pathname === '/discord/interactions') return discord(request, env, url);
     if (url.pathname.startsWith('/discord/admin/') && env.BOT) {
       const headers = new Headers(request.headers);
-      headers.set('X-Polar-Site', url.origin);
+      headers.set('X-Pawbis-Site', url.origin);
       return bot(env).fetch(new Request(`https://bot${url.pathname}`, { method: request.method, headers, body: request.method === 'GET' ? undefined : await request.text() }));
     }
     return staticAsset(request, env, url);
