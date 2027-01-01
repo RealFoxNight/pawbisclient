@@ -52,8 +52,7 @@
     "win": {
       "target": [
         "nsis"
-      ],
-      "icon": "build/icon.ico"
+      ]
     },
     "nsis": {
       "oneClick": false,
@@ -64,11 +63,6 @@
       "createStartMenuShortcut": true,
       "shortcutName": "Pawbis Client",
       "uninstallDisplayName": "Pawbis Client",
-      "installerIcon": "build/icon.ico",
-      "uninstallerIcon": "build/icon.ico",
-      "installerHeaderIcon": "build/icon.ico",
-      "installerSidebar": "build/installer-side.bmp",
-      "uninstallerSidebar": "build/installer-side.bmp",
       "include": "build/installer.nsh",
       "license": "../LICENSE",
       "runAfterFinish": true,
@@ -78,14 +72,12 @@
       "target": [
         "dmg"
       ],
-      "icon": "build/icon.icns",
       "category": "public.app-category.games"
     },
     "linux": {
       "target": [
         "AppImage"
       ],
-      "icon": "build/icon.png",
       "category": "Game"
     }
   }
