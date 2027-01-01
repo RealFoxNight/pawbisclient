@@ -1,5 +1,5 @@
-// Every command Polar Bot has, as Discord wants them registered. default_member_permissions decides who sees a
-// command (server admins can change that in Server Settings > Integrations > Polar Bot); each command checks again.
+// Every command Pawbis Bot has, as Discord wants them registered. default_member_permissions decides who sees a
+// command (server admins can change that in Server Settings > Integrations > Pawbis Bot); each command checks again.
 import { PERM } from './util.js';
 
 const STR = 3, INT = 4, BOOL = 5, USER = 6, CHANNEL = 7, ROLE = 8, MENTIONABLE = 9, FILE = 11;
@@ -7,7 +7,7 @@ const opt = (type, name, description, extra = {}) => ({ type, name, description,
 const req = (type, name, description, extra = {}) => opt(type, name, description, { ...extra, required: true });
 const sub = (name, description, options = []) => ({ type: 1, name, description, options });
 const perms = (bit) => String(bit);
-// guild commands (registered for the Polar Client server only, so they show up at once and only there)
+// guild commands (registered for the Pawbis Client server only, so they show up at once and only there)
 const cmd = (name, description, bit, options = []) => ({ type: 1, name, description, options,
   ...(bit === null ? {} : { default_member_permissions: perms(bit) }) });
 
@@ -20,14 +20,14 @@ export const DELETE_CHOICES = [
 ];
 
 export const FAQ = {
-  free: ['Is Polar Client free?', 'Yes, all of it. Every cosmetic in the wardrobe is free too. A few special ones are code-only and are given away in events and giveaways.'],
-  versions: ['Which versions does it run?', 'Polar Client itself on 26.3, 26.2, 1.21.11, 1.21.10, 1.21.8, 1.16.5 and 1.8.9. The launcher also plays 1.21.5, 1.21.4, 1.21.1, 1.20.6, 1.20.4, 1.20.2, 1.20.1, 1.19.4, 1.19.2, 1.18.2, 1.17.1 and 1.12.2 with the performance pack.'],
-  servers: ['Can I use it on servers?', 'Polar Client only has legit features. Servers make their own rules, so if a server doesn\'t allow something (a minimap, for example), turn it off in game with **Right Shift**.'],
+  free: ['Is Pawbis Client free?', 'Yes, all of it. Every cosmetic in the wardrobe is free too. A few special ones are code-only and are given away in events and giveaways.'],
+  versions: ['Which versions does it run?', 'Pawbis Client itself on 26.3, 26.2, 1.21.11, 1.21.10, 1.21.8, 1.16.5 and 1.8.9. The launcher also plays 1.21.5, 1.21.4, 1.21.1, 1.20.6, 1.20.4, 1.20.2, 1.20.1, 1.19.4, 1.19.2, 1.18.2, 1.17.1 and 1.12.2 with the performance pack.'],
+  servers: ['Can I use it on servers?', 'Pawbis Client only has legit features. Servers make their own rules, so if a server doesn\'t allow something (a minimap, for example), turn it off in game with **Right Shift**.'],
   mods: ['Can I add my own mods?', 'Yes. The Browse page installs mods from Modrinth, or open the Mods page and use the Game folder button to add your own Fabric mods.'],
   profiles: ['What are profiles?', 'Profiles keep different setups, each with its own Minecraft version, folder, mods and memory. Make one from the button next to Play.'],
   redeem: ['How do I redeem a code?', 'Open Cosmetics in the launcher and type the code under Redeem.'],
   crash: ['My game crashed', 'The launcher shows a crash report. Make a post in the support forum with it and your Minecraft version.'],
-  cosmetics: ['Can others see my cosmetics?', 'Yes: other Polar Client players see your cape, wings, hats, aura and companion in game.'],
+  cosmetics: ['Can others see my cosmetics?', 'Yes: other Pawbis Client players see your cape, wings, hats, aura and companion in game.'],
 };
 
 export const COMMANDS = [
@@ -94,14 +94,14 @@ export const COMMANDS = [
     sub('cancel', 'Cancel a giveaway without winners', [req(INT, 'id', 'Which giveaway', { autocomplete: true })]),
     sub('list', 'Giveaways that are running')]),
   // ---------------------------------------------------------------- Polar
-  cmd('announce', 'Post an announcement as Polar Bot (a form asks for the title and text)', PERM.MANAGE_MESSAGES, [
+  cmd('announce', 'Post an announcement as Pawbis Bot (a form asks for the title and text)', PERM.MANAGE_MESSAGES, [
     opt(CHANNEL, 'channel', 'Where (the announcements channel if empty)', TEXT_CHANNELS),
     opt(ROLE, 'ping', 'A role to ping (pick @everyone to ping everybody)'),
     opt(FILE, 'image', 'A picture to show under the text')]),
   cmd('code', 'Make redeem codes for a Polar cosmetic', PERM.MANAGE_GUILD, [
     req(STR, 'cosmetic', 'Which cosmetic', { autocomplete: true }), opt(INT, 'count', 'How many codes (1 if empty)', { min_value: 1, max_value: 25 }),
     opt(INT, 'uses', 'How many people can use each code (1 if empty)', { min_value: 1, max_value: 1000 }), opt(STR, 'note', 'A note for the admin page', { max_length: 80 })]),
-  cmd('config', 'Polar Bot settings', PERM.MANAGE_GUILD, [
+  cmd('config', 'Pawbis Bot settings', PERM.MANAGE_GUILD, [
     sub('show', 'What the bot is set to'),
     sub('channel', 'Pick a channel the bot uses', [
       req(STR, 'setting', 'Which', { choices: [{ name: 'Mod log', value: 'modlog' }, { name: 'Tickets', value: 'tickets' },
@@ -113,13 +113,13 @@ export const COMMANDS = [
     sub('escalation', 'Time members out automatically after warnings', [
       req(BOOL, 'enabled', 'On or off'), opt(INT, 'at', 'After how many warnings (3 if empty)', { min_value: 2, max_value: 20 }),
       opt(STR, 'duration', 'How long (1h if empty)', { max_length: 20 })])]),
-  cmd('download', 'Where to get Polar Client', null),
+  cmd('download', 'Where to get Pawbis Client', null),
   cmd('faq', 'Answers to common questions', null, [req(STR, 'question', 'Which question', {
     choices: Object.entries(FAQ).map(([value, [name]]) => ({ name, value })) })]),
-  cmd('status', 'Is the Polar server up, and how many people are on it', null),
-  cmd('online', 'How many people are on Polar Client right now', null),
-  cmd('cosmetic', 'Look at a Polar Client cosmetic', null, [req(STR, 'name', 'Which cosmetic', { autocomplete: true })]),
-  cmd('help', 'What Polar Bot can do', null),
+  cmd('status', 'Is the Pawbis server up, and how many people are on it', null),
+  cmd('online', 'How many people are on Pawbis Client right now', null),
+  cmd('cosmetic', 'Look at a Pawbis Client cosmetic', null, [req(STR, 'name', 'Which cosmetic', { autocomplete: true })]),
+  cmd('help', 'What Pawbis Bot can do', null),
   // ---------------------------------------------------------------- right-click menus
   { type: 2, name: 'Warn', default_member_permissions: perms(PERM.MODERATE) },
   { type: 2, name: 'Moderation history', default_member_permissions: perms(PERM.MODERATE) },
