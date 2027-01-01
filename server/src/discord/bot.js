@@ -345,7 +345,7 @@ export class Bot {
       this.setConfig({ ticketPanel: { channel: now.tickets, message: msg.id } });
       done.push('posted the ticket button');
     }
-    await polar.postNews(this, { quiet: !now.newsSeeded }); // the first time, only remember what was already out
+    await pawbis.postNews(this, { quiet: !now.newsSeeded }); // the first time, only remember what was already out
     this.setConfig({ newsSeeded: true });
     await this.schedule();
     return { ok: true, done };
