@@ -1,0 +1,160 @@
+package ir.pawbis.client.util;
+
+import net.minecraft.client.MinecraftClient;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URI;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * Small Pawbis backend client. Network work always runs off the render thread.
+ */
+public final class PawbisApi {
+	public static final String BASE_URL = "https://pawbis.gnostalgic41.workers.dev";
+	private static final Pattern JSON_ONLINE = Pattern.compile("\"online\"\\s*:\\s*(\\d+)");
+
+	private static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor(r -> {
+		Thread t = new Thread(r, "Pawbis-API");
+		t.setDaemon(true);
+		return t;
+	});
+
+	private static volatile boolean healthy;
+	private static volatile boolean authenticated;
+	private static volatile int online;
+	private static volatile String token;
+
+	private PawbisApi() {}
+
+	public static void start(MinecraftClient client) {
+		EXECUTOR.execute(() -> {
+			try {
+				health();
+				signIn(client);
+				refreshOnline();
+			} catch (Exception e) {
+				healthy = false;
+				PawbisClientLog.warn("Backend connection failed: {}", e.getMessage());
+			}
+		});
+	}
+
+	public static void stop() {
+		EXECUTOR.shutdownNow();
+	}
+
+	public static boolean isHealthy() {
+		return healthy;
+	}
+
+	public static boolean isAuthenticated() {
+		return authenticated;
+	}
+
+	public static int online() {
+		return online;
+	}
+
+	public static String token() {
+		return token;
+	}
+
+	private static void health() throws IOException {
+		String response = request("GET", "/v1/health", null, null);
+		if (!response.contains("\"ok\":true")) {
+			throw new IOException("Pawbis health check returned an unexpected response");
+		}
+		healthy = true;
+	}
+
+	private static void signIn(MinecraftClient client) throws Exception {
+		if (client == null || client.getSession() == null) return;
+
+		String name = client.getSession().getUsername();
+		String accessToken = client.getSession().getAccessToken();
+		if (name == null || name.isBlank() || accessToken == null || accessToken.isBlank()) return;
+
+		String challengeResponse = request("POST", "/v1/auth/challenge", "{}", null);
+		String challenge = jsonString(challengeResponse, "challenge");
+		if (challenge == null || challenge.length() != 32) {
+			throw new IOException("Pawbis did not return a valid sign-in challenge");
+		}
+
+		String payload = "{\"name\":\"" + escape(name) + "\",\"challenge\":\"" + challenge
+			+ "\",\"mcToken\":\"" + escape(accessToken) + "\"}";
+		String verified = request("POST", "/v1/auth/verify", payload, null);
+		String sessionToken = jsonString(verified, "token");
+		if (sessionToken == null || sessionToken.isBlank()) {
+			throw new IOException("Pawbis did not issue a session token");
+		}
+
+		token = sessionToken;
+		authenticated = true;
+
+		String me = request("GET", "/v1/me", null, sessionToken);
+		if (jsonString(me, "uuid") == null) {
+			throw new IOException("Pawbis profile response was invalid");
+		}
+		PawbisClientLog.info("Connected to Pawbis as {}", name);
+	}
+
+	public static void refreshOnline() {
+		EXECUTOR.execute(() -> {
+			try {
+				String response = request("GET", "/v1/online", null, token);
+				Matcher m = JSON_ONLINE.matcher(response);
+				if (m.find()) online = Integer.parseInt(m.group(1));
+			} catch (Exception e) {
+				PawbisClientLog.warn("Online count update failed: {}", e.getMessage());
+			}
+		});
+	}
+
+	private static String request(String method, String path, String body, String bearer) throws IOException {
+		URL url = URI.create(BASE_URL + path).toURL();
+		HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+		connection.setRequestMethod(method);
+		connection.setConnectTimeout(8000);
+		connection.setReadTimeout(8000);
+		connection.setUseCaches(false);
+		connection.setRequestProperty("Accept", "application/json");
+		connection.setRequestProperty("X-Pawbis-Client", "1");
+		if (bearer != null && !bearer.isBlank()) {
+			connection.setRequestProperty("Authorization", "Bearer " + bearer);
+		}
+		if (body != null) {
+			byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
+			connection.setDoOutput(true);
+			connection.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
+			connection.setFixedLengthStreamingMode(bytes.length);
+			connection.getOutputStream().write(bytes);
+		}
+
+		int status = connection.getResponseCode();
+		InputStream stream = status >= 400 ? connection.getErrorStream() : connection.getInputStream();
+		String response = stream == null ? "" : new String(stream.readAllBytes(), StandardCharsets.UTF_8);
+		connection.disconnect();
+
+		if (status < 200 || status >= 300) {
+			throw new IOException("HTTP " + status + (response.isBlank() ? "" : ": " + response));
+		}
+		return response;
+	}
+
+	private static String jsonString(String json, String key) {
+		Pattern p = Pattern.compile("\"" + Pattern.quote(key) + "\"\\s*:\\s*\"([^\"]+)\"");
+		Matcher m = p.matcher(json);
+		return m.find() ? m.group(1) : null;
+	}
+
+	private static String escape(String value) {
+		return value.replace("\\", "\\\\").replace("\"", "\\\"");
+	}
+}
