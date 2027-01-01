@@ -85,7 +85,7 @@
   "pawbis": {
     "updateRepo": "RealFoxNight/pawbisclient",
     "newsUrl": "https://raw.githubusercontent.com/RealFoxNight/pawbisclient/main/news.json",
-    "partnersUrl": "https://raw.githubusercontent.com/RealFoxNight/pawbisclient/main/partners.json",
+    "partnersUrl": "",
     "discordClientId": "1573618772089110638",
     "serverUrl": "https://pawbis.gnostalgic41.workers.dev"
   }
