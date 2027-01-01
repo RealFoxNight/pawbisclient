@@ -12,20 +12,24 @@ export { Hub, Bot };
 const LANDING_PAGE = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pawbis</title>
 <style>html,body{margin:0;min-height:100%;background:#070d1c;color:#e6f0ff}body{min-height:100vh;display:grid;place-items:center;padding:24px 16px;text-align:center;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}main{max-width:620px}.logo{width:96px;height:96px;image-rendering:pixelated;border-radius:18px;object-fit:contain}h1{font-size:clamp(36px,8vw,56px);margin:14px 0 6px}p{color:#8fa6cc;margin:8px auto}a{display:inline-block;margin-top:18px;padding:12px 22px;border-radius:10px;color:#fff;text-decoration:none;font-weight:700;background:linear-gradient(180deg,#9a5cff,#6d35d6)}.status{margin-top:26px;font-size:13px;color:#8fa6cc}</style>
-</head><body><main><img class="logo" src="/pawbis-logo.png" alt="Pawbis"><h1>Pawbis</h1><p>A fast, good-looking Minecraft client with cosmetics, friends and settings that follow you between PCs.</p><a href="/download">Download Pawbis</a><div class="status">Pawbis server</div></main></body></html>`;
+</head><body><main><img class="logo" src="/pawbis-logo.svg" alt="Pawbis"><h1>Pawbis</h1><p>A fast, good-looking Minecraft client with cosmetics, friends and settings that follow you between PCs.</p><a href="/download">Download Pawbis</a><div class="status">Pawbis server</div></main></body></html>`;
 
 async function staticAsset(request, env, url) {
   if (url.pathname === '/' || url.pathname === '/index.html') return new Response(LANDING_PAGE, {headers:{'Content-Type':'text/html; charset=UTF-8','Cache-Control':'no-store'}});
   if (env.ASSETS) return env.ASSETS.fetch(request);
   if (url.pathname === '/download') return Response.redirect('https://github.com/RealFoxNight/pawbisclient/releases', 302);
-  if (url.pathname === '/pawbis-logo.png') {
+  if (url.pathname === '/pawbis-logo.svg') {
     try {
-      const upstream = await fetch('https://raw.githubusercontent.com/RealFoxNight/pawbisclient/rebrand/pawbis-client/launcher/build/icon.png');
+      const upstream = await fetch('https://raw.githubusercontent.com/RealFoxNight/pawbisclient/rebrand/pawbis-client/server/public/pawbis-logo.svg');
       if (upstream.status === 404) return new Response('Not found', {status:404});
-      const headers = new Headers(upstream.headers); headers.set('Cache-Control','public, max-age=3600'); headers.set('Content-Type','image/png'); headers.delete('Set-Cookie');
+      const headers = new Headers(upstream.headers);
+      headers.set('Cache-Control','public, max-age=3600');
+      headers.set('Content-Type','image/svg+xml; charset=UTF-8');
+      headers.delete('Set-Cookie');
       return new Response(upstream.body,{status:upstream.status,headers});
     } catch { return new Response('Pawbis logo unavailable',{status:502}); }
   }
+  if (url.pathname === '/pawbis-logo.png') return Response.redirect(new URL('/pawbis-logo.svg', url), 302);
   if (!/^\/(?:cosmetics|admin)(?:\/|$)/.test(url.pathname)) return new Response('Not found',{status:404});
   try {
     const upstream=await fetch('https://raw.githubusercontent.com/RealFoxNight/pawbisclient/rebrand/pawbis-client/server/public'+url.pathname);
