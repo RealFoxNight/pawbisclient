@@ -9,14 +9,14 @@
 	],
 	"contact": {
 		"homepage": "https://github.com/RealFoxNight",
-		"sources": "https://github.com/RealFoxNight/polar-client"
+		"sources": "https://github.com/RealFoxNight/pawbisclient"
 	},
 	"license": "MIT",
 	"icon": "assets/pawbisclient/icon.png",
 	"environment": "client",
 	"entrypoints": {
 		"client": [
-			"ir.pawbis.client.PolarClient"
+			"ir.pawbis.client.PawbisClient"
 		]
 	},
 	"mixins": [
