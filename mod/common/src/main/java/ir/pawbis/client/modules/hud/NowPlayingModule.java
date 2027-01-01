@@ -58,7 +58,7 @@ public class NowPlayingModule extends HudModule {
 
 	private void pollSpotify() {
 		try {
-			JsonObject o = LauncherBridge.polar("GET", "/polar/nowplaying", null, 4000);
+			JsonObject o = LauncherBridge.pawbis("GET", "/pawbis/nowplaying", null, 4000);
 			if (o.has("title") && o.get("title").isJsonPrimitive()) {
 				spTitle = o.get("title").getAsString();
 				spArtist = o.has("artist") && o.get("artist").isJsonPrimitive() ? o.get("artist").getAsString() : "";
