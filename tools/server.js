@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 'use strict';
-// Puts the Polar server (capes, cosmetics, badge, friends, settings sync) on Cloudflare's free plan. Run through
+// Puts the Pawbis server (capes, cosmetics, badge, friends, settings sync) on Cloudflare's free plan. Run through
 // deploy-server.bat:
 //   node tools/server.js                         sign in to Cloudflare (first time), deploy, set the secrets, check it
 //   node tools/server.js --new-admin-password    the same, with a fresh admin password
-//   node tools/server.js --discord               the same, then sets up Polar Bot for the Discord server (discord-bot.bat)
+//   node tools/server.js --discord               the same, then sets up Pawbis Bot for the Discord server (discord-bot.bat)
 // The first run opens Cloudflare in your browser to sign in. Everything after that is automatic.
 const { spawnSync, spawn } = require('node:child_process');
 const crypto = require('node:crypto');
@@ -105,7 +105,7 @@ function workersUrl(text) {
 }
 
 async function deploy() {
-  say('\nUploading the Polar server…');
+  say('\nUploading the Pawbis server…');
   const r = await wranglerLive(['deploy']);
   if (!r.ok) {
     if (/workers\.dev subdomain|register a workers\.dev/i.test(r.out)) {
@@ -167,15 +167,15 @@ async function secrets(newAdmin) {
 
 function rememberUrl(url) {
   const pkg = JSON.parse(fs.readFileSync(PKG, 'utf8'));
-  pkg.polar = pkg.polar || {};
+  pkg.pawbis = pkg.pawbis || {};
   const direct = rememberDirectUrl(url);
-  if (pkg.polar.serverUrl === url) return direct;
-  pkg.polar.serverUrl = url;
+  if (pkg.pawbis.serverUrl === url) return direct;
+  pkg.pawbis.serverUrl = url;
   fs.writeFileSync(PKG, `${JSON.stringify(pkg, null, 2)}\n`);
   return true;
 }
 
-/** The mod's own copy of the address, for when it runs without the Polar launcher (Polar PE, other launchers). */
+/** The mod's own copy of the address, for when it runs without the Polar launcher (Pawbis PE, other launchers). */
 function rememberDirectUrl(url) {
   if (!fs.existsSync(DIRECT)) return false;
   const src = fs.readFileSync(DIRECT, 'utf8');
@@ -187,7 +187,7 @@ function rememberDirectUrl(url) {
 
 async function healthy(url) {
   // a brand-new workers.dev address can take a minute to start answering
-  for (let i = 0; i < Number(process.env.POLAR_HEALTH_TRIES || 20); i++) {
+  for (let i = 0; i < Number(process.env.PAWBIS_HEALTH_TRIES || 20); i++) {
     try {
       const res = await fetch(`${url}/v1/health`, { signal: AbortSignal.timeout(8000) });
       if (res.ok) {
@@ -203,7 +203,7 @@ async function healthy(url) {
   return null;
 }
 
-// ---------------------------------------------------------------- Polar Bot (Discord)
+// ---------------------------------------------------------------- Pawbis Bot (Discord)
 
 const DISCORD = 'https://discord.com/api/v10';
 const ICON = path.join(ROOT, 'branding', 'png', 'polar-icon-512.png');
@@ -211,7 +211,7 @@ const ICON = path.join(ROOT, 'branding', 'png', 'polar-icon-512.png');
 async function discordApi(token, method, p, body) {
   for (let i = 0; i < 4; i++) {
     const res = await fetch(DISCORD + p, { method, headers: { Authorization: `Bot ${token}`, 'Content-Type': 'application/json',
-      'User-Agent': 'DiscordBot (https://polar-client.polarclientminecraft.workers.dev, 1.0) PolarSetup' }, body: body ? JSON.stringify(body) : undefined });
+      'User-Agent': 'DiscordBot (https://polar-client.polarclientminecraft.workers.dev, 1.0) PawbisSetup' }, body: body ? JSON.stringify(body) : undefined });
     if (res.status === 429) {
       const j = await res.json().catch(() => ({}));
       await new Promise((r) => setTimeout(r, (Number(j.retry_after) || 2) * 1000 + 200));
@@ -231,11 +231,11 @@ async function discordApi(token, method, p, body) {
 }
 
 async function discordBot(url, password) {
-  say('\nPolar Bot (the Discord server\'s bot)');
+  say('\nPawbis Bot (the Discord server\'s bot)');
   say('  Use the bot you made at https://discord.com/developers/applications (the one already in your server).');
   say('  Bot page > Reset Token > Copy, then paste it here. It is saved on Cloudflare only, not on this PC.\n');
   const token = await askHidden('  Bot token (hidden while you paste): ');
-  if (!token) fail('No token, so Polar Bot was not set up.');
+  if (!token) fail('No token, so Pawbis Bot was not set up.');
   let app;
   try {
     app = await discordApi(token, 'GET', '/oauth2/applications/@me');
@@ -243,11 +243,11 @@ async function discordBot(url, password) {
     fail(e.status === 401 ? 'Discord says that token is wrong. Press Reset Token on the Bot page, copy the new one, and run this again.' : `Couldn't reach Discord: ${e.message}`);
   }
   const guilds = await discordApi(token, 'GET', '/users/@me/guilds');
-  if (!guilds.length) fail('The bot is in no server. Add it to your Polar Client server first (OAuth2 > URL Generator > bot + Administrator).');
+  if (!guilds.length) fail('The bot is in no server. Add it to your Pawbis Client server first (OAuth2 > URL Generator > bot + Administrator).');
   let guild = guilds[0];
   if (guilds.length > 1) {
     guilds.forEach((g, i) => say(`  ${i + 1}. ${g.name}`));
-    const n = Number(await ask('  Which server is the Polar Client one? Number: '));
+    const n = Number(await ask('  Which server is the Pawbis Client one? Number: '));
     guild = guilds[n - 1];
     if (!guild) fail('No such server.');
   }
@@ -271,7 +271,7 @@ async function discordBot(url, password) {
     try {
       // Discord checks the address answers properly before it accepts it
       await discordApi(token, 'PATCH', '/applications/@me', { interactions_endpoint_url: endpoint,
-        description: "Polar Client's own bot: moderation, tickets, giveaways and Polar commands. Type /help." });
+        description: "Pawbis Client's own bot: moderation, tickets, giveaways and Polar commands. Type /help." });
       lastErr = null;
       break;
     } catch (e) {
@@ -283,7 +283,7 @@ async function discordBot(url, password) {
   try {
     const me = await discordApi(token, 'GET', '/users/@me');
     const patch = {};
-    if (me.username !== 'Polar Bot') patch.username = 'Polar Bot';
+    if (me.username !== 'Pawbis Bot') patch.username = 'Pawbis Bot';
     if (!me.avatar && fs.existsSync(ICON)) patch.avatar = `data:image/png;base64,${fs.readFileSync(ICON).toString('base64')}`;
     if (Object.keys(patch).length) await discordApi(token, 'PATCH', '/users/@me', patch);
   } catch {
@@ -295,14 +295,14 @@ async function discordBot(url, password) {
   const data = await res.json().catch(() => ({}));
   if (!res.ok) fail(`The bot couldn't finish its setup: ${data.error || res.status}`);
   for (const d of data.done || []) say(`    ${d}`);
-  say('\nPolar Bot is ready. In your server, type /help to see its commands.');
-  say('Settings: /config show. Server owners and admins can change who sees which command in Server Settings > Integrations > Polar Bot.');
+  say('\nPawbis Bot is ready. In your server, type /help to see its commands.');
+  say('Settings: /config show. Server owners and admins can change who sees which command in Server Settings > Integrations > Pawbis Bot.');
 }
 
 async function main() {
   checkNode();
   const newAdmin = process.argv.includes('--new-admin-password');
-  say('Polar server: deploy to Cloudflare (free plan)\n');
+  say('Pawbis server: deploy to Cloudflare (free plan)\n');
   await signIn();
   const url = await deploy();
   const password = await secrets(newAdmin);
@@ -310,7 +310,7 @@ async function main() {
   say(`\nChecking ${url} …`);
   const h = await healthy(url);
   say('');
-  say(h ? `The Polar server is online with ${h.items} cosmetics.` : "The server was uploaded but isn't answering yet. Give it a few minutes, then open the address below.");
+  say(h ? `The Pawbis server is online with ${h.items} cosmetics.` : "The server was uploaded but isn't answering yet. Give it a few minutes, then open the address below.");
   say('');
   say(`  Server:          ${url}`);
   say(`  Admin page:      ${url}/admin`);
