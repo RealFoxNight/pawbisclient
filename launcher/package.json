@@ -20,13 +20,6 @@
     "electron": "^44.9.3",
     "electron-builder": "^26.18.0"
   },
-  "polar": {
-    "updateRepo": "PolarClientMC/polar-client",
-    "newsUrl": "https://raw.githubusercontent.com/PolarClientMC/polar-client/main/news.json",
-    "partnersUrl": "https://raw.githubusercontent.com/PolarClientMC/polar-client/main/partners.json",
-    "discordClientId": "1573618772089110638",
-    "serverUrl": "https://polar-client.polarclientminecraft.workers.dev"
-  },
   "build": {
     "appId": "dev.pawbis.launcher",
     "productName": "Pawbis Client",
@@ -52,7 +45,8 @@
     "win": {
       "target": [
         "nsis"
-      ]
+      ],
+      "icon": "build/icon.png"
     },
     "nsis": {
       "oneClick": false,
@@ -72,7 +66,8 @@
       "target": [
         "dmg"
       ],
-      "category": "public.app-category.games"
+      "category": "public.app-category.games",
+      "icon": "build/icon.png"
     },
     "linux": {
       "target": [
@@ -80,5 +75,12 @@
       ],
       "category": "Game"
     }
+  },
+  "pawbis": {
+    "updateRepo": "RealFoxNight/pawbisclient",
+    "newsUrl": "https://raw.githubusercontent.com/RealFoxNight/pawbisclient/main/launcher/src/news.json",
+    "partnersUrl": "https://raw.githubusercontent.com/RealFoxNight/pawbisclient/main/launcher/src/partners.json",
+    "discordClientId": "1573618772089110638",
+    "serverUrl": "https://polar-client.polarclientminecraft.workers.dev"
   }
 }
