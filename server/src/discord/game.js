@@ -23,7 +23,7 @@ export async function crashPost(bot, d) {
   if (d.device) fields.push({ name: 'Phone', value: clip(d.device, 100), inline: true });
   const sys = [d.android ? `Android ${d.android}` : '', d.ram ? `${d.ram} RAM` : ''].filter(Boolean).join(', ');
   if (sys) fields.push({ name: 'System', value: clip(sys, 100), inline: true });
-  if (d.app || d.appVersion) fields.push({ name: 'App', value: clip(`${d.app || 'Polar'} ${d.appVersion || ''}`.trim(), 100), inline: true });
+  if (d.app || d.appVersion) fields.push({ name: 'App', value: clip(`${d.app || 'Pawbis'} ${d.appVersion || ''}`.trim(), 100), inline: true });
   if (d.game) fields.push({ name: 'Game', value: clip(d.game, 100), inline: true });
   if (d.note) fields.push({ name: 'What they were doing', value: clip(d.note, 1000) });
   if (cause) fields.push({ name: 'Last error', value: '```\n' + clip(cause, 900) + '\n```' });
