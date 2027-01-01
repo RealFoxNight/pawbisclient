@@ -34,10 +34,6 @@ public final class PawbisApi {
 	private static volatile String syncJson;
 	private static volatile long profileUpdated;
 	private static volatile long syncUpdated;
-	private static volatile String profileJson;
-	private static volatile String syncJson;
-	private static volatile long profileUpdated;
-	private static volatile long syncUpdated;
 
 	private PawbisApi() {}
 
@@ -209,7 +205,7 @@ public final class PawbisApi {
 	}
 
 	private static long jsonLong(String json, String key) {
-		Pattern p = Pattern.compile("\\\"" + Pattern.quote(key) + "\\\"\\\\s*:\\s*(\\\\d+)");
+		Pattern p = Pattern.compile("\"" + Pattern.quote(key) + "\"\\s*:\\s*(\\d+)");
 		Matcher m = p.matcher(json);
 		return m.find() ? Long.parseLong(m.group(1)) : 0L;
 	}
