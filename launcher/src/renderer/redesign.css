@@ -390,3 +390,35 @@ body.has-partners .partner-banner h2 { font-size: 18px; }
 .p-letter { display: grid; place-items: center; font-size: 26px; font-weight: 700; color: #fff; background: linear-gradient(135deg, #2A72C9, #1E8F7C); }
 .pmini-banner.no-banner, .pcard-banner.no-banner { background: radial-gradient(120% 120% at 20% 0%, rgba(79,163,255,.45), rgba(10,20,40,.2) 70%); }
 .partner-mini-grid:has(.pmini:nth-child(2)) .pmini-desc { display: none; }
+
+
+/* Pawbis override: black + purple glass system */
+:root {
+  --primary: #a855f7;
+  --primary-hi: #c084fc;
+  --glass-bg: rgba(14, 7, 23, .76);
+  --glass-line: rgba(168,85,255,.17);
+  --glass-line-hi: rgba(192,132,252,.42);
+  --glass-shadow: 0 14px 40px rgba(0,0,0,.38);
+  --glass-shadow-hi: 0 18px 46px rgba(124,58,237,.18);
+  --chip-bg: rgba(12,6,20,.78);
+  --chip-line: rgba(168,85,255,.22);
+  --chip-shadow: 0 12px 32px rgba(0,0,0,.42);
+  --pop-bg: rgba(12,6,20,.96);
+  --inner-bg: rgba(8,4,14,.58);
+}
+.content::before { filter: blur(26px) saturate(.8) hue-rotate(230deg); opacity: .28; }
+.content::after { background: linear-gradient(180deg, rgba(5,2,8,.84), rgba(5,2,8,.58) 55%, rgba(5,2,8,.86)); }
+.nav-item.active { background: linear-gradient(135deg, rgba(168,85,247,.28), rgba(124,58,237,.12)); box-shadow: inset 0 0 0 1px rgba(192,132,252,.25), 0 0 22px rgba(168,85,247,.12); }
+.nav-item:hover { background: rgba(168,85,247,.09); }
+.nav-discord { background: rgba(168,85,247,.10); border-color: rgba(168,85,247,.28); }
+.account-chip:hover, .account-chip.open, .square-btn:hover, .square-btn.open { border-color: rgba(192,132,252,.5); box-shadow: var(--chip-shadow), 0 0 18px rgba(168,85,247,.2); }
+.menu-row.current, .seg button.active { background: linear-gradient(135deg, rgba(168,85,247,.24), rgba(124,58,237,.10)); }
+.play-btn { background: var(--primary); box-shadow: 0 12px 32px rgba(168,85,247,.42), inset 0 1px 0 rgba(255,255,255,.18); }
+.play-btn:hover:not(:disabled) { background: var(--primary-hi); box-shadow: 0 14px 38px rgba(168,85,247,.52), inset 0 1px 0 rgba(255,255,255,.22); }
+.btn.primary, .mini-play, .pmini-join { background: var(--primary); box-shadow: 0 8px 22px rgba(168,85,247,.28); }
+.btn.primary:hover, .pmini-join:hover { background: var(--primary-hi); }
+.browse-cats button.active { background: rgba(168,85,247,.18); border-color: rgba(168,85,247,.5); }
+input[type=range] { background: linear-gradient(90deg, var(--primary) var(--fill,50%), rgba(255,255,255,.1) var(--fill,50%)); }
+.toggle input:checked + span, .switch-btn.on { background: var(--primary); }
+.notice { background: rgba(168,85,247,.09); border-color: rgba(168,85,247,.3); }
