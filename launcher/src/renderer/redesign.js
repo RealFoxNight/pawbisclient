@@ -1,4 +1,4 @@
-// Polar Client launcher redesign: small UI additions that sit on top of app.js.
+// Pawbis Client launcher redesign: small UI additions that sit on top of app.js.
 // app.js keeps all of the launcher's behaviour; this file only adds the
 // Discord links, the offline banner, the play-button details and the
 // "Ask on Discord" button in the crash helper.
@@ -6,9 +6,9 @@
   'use strict';
   const DISCORD = 'https://discord.gg/3HxaywjbT4';
   const $ = (id) => document.getElementById(id);
-  const openDiscord = () => { try { polar.openLink(DISCORD); } catch (e) { /* bridge missing */ } };
+  const openDiscord = () => { try { pawbis.openLink(DISCORD); } catch (e) { /* bridge missing */ } };
 
-  // Every [data-discord] button opens the Polar Discord in the browser.
+  // Every [data-discord] button opens the Pawbis Discord in the browser.
   document.addEventListener('click', (e) => {
     if (e.target.closest('[data-discord]')) { e.preventDefault(); openDiscord(); }
   });
