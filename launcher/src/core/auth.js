@@ -4,10 +4,10 @@ const { postForm, postJson, request } = require('./http');
 
 /**
  * OAuth client. For a public release, register your own Azure app and request Minecraft API access
- * (https://aka.ms/mce-reviewappid), then set POLAR_MSA_CLIENT_ID / redirect accordingly.
+ * (https://aka.ms/mce-reviewappid), then set PAWBIS_MSA_CLIENT_ID / redirect accordingly.
  */
-const CLIENT_ID = process.env.POLAR_MSA_CLIENT_ID || '00000000402b5328';
-const REDIRECT_URI = process.env.POLAR_MSA_REDIRECT || 'https://login.live.com/oauth20_desktop.srf';
+const CLIENT_ID = process.env.PAWBIS_MSA_CLIENT_ID || '00000000402b5328';
+const REDIRECT_URI = process.env.PAWBIS_MSA_REDIRECT || 'https://login.live.com/oauth20_desktop.srf';
 const SCOPE = 'XboxLive.signin offline_access';
 
 const XSTS_ERRORS = {
