@@ -1,4 +1,4 @@
-// Polar sign-in tokens: a small JSON payload and an HMAC-SHA256 signature made with the TOKEN_SECRET secret, so any
+// Pawbis sign-in tokens: a small JSON payload and an HMAC-SHA256 signature made with the TOKEN_SECRET secret, so any
 // request can be checked without looking anything up.
 const enc = new TextEncoder();
 const keys = new Map();
