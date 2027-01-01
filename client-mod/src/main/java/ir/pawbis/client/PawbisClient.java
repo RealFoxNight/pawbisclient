@@ -51,6 +51,9 @@ public class PawbisClient implements ClientModInitializer {
 	}
 
 	private static void tick(Minecraft mc) {
+		if (mc.player != null && mc.player.age % (20 * 60) == 0 && !PawbisApi.isAuthenticated()) {
+			PawbisApi.reconnect(mc);
+		}
 		while (PawbisKeys.OPEN_MENU.consumeClick()) {
 			if (mc.gui.screen() == null) mc.gui.setScreen(new PawbisMenuScreen(null));
 		}
