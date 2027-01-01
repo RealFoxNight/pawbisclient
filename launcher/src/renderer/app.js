@@ -37,14 +37,14 @@ const BUILT_IN = {
   Social: ['Chat Timestamps', 'Chat Filter', 'Copy Chat', 'Compact Chat', 'Chat Background', 'Mention Alerts', 'Discord Status'],
   Performance: ['FPS Limiter', 'Frame Time', 'CPU Monitor', 'Stutter Monitor', 'Hide Far Entities', 'XP Bottle Optimizer'],
   Accessibility: ['Toggle Sprint', 'Screen Shake Control', 'Sensitivity Profiles'],
-  Customization: ['Custom Font', 'Polar Cosmetics'],
+  Customization: ['Custom Font', 'Pawbis Cosmetics'],
 };
 const CAT_ICON = { HUD: 'i-layers', Combat: 'i-bolt', Visual: 'i-sun', World: 'i-globe', Inventory: 'i-cube', Social: 'i-chat', Performance: 'i-bolt', Accessibility: 'i-user', Customization: 'i-edit' };
 
 const FEATURES = [
   { title: 'Right Shift Menu', text: 'All your features in one place.', icon: 'i-menu', img: 'assets/features/menu.webp',
     long: 'Press Right Shift in game to open the Pawbis menu: search every mod, switch it on or off with a click, and open its settings.',
-    points: ['Search, categories and favourites-style cards', 'Per-mod settings: colours, sizes, keybinds', 'Pick an accent colour in Polar Settings'] },
+    points: ['Search, categories and favourites-style cards', 'Per-mod settings: colours, sizes, keybinds', 'Pick an accent colour in Pawbis Settings'] },
   { title: 'Drag-and-drop HUD', text: 'Move and resize HUD elements.', icon: 'i-cube', img: 'assets/features/hud.webp',
     long: 'Open the HUD editor from the Pawbis menu and drag FPS, CPS, keystrokes, armor and more wherever you like. They snap to edges and to each other.',
     points: ['Scroll over an element to resize it', 'Right-click an element for its settings', 'Reset puts everything back'] },
