@@ -101,7 +101,7 @@ const SCHEMA = [
 const MAX_SKIN = 256 * 1024;
 const SKIN_FILE = /^\/v1\/skins\/([a-f0-9]{16})\.png$/;
 
-/** PNG bytes from base64, checked to be a Minecraft skin: 64x64 (or the old 64x32), at most 24 KB. */
+/** PNG bytes from base64, checked to be a Minecraft skin: 64x64 (or the old 64x32), at most 256 KB. */
 export function skinPng(b64) {
   if (typeof b64 !== 'string' || !/^[A-Za-z0-9+/]+={0,2}$/.test(b64) || b64.length > Math.ceil(MAX_SKIN / 3) * 4) {
     throw new HttpError(400, 'Send the skin as a PNG of at most 24 KB.');
