@@ -146,7 +146,7 @@ radial-gradient(circle at 89% 38%,#d47cff 0 2px,transparent 3px)}
 <footer class="footer"><div class="line"></div><div><span class="paw">✣</span> &nbsp; Pawbis — Play More, Together</div></footer>
 </div>
 </body>
-</html>\`
+</html>`
 
 async function staticAsset(request, env, url) {
   if (url.pathname === '/' || url.pathname === '/index.html') return new Response(LANDING_PAGE, {headers:{'Content-Type':'text/html; charset=UTF-8','Cache-Control':'no-store'}});
