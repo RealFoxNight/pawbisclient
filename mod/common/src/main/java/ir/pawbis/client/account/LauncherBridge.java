@@ -20,7 +20,7 @@ import java.util.concurrent.Executors;
 
 /**
  * Talks to the Pawbis launcher that started the game (a localhost-only endpoint it opens for this game session).
- * The address and secret arrive in the POLAR_BRIDGE environment variable. Without it (Pawbis PE, or the Pawbis jar in
+ * The address and secret arrive in the PAWBIS_BRIDGE environment variable. Without it (Pawbis PE, or the Pawbis jar in
  * another launcher) the Pawbis calls go to {@link PawbisDirect}, which talks to the Pawbis server itself; only the
  * launcher's own things (switching accounts, Discord, Spotify) need {@link #launcher()}.
  */
@@ -114,7 +114,7 @@ public final class LauncherBridge {
 	});
 
 	static {
-		String env = System.getenv("POLAR_BRIDGE");
+		String env = System.getenv("PAWBIS_BRIDGE");
 		int colon = env == null ? -1 : env.indexOf(':');
 		if (colon > 0 && env.substring(0, colon).matches("\\d{1,5}")) {
 			BASE = "http://127.0.0.1:" + env.substring(0, colon);
@@ -197,11 +197,11 @@ public final class LauncherBridge {
 	}
 
 	/**
-	 * A JSON call to the launcher's Pawbis endpoints (/polar/state, /polar/players, /polar/events, /polar/api), on the
+	 * A JSON call to the launcher's Pawbis endpoints (/pawbis/state, /pawbis/players, /pawbis/events, /pawbis/api), on the
 	 * caller's thread; answered by PawbisDirect when there's no launcher. Throws IllegalStateException with a readable
 	 * message when it fails.
 	 */
-	public static JsonObject polar(String method, String path, String body, int timeoutMs) {
+	public static JsonObject pawbis(String method, String path, String body, int timeoutMs) {
 		if (!launcher()) {
 			if (PawbisDirect.enabled()) return PawbisDirect.handle(method, path, body);
 			throw new IllegalStateException("Not started from the Pawbis launcher");
@@ -210,16 +210,16 @@ public final class LauncherBridge {
 	}
 
 	/** A cosmetics file kept by the launcher (catalog.json, models/..., textures/...), on the caller's thread. */
-	public static byte[] polarFile(String path, int timeoutMs) {
+	public static byte[] pawbisFile(String path, int timeoutMs) {
 		if (!launcher()) {
 			if (PawbisDirect.enabled()) return PawbisDirect.file(path, timeoutMs);
 			throw new IllegalStateException("Not started from the Pawbis launcher");
 		}
 		try {
-			HttpURLConnection c = (HttpURLConnection) new URL(BASE + "/polar/file?path=" + java.net.URLEncoder.encode(path, "UTF-8")).openConnection();
+			HttpURLConnection c = (HttpURLConnection) new URL(BASE + "/pawbis/file?path=" + java.net.URLEncoder.encode(path, "UTF-8")).openConnection();
 			c.setConnectTimeout(3000);
 			c.setReadTimeout(timeoutMs);
-			c.setRequestProperty("x-polar-token", SECRET);
+			c.setRequestProperty("x-pawbis-token", SECRET);
 			int status = c.getResponseCode();
 			InputStream in = status >= 400 ? c.getErrorStream() : c.getInputStream();
 			if (in == null) throw new IllegalStateException("No reply");
@@ -249,7 +249,7 @@ public final class LauncherBridge {
 			c.setRequestMethod(method);
 			c.setConnectTimeout(3000);
 			c.setReadTimeout(timeoutMs);
-			c.setRequestProperty("x-polar-token", SECRET);
+			c.setRequestProperty("x-pawbis-token", SECRET);
 			if (body != null) {
 				c.setDoOutput(true);
 				c.setRequestProperty("Content-Type", "application/json");
