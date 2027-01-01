@@ -24,7 +24,7 @@ public class PawbisCosmeticsModule extends Module {
 	private final NumberSetting wingSize = add(new NumberSetting("wing_size", "Wing size", 100, 80, 120, 5, "%"));
 
 	public PawbisCosmeticsModule() {
-		super("polar_cosmetics", "Pawbis Cosmetics", "Capes, wings, hats and auras from the Pawbis wardrobe.", Category.CUSTOMIZATION, true);
+		super("pawbis_cosmetics", "Pawbis Cosmetics", "Capes, wings, hats and auras from the Pawbis wardrobe.", Category.CUSTOMIZATION, true);
 	}
 
 	boolean showOthers() {
