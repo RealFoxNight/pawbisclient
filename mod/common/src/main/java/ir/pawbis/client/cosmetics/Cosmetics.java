@@ -218,6 +218,7 @@ public final class Cosmetics {
 		if (now >= nextLookup && !lookupBusy) {
 			nextLookup = now + LOOKUP_EVERY;
 			List<String> ask = new ArrayList<>();
+			if (p.userId() != null) ask.add(p.userId().toString());
 			for (UUID id : p.worldPlayerIds()) {
 				String key = id.toString();
 				Long at = ASKED.get(key);
