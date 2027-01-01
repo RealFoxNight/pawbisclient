@@ -45,7 +45,7 @@
       "target": [
         "nsis"
       ],
-      "icon": "../branding/pawbis-mark.svg"
+      "icon": "build/icon.ico"
     },
     "nsis": {
       "oneClick": false,
@@ -59,20 +59,26 @@
       "include": "build/installer.nsh",
       "license": "../LICENSE",
       "runAfterFinish": true,
-      "menuCategory": false
+      "menuCategory": false,
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico",
+      "installerSidebar": "build/installer-side.bmp",
+      "uninstallerSidebar": "build/installer-side.bmp",
+      "installerHeader": "build/installer-header.bmp"
     },
     "mac": {
       "target": [
         "dmg"
       ],
-      "icon": "../branding/pawbis-mark.svg",
+      "icon": "build/icon.icns",
       "category": "public.app-category.games"
     },
     "linux": {
       "target": [
         "AppImage"
       ],
-      "icon": "../branding/pawbis-mark.svg",
+      "icon": "build/icon.png",
       "category": "Game"
     }
   },
