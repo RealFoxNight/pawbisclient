@@ -1,11 +1,11 @@
 // Partner servers: a featured strip on Home and big cards on the Partners page. The list comes from partners.json
-// (polar.partners(): live, the saved copy or the one shipped with the launcher); player counts are pinged live, like the
+// (pawbis.partners(): live, the saved copy or the one shipped with the launcher); player counts are pinged live, like the
 // Servers page. Join starts the game straight into the partner's server (app.js's launch()).
 // Each partner: { id, name, ip, logo, banner, description, tags, discord }.
 (() => {
   'use strict';
   const $ = (id) => document.getElementById(id);
-  const FAV_KEY = 'polar.partnerFavs';
+  const FAV_KEY = 'pawbis.partnerFavs';
   const favs = new Set((() => { try { return JSON.parse(localStorage.getItem(FAV_KEY) || '[]'); } catch (e) { return []; } })());
   const saveFavs = () => { try { localStorage.setItem(FAV_KEY, JSON.stringify([...favs])); } catch (e) { /* ignore */ } };
 
@@ -32,7 +32,7 @@
     if (typeof toast === 'function') toast(`Copied ${p.ip}`);
     if (btn) { btn.classList.add('done'); setTimeout(() => btn.classList.remove('done'), 1200); }
   }).catch(() => {});
-  const openDiscord = (p) => { try { polar.openLink(p.discord); } catch (e) { /* bridge missing */ } };
+  const openDiscord = (p) => { try { pawbis.openLink(p.discord); } catch (e) { /* bridge missing */ } };
   // live player counts: ip -> { at, online, max, up }
   const pings = new Map();
   const PING_EVERY = 60000;
@@ -116,7 +116,7 @@
     if (cur && Date.now() - cur.at < PING_EVERY - 1000) return;
     let r;
     try {
-      r = await polar.servers.ping(p.ip);
+      r = await pawbis.servers.ping(p.ip);
     } catch (e) {
       r = { online: false };
     }
@@ -129,7 +129,7 @@
 
   async function load() {
     try {
-      const r = await polar.partners();
+      const r = await pawbis.partners();
       list = (r && r.partners) || [];
     } catch (e) {
       list = [];
@@ -142,6 +142,6 @@
   document.addEventListener('click', (e) => { if (e.target.closest('.nav-item[data-page="home"], .nav-item[data-page="partners"], [data-goto="partners"]')) setTimeout(pingAll, 50); });
   setInterval(pingAll, PING_EVERY);
   document.addEventListener('visibilitychange', pingAll);
-  window.polarPartners = { reload: load };
+  window.pawbisPartners = { reload: load };
   load();
 })();
