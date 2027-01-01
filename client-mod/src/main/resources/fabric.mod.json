@@ -2,14 +2,14 @@
 	"schemaVersion": 1,
 	"id": "polarclient",
 	"version": "${version}",
-	"name": "Polar Client",
-	"description": "An all-in-one PvP and quality-of-life client: HUD mods, zoom, freelook, keystrokes, custom crosshair, fullbright and more, with a Right Shift mod menu and drag-and-drop HUD editor.",
+	"name": "Pawbis Client",
+	"description": "An all-in-one PvP and quality-of-life Minecraft client with HUD, zoom, freelook, keystrokes, custom crosshair, fullbright and more.",
 	"authors": [
-		"Polar Client"
+		"Pawbis"
 	],
 	"contact": {
-		"homepage": "https://github.com/PolarClientMC",
-		"sources": "https://github.com/PolarClientMC/polar-client"
+		"homepage": "https://pawbis.ir",
+		"sources": "https://github.com/RealFoxNight/pawbisclient"
 	},
 	"license": "MIT",
 	"icon": "assets/polarclient/icon.png",
