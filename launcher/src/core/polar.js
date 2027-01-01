@@ -1,10 +1,10 @@
 'use strict';
-// Polar online features, from the launcher's side: signing in to the Polar server with the player's Minecraft account,
-// the live connection (while it's open you count as "on Polar": your badge and cosmetics show to other Polar players),
+// Polar online features, from the launcher's side: signing in to the Pawbis server with the player's Minecraft account,
+// the live connection (while it's open you count as "on Pawbis": your badge and cosmetics show to other Polar players),
 // the cosmetics files (cached on disk, shared with the game through the bridge), friends, codes and settings sync.
 //
-// Signing in never sends the Minecraft login to the Polar server: the launcher tells Mojang "this player joins server
-// <challenge>" (what every Minecraft server does), and the Polar server asks Mojang whether that happened.
+// Signing in never sends the Minecraft login to the Pawbis server: the launcher tells Mojang "this player joins server
+// <challenge>" (what every Minecraft server does), and the Pawbis server asks Mojang whether that happened.
 // Offline profiles have no Minecraft login: each gets a random key, kept on this PC, and the first PC to use a name on
 // Polar keeps it. The key can be copied to another PC to use the same offline profile there.
 const fs = require('node:fs');
@@ -35,11 +35,11 @@ class PolarError extends Error {
 
 /**
  * options:
- *   serverUrl        the Polar server (package.json > polar.serverUrl); empty: online features are off
+ *   serverUrl        the Pawbis server (package.json > polar.serverUrl); empty: online features are off
  *   cacheDir         where cosmetics files are kept
  *   account()        async: the selected account, with a fresh Minecraft token ({ uuid, name, type, mcToken })
  *   tokens           { get(uuid) -> {token, expires} | null, set(uuid, value|null) } (kept encrypted by the store)
- *   keys             { get(uuid) -> key | null, set(uuid, key|null) }: offline profiles' Polar keys (encrypted too)
+ *   keys             { get(uuid) -> key | null, set(uuid, key|null) }: offline profiles' Pawbis keys (encrypted too)
  *   fetch, WebSocket the network (injected for tests)
  *   onEvent(msg)     live messages from the server (friend requests, invites) and connection changes
  */
@@ -70,7 +70,7 @@ class PolarService {
   }
 
   need() {
-    if (!this.configured) throw new PolarError("The Polar server isn't set up yet.", 503);
+    if (!this.configured) throw new PolarError("The Pawbis server isn't set up yet.", 503);
   }
 
   async request(method, p, { body, token, raw = false, headers = {} } = {}) {
@@ -84,7 +84,7 @@ class PolarService {
         signal: AbortSignal.timeout(15000),
       });
     } catch {
-      throw new PolarError("Can't reach the Polar server. Check your internet connection.", 0);
+      throw new PolarError("Can't reach the Pawbis server. Check your internet connection.", 0);
     }
     if (raw) return res;
     let data = null;
@@ -93,7 +93,7 @@ class PolarService {
     } catch {
       data = null;
     }
-    if (!res.ok) throw new PolarError((data && data.error) || `The Polar server answered ${res.status}.`, res.status, (data && data.code) || null);
+    if (!res.ok) throw new PolarError((data && data.error) || `The Pawbis server answered ${res.status}.`, res.status, (data && data.code) || null);
     return data;
   }
 
@@ -112,7 +112,7 @@ class PolarService {
   }
 
   async signIn(acc) {
-    if (!acc) throw new PolarError('Add an account to use Polar cosmetics and friends.', 400);
+    if (!acc) throw new PolarError('Add an account to use Pawbis cosmetics and friends.', 400);
     if (acc.type === 'offline') return this.signInOffline(acc);
     if (!acc.mcToken) throw new PolarError('Your Minecraft session is missing. Sign in to your account again in the launcher.', 401);
     const { challenge } = await this.request('POST', '/v1/auth/challenge');
@@ -132,7 +132,7 @@ class PolarService {
       try { detail = (await res.text()).slice(0, 180); } catch {}
       throw new PolarError(`Minecraft refused the sign-in (${res.status}). ${detail || 'Sign in to your account again in the launcher.'}`.trim(), 401);
     }
-    // Mojang can take a moment to see the join, so a 401 gets one more try. When Mojang won't answer the Polar server
+    // Mojang can take a moment to see the join, so a 401 gets one more try. When Mojang won't answer the Pawbis server
     // (it blocks some cloud servers), the server asks for the Minecraft token once to check it with Minecraft itself.
     const verify = (extra = {}) => this.request('POST', '/v1/auth/verify', { body: { name: acc.name, challenge, ...extra } });
     const attempt = async () => {
@@ -156,7 +156,7 @@ class PolarService {
     return { token: v.token, uuid, name: v.name };
   }
 
-  /** An offline profile's Polar key: made the first time it's needed, then kept on this PC. */
+  /** An offline profile's Pawbis key: made the first time it's needed, then kept on this PC. */
   offlineKey(acc) {
     const uuid = dashed(acc.uuid);
     let key = this.keys.get(uuid);
@@ -174,11 +174,11 @@ class PolarService {
     return { token: v.token, uuid, name: v.name };
   }
 
-  /** Uses the Polar key copied from another PC for this offline profile; keeps the old key if the new one doesn't work. */
+  /** Uses the Pawbis key copied from another PC for this offline profile; keeps the old key if the new one doesn't work. */
   async useOfflineKey(acc, pasted) {
-    if (!acc || acc.type !== 'offline') throw new PolarError('Polar keys are for offline profiles. Select the offline profile first.', 400);
+    if (!acc || acc.type !== 'offline') throw new PolarError('Pawbis keys are for offline profiles. Select the offline profile first.', 400);
     const key = String(pasted || '').toLowerCase().replace(/[^0-9a-f]/g, '');
-    if (!KEY.test(key)) throw new PolarError("That isn't a Polar key. Copy it from Accounts in the launcher on your other PC (the key next to the profile).", 400);
+    if (!KEY.test(key)) throw new PolarError("That isn't a Pawbis key. Copy it from Accounts in the launcher on your other PC (the key next to the profile).", 400);
     const uuid = dashed(acc.uuid);
     const old = this.keys.get(uuid);
     this.keys.set(uuid, key);
@@ -187,7 +187,7 @@ class PolarService {
       return await this.signInOffline(acc);
     } catch (e) {
       this.keys.set(uuid, old || null);
-      if (e.code === 'name-taken') throw new PolarError(`That key isn't the one ${acc.name} uses on Polar. Copy it again on the PC where ${acc.name} works.`, 409, 'wrong-key');
+      if (e.code === 'name-taken') throw new PolarError(`That key isn't the one ${acc.name} uses on Pawbis. Copy it again on the PC where ${acc.name} works.`, 409, 'wrong-key');
       throw e;
     }
   }
@@ -201,7 +201,7 @@ class PolarService {
   async api(method, p, body) {
     this.need();
     let s = await this.session();
-    if (!s) throw new PolarError('Add an account to use Polar cosmetics and friends.', 400);
+    if (!s) throw new PolarError('Add an account to use Pawbis cosmetics and friends.', 400);
     try {
       return await this.request(method, p, { body, token: s.token });
     } catch (e) {
@@ -334,7 +334,7 @@ class PolarService {
     const file = path.join(this.cacheDir, ...rel.split('/'));
     const meta = `${file}.etag`;
     const cached = fs.existsSync(file);
-    const skin = SKIN_FILE.test(rel); // Polar skins are named by their hash: a cached one never changes
+    const skin = SKIN_FILE.test(rel); // Pawbis skins are named by their hash: a cached one never changes
     if (cached && (skin || this.checked.has(rel))) return fs.promises.readFile(file);
     if (!this.configured) {
       if (cached) return fs.promises.readFile(file);
@@ -353,7 +353,7 @@ class PolarService {
       this.checked.add(rel);
       return fs.promises.readFile(file);
     }
-    if (!res.ok) throw new PolarError(res.status === 404 ? 'No such file' : `The Polar server answered ${res.status}.`, res.status);
+    if (!res.ok) throw new PolarError(res.status === 404 ? 'No such file' : `The Pawbis server answered ${res.status}.`, res.status);
     const buf = Buffer.from(await res.arrayBuffer());
     await fs.promises.mkdir(path.dirname(file), { recursive: true });
     await fs.promises.writeFile(`${file}.part`, buf);
@@ -368,7 +368,7 @@ class PolarService {
     return JSON.parse((await this.file('catalog.json')).toString('utf8'));
   }
 
-  /** Which of these players are on Polar now and what they wear (for the game), cached for a minute. */
+  /** Which of these players are on Pawbis now and what they wear (for the game), cached for a minute. */
   async lookup(uuids) {
     const ids = [...new Set((Array.isArray(uuids) ? uuids : []).map(dashed).filter(Boolean))].slice(0, 200);
     const t = this.now();
@@ -411,9 +411,9 @@ class PolarService {
     return r;
   }
 
-  // ---------------------------------------------------------------- Polar skins
+  // ---------------------------------------------------------------- Pawbis skins
 
-  /** Saves a skin (PNG bytes) to your Polar profile: Polar shows it in game on any PC. variant: 'classic' | 'slim'. */
+  /** Saves a skin (PNG bytes) to your Polar profile: Pawbis shows it in game on any PC. variant: 'classic' | 'slim'. */
   async setSkin(png, variant) {
     const r = await this.api('PUT', '/v1/me/skin', { png: Buffer.from(png).toString('base64'), variant: variant === 'slim' ? 'slim' : 'classic' });
     await this.forgetMe();
@@ -426,7 +426,7 @@ class PolarService {
     return null;
   }
 
-  /** Your Polar skin: { hash, slim, png } or null. */
+  /** Your Pawbis skin: { hash, slim, png } or null. */
   async mySkin() {
     const me = await this.me();
     if (!me || !me.skin) return null;
@@ -515,7 +515,7 @@ class PolarService {
       // waypoints can get big: keep the main settings everywhere, drop waypoints from other versions first
       for (const v of Object.keys(data.versions)) if (v !== versionId) delete data.versions[v].files['polarclient-waypoints.json'];
       text = JSON.stringify(data);
-      if (text.length > MAX_SYNC) throw new PolarError('Your Polar settings are too big to sync.', 413);
+      if (text.length > MAX_SYNC) throw new PolarError('Your Pawbis settings are too big to sync.', 413);
     }
     await this.api('PUT', '/v1/sync', data);
     return true;
