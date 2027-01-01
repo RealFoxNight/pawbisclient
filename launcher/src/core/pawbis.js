@@ -205,6 +205,16 @@ class PawbisService {
     try {
       return await this.request(method, p, { body, token: s.token });
     } catch (e) {
+      if (e.status === 0) {
+        // A sleeping/just-restarted Worker can briefly drop the first request.
+        // Reconnect once before reporting a Pawbis connection failure to the user.
+        await new Promise((r) => setTimeout(r, 700));
+        try {
+          return await this.request(method, p, { body, token: s.token });
+        } catch (retryError) {
+          throw retryError;
+        }
+      }
       if (e.status !== 401) throw e;
       this.tokens.set(s.uuid, null);
       s = await this.session();
