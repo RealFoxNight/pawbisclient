@@ -824,16 +824,33 @@ async function profileToken() {
 const skinHashOf = (png) => require('node:crypto').createHash('sha256').update(png).digest('hex').slice(0, 16);
 const pawbisVariant = (variant) => (variant === 'slim' || variant === 'SLIM' ? 'slim' : 'classic');
 
-/** The Skin page for an offline profile: its Pawbis skin, no Minecraft capes. */
+/** Default Steve/Alex texture for accounts without a custom skin, including offline profiles. */
+async function defaultSkinProfile(acc, p) {
+  if (p && p.skin && p.skin.data) return p;
+  try {
+    const hex = String(acc.uuid || '').replace(/-/g, '');
+    let h = 0;
+    for (let i = 0; i < hex.length; i++) h = ((h << 5) - h + hex.charCodeAt(i)) | 0;
+    const model = (h & 1) ? 'MHF_Alex' : 'MHF_Steve';
+    const res = await request(`https://mc-heads.net/skin/${model}`, { timeout: 10000 });
+    const buf = Buffer.from(await res.arrayBuffer());
+    return { ...p, skin: { data: `data:image/png;base64,${buf.toString('base64')}`, variant: model === 'MHF_Alex' ? 'SLIM' : 'CLASSIC' } };
+  } catch {
+    return p;
+  }
+}
+
+/** The Skin page for an offline profile: its Pawbis skin, or a real Minecraft default skin. */
 async function offlineProfile(acc) {
   const skin = await pawbis.mySkin();
-  return {
+  const p = {
     id: acc.uuid,
     name: acc.name,
     offline: true,
     skin: skin ? { data: `data:image/png;base64,${skin.png.toString('base64')}`, variant: skin.slim ? 'SLIM' : 'CLASSIC' } : null,
     capes: [],
   };
+  return defaultSkinProfile(acc, p);
 }
 
 /** Keeps a Microsoft account's Pawbis copy of its skin up to date. Never fails or slows down the caller. */
