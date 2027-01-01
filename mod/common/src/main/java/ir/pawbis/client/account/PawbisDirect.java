@@ -36,7 +36,7 @@ import java.util.regex.Pattern;
  */
 public final class PawbisDirect {
 	/** The Pawbis server; tools/server.js keeps this in step with the launcher's serverUrl when deploying. */
-	public static final String DEFAULT_SERVER = "https://polar-client.pawbisclientminecraft.workers.dev";
+	public static final String DEFAULT_SERVER = "https://pawbis.gnostalgic41.workers.dev";
 
 	private static final Pattern FILE = Pattern.compile("^(catalog\\.json|badge\\.png|(models|textures|thumbs|tags)/[a-z0-9_]+\\.(json|png)|skins/[a-f0-9]{16}\\.png)$");
 	private static final Pattern SKIN_FILE = Pattern.compile("^skins/[a-f0-9]{16}\\.png$");
@@ -65,16 +65,16 @@ public final class PawbisDirect {
 	private PawbisDirect() {
 	}
 
-	/** Direct mode is on unless turned off with -Dpolar.direct=false. */
+	/** Direct mode is on unless turned off with -Dpawbis.direct=false. */
 	public static boolean enabled() {
-		return !"false".equalsIgnoreCase(System.getProperty("polar.direct")) && !server().isEmpty();
+		return !"false".equalsIgnoreCase(System.getProperty("pawbis.direct")) && !server().isEmpty();
 	}
 
-	/** The Pawbis server's address: -Dpolar.server or POLAR_SERVER, otherwise the built-in one. */
+	/** The Pawbis server's address: -Dpawbis.server or PAWBIS_SERVER, otherwise the built-in one. */
 	static String server() {
 		if (server == null) {
-			String s = System.getProperty("polar.server");
-			if (s == null || s.trim().isEmpty()) s = System.getenv("POLAR_SERVER");
+			String s = System.getProperty("pawbis.server");
+			if (s == null || s.trim().isEmpty()) s = System.getenv("PAWBIS_SERVER");
 			if (s == null || s.trim().isEmpty()) s = DEFAULT_SERVER;
 			s = s.trim().replaceAll("/+$", "");
 			server = s.startsWith("https://") || s.startsWith("http://127.0.0.1") || s.startsWith("http://localhost") ? s : "";
@@ -270,7 +270,7 @@ public final class PawbisDirect {
 
 	/** An offline profile's Pawbis key, made the first time and then kept in the config folder. */
 	private static String offlineKey(String uuid) {
-		Path file = dir().resolve("polar-key-" + uuid + ".txt");
+		Path file = dir().resolve("pawbis-key-" + uuid + ".txt");
 		try {
 			if (Files.exists(file)) {
 				String k = new String(Files.readAllBytes(file), StandardCharsets.UTF_8).trim().toLowerCase(Locale.ROOT);
