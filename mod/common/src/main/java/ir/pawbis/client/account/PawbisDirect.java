@@ -82,13 +82,13 @@ public final class PawbisDirect {
 		return server;
 	}
 
-	// ---------------------------------------------------------------- the launcher's /polar/... calls, answered here
+	// ---------------------------------------------------------------- the launcher's /pawbis/... calls, answered here
 
-	/** What LauncherBridge.polar() gets when there's no launcher. Throws IllegalStateException with a readable message. */
+	/** What LauncherBridge.pawbis() gets when there's no launcher. Throws IllegalStateException with a readable message. */
 	static JsonObject handle(String method, String path, String body) {
-		if ("GET".equals(method) && "/polar/state".equals(path)) return state();
-		if ("GET".equals(method) && "/polar/events".equals(path)) return events();
-		if ("POST".equals(method) && "/polar/players".equals(path)) {
+		if ("GET".equals(method) && "/pawbis/state".equals(path)) return state();
+		if ("GET".equals(method) && "/pawbis/events".equals(path)) return events();
+		if ("POST".equals(method) && "/pawbis/players".equals(path)) {
 			JsonObject b = parse(body);
 			JsonArray ids = new JsonArray();
 			if (b.has("uuids") && b.get("uuids").isJsonArray()) {
@@ -105,7 +105,7 @@ public final class PawbisDirect {
 			out.add("players", r.has("players") && r.get("players").isJsonObject() ? r.get("players") : new JsonObject());
 			return out;
 		}
-		if ("POST".equals(method) && "/polar/api".equals(path)) {
+		if ("POST".equals(method) && "/pawbis/api".equals(path)) {
 			JsonObject b = parse(body);
 			String m = b.has("method") ? b.get("method").getAsString() : "";
 			String p = b.has("path") ? b.get("path").getAsString() : "";
