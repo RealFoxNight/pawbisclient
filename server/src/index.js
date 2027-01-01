@@ -23,7 +23,7 @@ async function discord(request, env, url) {
     return new Response('Bad request', { status: 400 });
   }
   if (i.type === 1) return Response.json({ type: 1 }); // Discord checking the address works
-  return bot(env).fetch(new Request('https://bot/interaction', { method: 'POST', body, headers: { 'X-Pawbis-Site': url.origin } }));
+  return bot(env).fetch(new Request('https://bot/interaction', { method: 'POST', body, headers: { 'X-Polar-Site': url.origin } }));
 }
 
 export default {
@@ -36,7 +36,7 @@ export default {
     if (url.pathname === '/discord/interactions') return discord(request, env, url);
     if (url.pathname.startsWith('/discord/admin/') && env.BOT) {
       const headers = new Headers(request.headers);
-      headers.set('X-Pawbis-Site', url.origin);
+      headers.set('X-Polar-Site', url.origin);
       return bot(env).fetch(new Request(`https://bot${url.pathname}`, { method: request.method, headers, body: request.method === 'GET' ? undefined : await request.text() }));
     }
     return env.ASSETS.fetch(request);
