@@ -7,6 +7,7 @@ import ir.pawbis.client.hud.HudRenderer;
 import ir.pawbis.client.module.Module;
 import ir.pawbis.client.module.ModuleManager;
 import ir.pawbis.client.util.CombatTracker;
+import ir.pawbis.client.util.PawbisApi;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -38,7 +39,11 @@ public class PawbisClient implements ClientModInitializer {
 		HudRenderer.register();
 
 		ClientTickEvents.END_CLIENT_TICK.register(PawbisClient::tick);
-		ClientLifecycleEvents.CLIENT_STOPPING.register(client -> config.save());
+		ClientLifecycleEvents.CLIENT_STARTED.register(PawbisApi::start);
+		ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
+			config.save();
+			PawbisApi.stop();
+		});
 		AttackEntityCallback.EVENT.register(CombatTracker::onAttack);
 		ClientReceiveMessageEvents.GAME.register((message, overlay) -> modules.autoGG.onGameMessage(message, overlay));
 
@@ -53,6 +58,9 @@ public class PawbisClient implements ClientModInitializer {
 			if (mc.gui.screen() == null) mc.gui.setScreen(new HudEditorScreen(null));
 		}
 		CombatTracker.tick(mc);
+		if (mc.world != null && mc.player != null && mc.player.age % (20 * 30) == 0) {
+			PawbisApi.refreshOnline();
+		}
 		for (Module m : modules.all()) {
 			try {
 				m.tick(mc);
