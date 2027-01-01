@@ -665,3 +665,34 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px;
 #srvStatsGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
 #srvStatsGrid .setting-card { min-height: 88px; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
 #srvCodeMade { display: flex; flex-direction: column; gap: 8px; }
+
+
+/* Pawbis visual identity: black + purple */
+:root {
+  --bg: #050208;
+  --bg-2: #0b0612;
+  --panel: rgba(17, 9, 27, .82);
+  --panel-solid: #11091b;
+  --panel-2: #1a0d29;
+  --glass: rgba(14, 7, 23, .72);
+  --line: rgba(168, 85, 255, .16);
+  --line-strong: rgba(168, 85, 255, .34);
+  --ice: #eadcff;
+  --ice-blue: #c084fc;
+  --accent: #a855f7;
+  --accent-2: #7c3aed;
+  --aurora: #d946ef;
+}
+body { background: #050208; }
+.titlebar { background: #030106; border-bottom-color: rgba(168,85,255,.2); }
+.sidebar { background: linear-gradient(180deg, #0b0612, #050208); border-right-color: rgba(168,85,255,.18); }
+.content { background: radial-gradient(120% 60% at 70% 0%, #1a0b2b 0%, #050208 62%); }
+.nav-item:hover { background: rgba(168,85,255,.08); }
+.nav-item.active { background: linear-gradient(180deg, rgba(168,85,255,.28), rgba(124,58,237,.12)); }
+.nav-item.active::before { background: linear-gradient(#d946ef, #a855f7); box-shadow: 0 0 14px #a855f7; }
+.btn.primary, .mini-play { background: linear-gradient(180deg, #b66cff, #7c3aed); }
+.play-btn { background: linear-gradient(180deg, #b66cff, #7c3aed); box-shadow: 0 10px 40px rgba(168,85,255,.45), 0 0 80px rgba(168,85,255,.22); }
+.play-btn:hover:not(:disabled) { box-shadow: 0 14px 50px rgba(168,85,255,.6), 0 0 100px rgba(168,85,255,.3); }
+.badge { background: #a855f7; }
+.link-btn, .section-title, .chip svg, .menu-row svg { color: #c084fc; }
+.footer { background: rgba(3,1,6,.7); border-top-color: rgba(168,85,255,.16); }
