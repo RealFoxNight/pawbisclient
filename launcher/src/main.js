@@ -878,7 +878,7 @@ async function wearSkin(acc, filePath, variant) {
 
 async function currentProfile() {
   const acc = await selectedAccount();
-  return acc.type === 'offline' ? offlineProfile(acc) : mirrorSkin(await profile.getProfile(acc.mcToken));
+  return acc.type === 'offline' ? offlineProfile(acc) : defaultSkinProfile(acc, mirrorSkin(await profile.getProfile(acc.mcToken)));
 }
 handle('profile:get', () => currentProfile());
 handle('skin:upload', async (variant) => {
