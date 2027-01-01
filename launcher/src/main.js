@@ -895,7 +895,7 @@ handle('skin:reset', async () => {
   }
   const p = await profile.resetSkin(acc.mcToken);
   await pawbis.clearSkin().catch(() => {});
-  return p;
+  return defaultSkinProfile(acc, p);
 });
 
 // ---------------------------------------------------------------- skin library
