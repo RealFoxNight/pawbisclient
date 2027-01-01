@@ -16,8 +16,11 @@ const LANDING_PAGE = `<!doctype html>
 
 async function staticAsset(request, env, url) {
   if (url.pathname === '/' || url.pathname === '/index.html') return new Response(LANDING_PAGE, {headers:{'Content-Type':'text/html; charset=UTF-8','Cache-Control':'no-store'}});
-  if (env.ASSETS) return env.ASSETS.fetch(request);
+  // Keep the important entry points in the Worker instead of letting the Assets handler turn them into 404s.
+  // Cloudflare Assets does not reliably normalize /admin/ to /admin/index.html in every deployment mode.
+  if (url.pathname === '/admin' || url.pathname === '/admin/') return Response.redirect(new URL('/admin/index.html', url), 302);
   if (url.pathname === '/download') return Response.redirect('https://github.com/RealFoxNight/pawbisclient/releases', 302);
+  if (env.ASSETS) return env.ASSETS.fetch(request);
   if (url.pathname === '/pawbis-logo.svg') {
     try {
       const upstream = await fetch('https://raw.githubusercontent.com/RealFoxNight/pawbisclient/rebrand/pawbis-client/server/public/pawbis-logo.svg');
