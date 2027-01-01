@@ -183,7 +183,7 @@ function loadMain() {
     if (!r.ok) throw new Error(r.error);
     return r.data;
   };
-  return { call, launches, root: path.join(appData, '.polarclient') };
+  return { call, launches, root: path.join(appData, '.pawbisclient') };
 }
 
 test('Play starts the picked profile: its version, folder, mods and memory', async () => {
