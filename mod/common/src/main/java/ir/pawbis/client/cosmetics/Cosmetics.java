@@ -236,7 +236,7 @@ public final class Cosmetics {
 
 	private static void refreshState() {
 		try {
-			JsonObject o = LauncherBridge.polar("GET", "/polar/state", null, 5000);
+			JsonObject o = LauncherBridge.pawbis("GET", "/polar/state", null, 5000);
 			signedIn = o.has("signedIn") && o.get("signedIn").getAsBoolean();
 			signInError = o.has("error") && !signedIn ? str(o, "error") : null;
 			if (signedIn && catalog == null && !catalogLoading) loadCatalog();
@@ -251,7 +251,7 @@ public final class Cosmetics {
 	private static void loadCatalog() {
 		catalogLoading = true;
 		try {
-			JsonObject o = new JsonParser().parse(new String(LauncherBridge.polarFile("catalog.json", 15000), StandardCharsets.UTF_8)).getAsJsonObject();
+			JsonObject o = new JsonParser().parse(new String(LauncherBridge.pawbisFile("catalog.json", 15000), StandardCharsets.UTF_8)).getAsJsonObject();
 			Map<String, Item> items = new HashMap<>();
 			for (JsonElement e : o.getAsJsonArray("items")) {
 				JsonObject j = e.getAsJsonObject();
@@ -285,7 +285,7 @@ public final class Cosmetics {
 			JsonArray arr = new JsonArray();
 			for (String u : uuids) arr.add(new com.google.gson.JsonPrimitive(u));
 			body.add("uuids", arr);
-			JsonObject o = LauncherBridge.polar("POST", "/polar/players", body.toString(), 15000);
+			JsonObject o = LauncherBridge.pawbis("POST", "/polar/players", body.toString(), 15000);
 			JsonObject players = o.has("players") ? o.getAsJsonObject("players") : new JsonObject();
 			for (String u : uuids) {
 				JsonElement e = players.get(u);
@@ -342,7 +342,7 @@ public final class Cosmetics {
 				a.frameTime = Math.max(16, it.frameTime);
 				if (it.textureHD != null) {
 					try { // the 8x texture where there is one, else (or if it fails) the 4x one
-						a.pixels = frames(LauncherBridge.polarFile(it.textureHD, 30000), a.frames, CAPE_HD_W, CAPE_HD_H);
+						a.pixels = frames(LauncherBridge.pawbisFile(it.textureHD, 30000), a.frames, CAPE_HD_W, CAPE_HD_H);
 						a.w = CAPE_HD_W;
 						a.h = CAPE_HD_H;
 					} catch (Exception e) {
@@ -352,27 +352,27 @@ public final class Cosmetics {
 				if (a.pixels == null) {
 					a.w = CAPE_W;
 					a.h = CAPE_H;
-					a.pixels = frames(LauncherBridge.polarFile(it.texture, 30000), a.frames, a.w, a.h);
+					a.pixels = frames(LauncherBridge.pawbisFile(it.texture, 30000), a.frames, a.w, a.h);
 				}
 			} else if ("aura".equals(it.type)) {
 				a.aura = new Aura.Settings(it.particles);
-				BufferedImage img = image(LauncherBridge.polarFile(str(it.particles, "texture"), 30000));
+				BufferedImage img = image(LauncherBridge.pawbisFile(str(it.particles, "texture"), 30000));
 				a.w = img.getWidth();
 				a.h = img.getHeight();
 				a.pixels = new int[][] {img.getRGB(0, 0, a.w, a.h, null, 0, a.w)};
 			} else if (it.model != null) {
 				@SuppressWarnings("deprecation")
-				JsonObject m = new JsonParser().parse(new String(LauncherBridge.polarFile(it.model, 30000), StandardCharsets.UTF_8)).getAsJsonObject();
+				JsonObject m = new JsonParser().parse(new String(LauncherBridge.pawbisFile(it.model, 30000), StandardCharsets.UTF_8)).getAsJsonObject();
 				a.model = new CosmeticModel(m);
 				a.frames = a.model.frames;
 				a.frameTime = a.model.frameTime;
 				a.w = a.model.texW;
 				a.h = a.model.texH;
-				a.pixels = frames(LauncherBridge.polarFile(str(m, "texture"), 30000), a.frames, a.w, a.h);
-				if (a.model.glow) a.glowPixels = frames(LauncherBridge.polarFile(str(m, "glow"), 30000), a.frames, a.w, a.h);
+				a.pixels = frames(LauncherBridge.pawbisFile(str(m, "texture"), 30000), a.frames, a.w, a.h);
+				if (a.model.glow) a.glowPixels = frames(LauncherBridge.pawbisFile(str(m, "glow"), 30000), a.frames, a.w, a.h);
 				if ("companion".equals(it.type) && it.fx != null) {
 					try { // its hearts and Zs: nice to have, never a reason to leave the companion out
-						BufferedImage img = image(LauncherBridge.polarFile(it.fx, 30000));
+						BufferedImage img = image(LauncherBridge.pawbisFile(it.fx, 30000));
 						a.fxW = img.getWidth();
 						a.fxH = img.getHeight();
 						a.fxPixels = img.getRGB(0, 0, a.fxW, a.fxH, null, 0, a.fxW);
@@ -382,7 +382,7 @@ public final class Cosmetics {
 				}
 				if ("wings".equals(it.type) && it.particles != null && it.particles.has("texture")) {
 					a.trail = new Aura.Settings(it.particles);
-					BufferedImage img = image(LauncherBridge.polarFile(str(it.particles, "texture"), 30000));
+					BufferedImage img = image(LauncherBridge.pawbisFile(str(it.particles, "texture"), 30000));
 					a.trailW = img.getWidth();
 					a.trailH = img.getHeight();
 					a.trailPixels = img.getRGB(0, 0, a.trailW, a.trailH, null, 0, a.trailW);
@@ -404,7 +404,7 @@ public final class Cosmetics {
 		Skin sk = new Skin();
 		SKINS.put(hash, sk);
 		try {
-			BufferedImage img = image(LauncherBridge.polarFile("skins/" + hash + ".png", 15000));
+			BufferedImage img = image(LauncherBridge.pawbisFile("skins/" + hash + ".png", 15000));
 			if (img.getWidth() != 64 || (img.getHeight() != 64 && img.getHeight() != 32)) return;
 			sk.pixels = skinPixels(img.getRGB(0, 0, 64, img.getHeight(), null, 0, 64), img.getHeight() == 32);
 			sk.ready = true;
@@ -484,7 +484,7 @@ public final class Cosmetics {
 
 	private static void pollEvents() {
 		try {
-			JsonObject o = LauncherBridge.polar("GET", "/polar/events", null, 5000);
+			JsonObject o = LauncherBridge.pawbis("GET", "/polar/events", null, 5000);
 			if (!o.has("events")) return;
 			for (JsonElement e : o.getAsJsonArray("events")) {
 				if (!e.isJsonObject()) continue;
