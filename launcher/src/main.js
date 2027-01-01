@@ -23,7 +23,7 @@ const { PolarService } = require('./core/polar');
 const { Profiles, COLORS: PROFILE_COLORS } = require('./core/profiles');
 const { request } = require('./core/http');
 
-/** Polar server routes the game may call through the launcher bridge. */
+/** Pawbis server routes the game may call through the launcher bridge. */
 const nowPlaying = require('./core/nowplaying').createNowPlaying();
 const GAME_API = [
   ['GET', /^\/v1\/me$/], ['GET', /^\/v1\/me\/coins$/], ['PUT', /^\/v1\/me\/loadout$/], ['POST', /^\/v1\/cosmetics\/buy$/],
@@ -31,16 +31,16 @@ const GAME_API = [
   ['GET', /^\/v1\/social\/[a-z]+$/], ['POST', /^\/v1\/social\/[a-z]+(\/[a-z]+)?$/],
 ];
 
-const POLAR_CONFIG = require('../package.json').polar || {};
-/** GitHub repository the launcher updates itself from ("owner/name" in package.json > polar.updateRepo). */
+const POLAR_CONFIG = require('../package.json').pawbis || {};
+/** GitHub repository the launcher updates itself from ("owner/name" in package.json > pawbis.updateRepo). */
 const UPDATE_REPO = POLAR_CONFIG.updateRepo || '';
-/** Where the News on the home page comes from (package.json > polar.newsUrl). */
+/** Where the News on the home page comes from (package.json > pawbis.newsUrl). */
 const NEWS_URL = POLAR_CONFIG.newsUrl || '';
-/** The partner servers on Home and the Partners page (package.json > polar.partnersUrl). */
+/** The partner servers on Home and the Partners page (package.json > pawbis.partnersUrl). */
 const PARTNERS_URL = POLAR_CONFIG.partnersUrl || '';
-/** The Discord application whose name and "logo" image the status shows (package.json > polar.discordClientId). */
+/** The Discord application whose name and "logo" image the status shows (package.json > pawbis.discordClientId). */
 const discord = new DiscordPresence(POLAR_CONFIG.discordClientId);
-/** The Polar server: cosmetics, the badge, friends and settings sync (package.json > polar.serverUrl, set by deploy-server.bat). */
+/** The Pawbis server: cosmetics, the badge, friends and settings sync (package.json > pawbis.serverUrl, set by deploy-server.bat). */
 const SERVER_URL = POLAR_CONFIG.serverUrl || '';
 
 // cosmetics files reach the wardrobe page through this scheme, from the launcher's disk cache
@@ -51,7 +51,7 @@ if (!app.requestSingleInstanceLock()) {
   process.exit(0);
 }
 
-const ROOT = path.join(app.getPath('appData'), '.polarclient');
+const ROOT = path.join(app.getPath('appData'), '.pawbisclient');
 // one Polar Client jar per Minecraft version (scripts/bundle-mod.js copies them here)
 const MOD_DIR = app.isPackaged ? path.join(process.resourcesPath, 'mod') : path.join(__dirname, '..', 'resources', 'mod');
 const bundledJar = (versionId) => path.join(MOD_DIR, catalog.modJarName(versionId));
@@ -198,7 +198,7 @@ function createWindow() {
     frame: false,
     show: false,
     backgroundColor: '#060E1E',
-    title: 'Polar Client',
+    title: 'Pawbis Client',
     icon: path.join(__dirname, '..', 'build', 'icon.png'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
