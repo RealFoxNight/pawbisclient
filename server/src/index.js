@@ -9,7 +9,7 @@ import { verifyDiscord } from './discord/verify.js';
 
 export { Hub, Bot };
 
-const LANDING_PAGE = \`<!doctype html>
+const LANDING_PAGE = `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
