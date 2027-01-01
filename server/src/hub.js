@@ -98,7 +98,7 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS player_reports (id INTEGER PRIMARY KEY AUTOINCREMENT, reporter TEXT NOT NULL, reporter_name TEXT,
     target TEXT NOT NULL, target_name TEXT, reason TEXT NOT NULL, details TEXT, server TEXT, created INTEGER NOT NULL)`,
 ];
-const MAX_SKIN = 24 * 1024;
+const MAX_SKIN = 256 * 1024;
 const SKIN_FILE = /^\/v1\/skins\/([a-f0-9]{16})\.png$/;
 
 /** PNG bytes from base64, checked to be a Minecraft skin: 64x64 (or the old 64x32), at most 24 KB. */
@@ -240,7 +240,7 @@ export class Hub {
     if (p === '/v1/me' && m === 'GET') return json(this.profile(me));
     if (p === '/v1/me/coins' && m === 'GET') return json(this.myCoins(me.uuid));
     if (p === '/v1/me/loadout' && m === 'PUT') return json(this.setLoadout(me, await body(request)));
-    if (p === '/v1/me/skin' && m === 'PUT') return json(await this.setSkin(me, await body(request, 48 * 1024)));
+    if (p === '/v1/me/skin' && m === 'PUT') return json(await this.setSkin(me, await body(request, 512 * 1024)));
     if (p === '/v1/me/skin' && m === 'DELETE') return json(this.clearSkin(me.uuid));
     if (p === '/v1/cosmetics/buy' && m === 'POST') return json(this.buyCosmetic(me, await body(request)));
     if (p === '/v1/players' && m === 'POST') return json(this.lookup(await body(request, 64 * 1024)));
