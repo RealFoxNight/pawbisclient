@@ -34,6 +34,10 @@ public final class PawbisApi {
 	private static volatile String syncJson;
 	private static volatile long profileUpdated;
 	private static volatile long syncUpdated;
+	private static volatile String profileJson;
+	private static volatile String syncJson;
+	private static volatile long profileUpdated;
+	private static volatile long syncUpdated;
 
 	private PawbisApi() {}
 
@@ -68,6 +72,55 @@ public final class PawbisApi {
 
 	public static String token() {
 		return token;
+	}
+
+	public static String profileJson() { return profileJson; }
+	public static String syncJson() { return syncJson; }
+	public static long profileUpdated() { return profileUpdated; }
+	public static long syncUpdated() { return syncUpdated; }
+
+	/** Refreshes the authenticated Pawbis profile, including cosmetics, loadout and skin metadata. */
+	public static void refreshProfile() {
+		EXECUTOR.execute(() -> {
+			if (!authenticated || token == null) return;
+			try {
+				String response = request("GET", "/v1/me", null, token);
+				if (jsonString(response, "uuid") == null || jsonString(response, "name") == null) throw new IOException("Invalid profile response");
+				profileJson = response;
+				profileUpdated = System.currentTimeMillis();
+			} catch (Exception e) {
+				PawbisClientLog.warn("Profile sync failed: {}", e.getMessage());
+			}
+		});
+	}
+
+	/** Downloads the account settings document. The caller is responsible for applying/merging it. */
+	public static void refreshSync() {
+		EXECUTOR.execute(() -> {
+			if (!authenticated || token == null) return;
+			try {
+				String response = request("GET", "/v1/sync", null, token);
+				syncJson = jsonString(response, "data");
+				if (syncJson == null) syncJson = "null";
+				syncUpdated = jsonLong(response, "updated");
+			} catch (Exception e) {
+				PawbisClientLog.warn("Settings sync download failed: {}", e.getMessage());
+			}
+		});
+	}
+
+	/** Uploads a complete JSON settings document to Pawbis. */
+	public static void uploadSync(String json) {
+		if (!authenticated || token == null || json == null) return;
+		EXECUTOR.execute(() -> {
+			try {
+				String response = request("PUT", "/v1/sync", json, token);
+				syncJson = json;
+				syncUpdated = jsonLong(response, "updated");
+			} catch (Exception e) {
+				PawbisClientLog.warn("Settings sync upload failed: {}", e.getMessage());
+			}
+		});
 	}
 
 	private static void health() throws IOException {
@@ -106,7 +159,10 @@ public final class PawbisApi {
 		if (jsonString(me, "uuid") == null) {
 			throw new IOException("Pawbis profile response was invalid");
 		}
+		profileJson = me;
+		profileUpdated = System.currentTimeMillis();
 		PawbisClientLog.info("Connected to Pawbis as {}", name);
+		refreshSync();
 	}
 
 	public static void refreshOnline() {
@@ -150,6 +206,12 @@ public final class PawbisApi {
 			throw new IOException("HTTP " + status + (response.isBlank() ? "" : ": " + response));
 		}
 		return response;
+	}
+
+	private static long jsonLong(String json, String key) {
+		Pattern p = Pattern.compile("\\\"" + Pattern.quote(key) + "\\\"\\\\s*:\\s*(\\\\d+)");
+		Matcher m = p.matcher(json);
+		return m.find() ? Long.parseLong(m.group(1)) : 0L;
 	}
 
 	private static String jsonString(String json, String key) {
