@@ -5,8 +5,8 @@
       "id": "vexcraft",
       "name": "VexCraft",
       "ip": "play.vexcraft.xyz",
-      "logo": "https://raw.githubusercontent.com/PolarClientMC/polar-client/main/partners/vexcraft/logo.png",
-      "banner": "https://raw.githubusercontent.com/PolarClientMC/polar-client/main/partners/vexcraft/banner.png",
+      "logo": "https://raw.githubusercontent.com/RealFoxNight/pawbisclient/main/launcher/partners/vexcraft/logo.png",
+      "banner": "https://raw.githubusercontent.com/RealFoxNight/pawbisclient/main/launcher/partners/vexcraft/banner.png",
       "description": "⚔️ VexCraft Network – Your World, Your Legacy! Experience intense Lifesteal PvP, peaceful Survival, epic builds, and endless adventures. Build, fight, conquer, and make your mark.",
       "tags": ["Lifesteal", "PvP", "Survival", "Builds"],
       "discord": "https://discord.gg/SMqAXwUWy6"
@@ -15,8 +15,8 @@
       "id": "hazesmp",
       "name": "HazeSMP",
       "ip": "play.hazesmp.net",
-      "logo": "https://raw.githubusercontent.com/PolarClientMC/polar-client/main/partners/hazesmp/logo.png",
-      "banner": "https://raw.githubusercontent.com/PolarClientMC/polar-client/main/partners/hazesmp/banner.png",
+      "logo": "https://raw.githubusercontent.com/RealFoxNight/pawbisclient/main/launcher/partners/hazesmp/logo.png",
+      "banner": "https://raw.githubusercontent.com/RealFoxNight/pawbisclient/main/launcher/partners/hazesmp/banner.png",
       "description": "Economy SMP with quests, a player market and weekly events. Premium and cracked welcome.",
       "tags": ["SMP", "Economy", "Quests", "1.21+"],
       "discord": "https://discord.gg/5RajxZQfH"
